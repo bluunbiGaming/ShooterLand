@@ -1754,19 +1754,19 @@ function startGame(){
     player.visible=true;
     seated=false;layingDown=false;
     restingFurniture=null;
-    // Start on foot facing the three workstation monitors.
-    player.position.set(0,.12,6.0);player.rotation.set(0,0,0);yaw=0;
+    // Launch into the connected four-district Main Homeland instead of the
+    // standalone abandoned-warehouse / combat test start.
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
     document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
     getUpBtn.style.display='none';
-    actionBtn.style.display='inline-block';
-    updateRoomActionPrompt();
-    objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
+    actionBtn.style.display='none';
     if(startButton)startButton.disabled=true;
-    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(140,.12,6);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='CONNECTED HOME BASE + BOSSES TESTING · Spawn inside home base, walk through the west opening and follow the glowing walkway into the arena. Return pad is inside home base.';
+    player.userData.shirtMaterial.color.setHex(0xf4f4f0);
+    equippedOutfit='BLUUNBI WHITE TEE';
+    enterMainHomeland('homebase');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
