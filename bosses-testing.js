@@ -84,7 +84,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     const orb=new THREE.Mesh(new THREE.SphereGeometry(.18,12,10),bright);orb.material.transparent=true;orb.material.opacity=.85;power.add(orb);
     const halo=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,8,20),bright);halo.rotation.x=Math.PI/2;power.add(halo);
     power.visible=false;g.userData.powerVisual=power;g.userData.powerOrb=orb;g.userData.powerHalo=halo;g.userData.powerType=type;g.userData.powerPhase=Math.random()*6.28;
-    root.add(g);enemies.push(g);powerObjects.push(g);
+    scene.add(g);enemies.push(g);powerObjects.push(g);
   }
   factions.forEach((f,i)=>{const x=-54+i*12;sign(f.boss,x,f.color);character(x,-20,f.color,f.boss,f.type,false,i);f.minions.forEach((m,j)=>character(x-4+j*2,-7-(j%2)*2,f.color,f.boss,f.type,true,j,m))});
   // SquadWatch machine lineup: the physical stations are now grouped beside the
