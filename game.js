@@ -1759,7 +1759,7 @@ function startGame(){
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
-    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('startScreen')?.classList.add('hidden');
     controls.classList.remove('hidden');
     getUpBtn.style.display='none';
     actionBtn.style.display='none';
@@ -2534,13 +2534,12 @@ function animate(now){requestAnimationFrame(animate);updateEnemyDeathAnimations(
   camera.position.lerp(desired,1-Math.exp(-dt*8.5));const activeGun=player.userData?.combatGuns?.[equippedCombatWeapon];if(activeGun&&combatWorldMode)activeGun.rotation.x=0;
   if(mainHomelandMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-80,320);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-100,340);}else if(!outside&&activeCombatWorld==='bosses_testing'){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-105,105);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-72,40);}else if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   cameraLookScratch.set(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2).add(player.position);camera.lookAt(cameraLookScratch);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-// Skip the unreliable start overlay and enter the home base automatically.
-gameRoot.classList.remove('prestart');
+// Keep the game at the start prompt until the player taps START GAME.
+gameRoot.classList.add('prestart');
 controls.classList.remove('hidden');
 objective.textContent='';
 camera.position.set(0,3.0,8.2);
 camera.lookAt(0,1.2,1.2);
-startGame();
 function nearestRestSpot(){if(outside&&!mainHomelandMode)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
   if(outside&&!mainHomelandMode)return null;
