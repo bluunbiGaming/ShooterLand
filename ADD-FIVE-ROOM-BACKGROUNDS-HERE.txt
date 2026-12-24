@@ -1,1 +1,0 @@
-Add the five matching wide room backgrounds here. Use the filenames listed in config.js and README.md. Keep the same camera angle and room layout across all five. No crowns or crown-shaped symbols.\n

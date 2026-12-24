@@ -1,9 +1,0 @@
-name = "bluunbi-room"
-compatibility_date = "2026-12-11"
-pages_build_output_dir = "."
-
-# After creating your D1 database, replace the placeholder with its actual ID.
-# [[d1_databases]]
-# binding = "DB"
-# database_name = "bluunbi-room"
-# database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

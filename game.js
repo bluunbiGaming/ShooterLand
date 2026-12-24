@@ -38,7 +38,7 @@ function makePerson(){
   const g=new THREE.Group();
   const characterDetailSegments=isTouchDevice?14:20;
   const mat=(color,roughness=.85,metalness=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness});
-  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0x087cff),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
+  const skin=mat(0x87543a),skinLight=mat(0xa66b4d),shirt=mat(0xf4f4f0),pants=mat(0x20252b),shoe=mat(0x111316),cap=mat(0x101316),capText=mat(0xe6e5df),gold=mat(0xf2c21c,.55),glass=mat(0x111820,.35,.25),white=mat(0xd8e2e8,.25),hair=mat(0x171311),beard=mat(0x211814);
   function part(geo,material,x,y,z,rz=0){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.rotation.z=rz;m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
   // Hip pivots let the legs swing naturally while walking.
   const leftLeg=new THREE.Group();leftLeg.position.set(-.13,.79,0);g.add(leftLeg);
@@ -1639,22 +1639,7 @@ function enterCombatWorld(id){
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);
  if(id==='bosses_testing'){
-  // Put a live clone of the home base directly beside the testing arena.
-  // The west wall is intentionally omitted to make a safe walk-through opening.
-  const connectedHomeBase=new THREE.Group();connectedHomeBase.name='CONNECTED_HOME_BASE';connectedHomeBase.position.x=35;
-  homeBaseObjects.forEach(source=>{
-   if(['Home Base Living World TV','Partner Futuristic Kitchen','TV Level Lock Plaque','Kitchen Level Lock Plaque'].includes(source.name))return;
-   const p=source.geometry?.parameters;
-   // Open the cloned base visually: omit perimeter wall slabs and ceiling/roof pieces.
-   if(p&&((Math.abs(p.width-.5)<.01&&Math.abs(p.height-9)<.01&&Math.abs(p.depth-36)<.01)||(Math.abs(p.depth-.5)<.01&&Math.abs(p.height-9)<.01&&Math.abs(p.width-36)<.01)||(p.height<=.65&&source.position.y>6&&p.width>20&&p.depth>20)))return;
-   const copy=source.clone(true);copy.visible=true;connectedHomeBase.add(copy);
-  });
-  combatWorldRoot.add(connectedHomeBase);
-  const connectorMat=new THREE.MeshStandardMaterial({color:0x263747,emissive:0x126a80,emissiveIntensity:.55,metalness:.35,roughness:.45});
-  const connector=new THREE.Mesh(new THREE.BoxGeometry(28,.18,36),connectorMat);connector.name='HOME_BASE_TO_BOSS_TESTING_WALKWAY';connector.position.set(21,.02,0);connector.receiveShadow=true;combatWorldRoot.add(connector);
-  const signCanvas=document.createElement('canvas');signCanvas.width=768;signCanvas.height=160;const signCtx=signCanvas.getContext('2d');signCtx.fillStyle='#071522';signCtx.fillRect(0,0,768,160);signCtx.strokeStyle='#55eaff';signCtx.lineWidth=10;signCtx.strokeRect(8,8,752,144);signCtx.fillStyle='#effaff';signCtx.font='bold 48px Arial';signCtx.textAlign='center';signCtx.fillText('BOSS TESTING ARENA  →',384,100);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(8,1.7),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(signCanvas),transparent:true,side:THREE.DoubleSide}));sign.name='CONNECTED_BOSS_TESTING_DIRECTION_SIGN';sign.position.set(8,3.5,0);sign.rotation.y=Math.PI/2;combatWorldRoot.add(sign);
- }
+
  runtimeSystems.worldStreaming.enter(id,combatWorldRoot);livingWorldActivities=createLivingWorldActivities({THREE,root:combatWorldRoot,worldId:id,player,onToast:toastMsg,playSfx,onReward:reward=>{coins+=reward.coins;ram+=reward.ram;scrap+=reward.scrap||0;gainPlayerXp(reward.xp);updateHud();awardAchievement('event:'+reward.label,reward.label);runtimeSystems.saveSystem.save(capturePlayerState(),true)},spawnEventEnemy:(big,tag)=>spawnEnemy(big,tag)});equippedCombatWeapon='assaultRifle';attackBtn.textContent='SHOOT';maxAmmo=combatWeaponStats.assaultRifle.ammo;ammo=maxAmmo;player.position.set(id==='bosses_testing'?35:0,.12,id==='bosses_testing'?6:4.5);yaw=0;player.rotation.y=0;applyCombatWeaponPose();actionBtn.style.display='none';actionBtn.textContent='';getUpBtn.style.display='none';
  const name=({mainland:'BLUUNBI FOUR-DISTRICT MAINLAND',cruise:'CRUISE SHIP · OPEN-SEA SIEGE',submarine:'SUBMARINE · DEEP OCEAN DESCENT',airship:'AIRSHIP · SKY RAID',subway:'SUBWAY · STATION SURVIVAL',mars:'MARS · RED DUNES',neptune:'NEPTUNE · FROZEN FRONTIER',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING'})[id]||'ABANDONED WAREHOUSE';objective.textContent=name+' | Clear enemy waves, collect rewards and find the glowing return pad.';toastMsg('DEPLOYED TO '+name);playSfx('travel');
 }
@@ -1763,7 +1748,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,6);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0x087cff);equippedOutfit='BLUUNBI BLUE TEE';applyCombatWeaponPose();objective.textContent='BOSSES TESTING · Abandoned Warehouse Arena · 11 boss factions and 55 minions. Start directly in the map.';
+    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,6);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='BOSSES TESTING · 10 LEADERS / 50 THEMED MINIONS · FROZEN INSPECTION LINEUP';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
