@@ -1,0 +1,3 @@
+Place transparent PNG or WebP artwork for furniture, PCs, decorations, and collectibles here.
+
+Next development step: define each item image in config.js with its room position, scale, and layer order so purchased items can appear physically in the bedroom.

@@ -1,0 +1,1 @@
+Add standalone HTML/JS browser games here as the platform grows.\n

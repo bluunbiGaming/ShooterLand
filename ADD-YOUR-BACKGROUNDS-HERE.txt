@@ -1,0 +1,11 @@
+Place your full-room bedroom background images in this folder.
+
+Recommended:
+- JPG, PNG, or WebP
+- 16:9 or 16:10 landscape
+- Camera view from farther back so the entire room is visible
+- Computer setup against the back wall
+- Leave visible wall space for achievement plaques
+- Keep the player chair and room objects visible
+
+Then edit ../config.js and add the image path to `defaultBackground` and `backgrounds`.
