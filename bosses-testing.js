@@ -19,6 +19,7 @@ export function buildBossTestingWorld(THREE, root, scene, enemies) {
     {boss:'Chef Cook',color:0x9b7445,type:'chef',minions:['Line Cooks','Dishwashers','Sous Chefs','Waiters','Pantry Guards']},
     {boss:'Giant Roach',color:0x4c7428,type:'roach',minions:['Nymph Roaches','Winged Bugs','Shell Tanks','Swarmers','Larva Brutes']},
     {boss:'Giant Alien',color:0x398b9b,type:'alien',minions:['Gray Scouts','Probe Drones','Tentacle Guards','Void Brutes','Alien Slimes']},
+    {boss:'Black Knight',color:0x10131b,type:'knight',minions:['Black Guard Squires','Darksteel Shieldmen','Raven Knights','Obsidian Lancers','Dreadblade Footmen']}
   ];
   const powerColors={human:0xffcc55,witch:0xd85bff,dragon:0xff5b20,wolf:0x9cff5b,engineer:0x52dfff,chef:0xffe18a,roach:0x7aff38,alien:0x54fff2,knight:0xc8d0df};
   const powerObjects=[];
