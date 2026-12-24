@@ -224,8 +224,15 @@ function buildHouse(){
   const foundationShade=new THREE.MeshStandardMaterial({color:0xb8d8e9,roughness:1});
   box(34,1.6,38,foundationShade,0,-1.35,0);
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
-  // stone chamber and flagstone floor
-  box(32,.5,36,garageFloor,0,-.28,0);box(32,9,.5,garageWall,0,4.25,-18);
+  // Wooden-floor lobby: preserve the room footprint and every existing home/shooter feature,
+  // while giving the direct-start arrival area a warm timber floor finish.
+  box(32,.5,36,garageFloor,0,-.28,0);
+  const lobbyWood=new THREE.MeshStandardMaterial({color:0x765034,roughness:.78,metalness:.025});
+  const lobbyWoodSeam=new THREE.MeshStandardMaterial({color:0x3f2819,roughness:.86});
+  box(31.8,.075,35.8,lobbyWood,0,-.005,0,false);
+  for(let x=-15.2;x<=15.2;x+=1.15)box(.025,.012,35.7,lobbyWoodSeam,x,.04,0,false);
+  for(let z=-17;z<=17;z+=3.6)box(31.7,.012,.025,lobbyWoodSeam,0,.04,z,false);
+  box(32,9,.5,garageWall,0,4.25,-18);
   // Left wall stays solid. Open a wide entrance in the right wall into a new cafe hall.
   box(.5,9,36,garageWall,-16,4.25,0);
   box(.5,9,4,garageWall,16,4.25,-16);
