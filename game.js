@@ -1601,9 +1601,9 @@ function enterMainHomeland(destination='homebase'){
  mainHomelandMode=true;currentHomelandZone='';combatWorldMode=false;cityWorldMode=false;playerHomeMode=false;activeCombatWorld='';
  outside=true;missionActive=false;skyBaseMode=false;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;
  controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.remove('mission-hud');
- const spawns={homebase:new THREE.Vector3(0,.12,0),bosses_testing:new THREE.Vector3(215,.12,6),playerhome:new THREE.Vector3(0,.12,232),city:new THREE.Vector3(189.2,.12,229.5)};
+ const spawns={homebase:new THREE.Vector3(0,.12,0),bosses_testing:new THREE.Vector3(180,.12,-9),playerhome:new THREE.Vector3(0,.12,232),city:new THREE.Vector3(189.2,.12,229.5)};
  player.position.copy(spawns[destination]||spawns.homebase);player.visible=true;player.scale.setScalar(1);yaw=0;player.rotation.y=0;actionBtn.style.display='none';getUpBtn.style.display='none';attackBtn.textContent='SHOOT';
- updateMainHomelandZone(true);objective.textContent='MAIN HOMELAND · Four original maps connected by roads. Walk between districts to activate their own environments and systems.';toastMsg('WELCOME TO MAIN HOMELAND');playSfx('travel');
+ updateMainHomelandZone(true);objective.textContent='BOSSES TESTING · Abandoned Warehouse map. You spawn directly inside the bosses and minions lineup arena.';toastMsg('WELCOME TO BOSSES TESTING · ABANDONED WAREHOUSE');playSfx('travel');
 }
 function exitMainHomeland(){
  if(!mainHomelandMode)return;if(playerHomeMode)savePlayerHomePlacements();
