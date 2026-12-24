@@ -1766,7 +1766,7 @@ function startGame(){
     if(startButton)startButton.disabled=true;
     player.userData.shirtMaterial.color.setHex(0xf4f4f0);
     equippedOutfit='BLUUNBI WHITE TEE';
-    enterMainHomeland('homebase');
+    enterMainHomeland('bosses_testing');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
