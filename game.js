@@ -1759,16 +1759,23 @@ function startGame(){
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
-    document.getElementById('startScreen')?.classList.add('hidden');
     controls.classList.remove('hidden');
     getUpBtn.style.display='none';
     actionBtn.style.display='none';
     if(startButton)startButton.disabled=true;
     player.userData.shirtMaterial.color.setHex(0xf4f4f0);
     equippedOutfit='BLUUNBI WHITE TEE';
+    // Only dismiss the launch overlay after the world has entered successfully.
+    // If world construction throws, leave the screen visible with its diagnostic.
     enterMainHomeland('bosses_testing');
+    document.getElementById('startScreen')?.classList.add('hidden');
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
+    started=false;
+    gameRoot.classList.remove('started','mission-hud');
+    gameRoot.classList.add('prestart');
+    controls.classList.add('hidden');
+    document.getElementById('startScreen')?.classList.remove('hidden');
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
     const title=document.querySelector('#startScreen .startTitle');
     if(title)title.textContent='ROOM LOADING ERROR';
