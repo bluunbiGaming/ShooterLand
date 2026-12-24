@@ -1,11 +1,16 @@
-# BOSSES TESTING — ShooterLand
+# ShooterLand — Shooting Mechanics Test
 
-ShooterLand is now a standalone copy of the Bosses Testing inspection arena from BluunbiRoom.
+A focused test build of the Bluunbi Room shooter mechanics, starting directly in the small Shooting Testing Map.
 
-- Single map: Bosses Testing arena
-- 10 leaders and 50 themed minions in the fixed inspection lineup
-- Inspection characters stay frozen; player movement, aiming, shooting, weapon switching, damage, HUD and shooter runtime remain
-- Player spawns directly inside the testing arena
-- Unrelated home-base hub, other worlds, maps, menus and game-starter/demo content are excluded from this standalone build
+## Test map
+- Mechanics Testing range with wall targets and clear space for movement/aiming.
+- In-game Phone → All Maps → Shooting Testing Map (the only listed map).
+- Settings app retained for camera sensitivity, audio, and movement.
 
-The original `bluunbiGaming/BluunbiRoom` source repository remains separate and untouched.
+## Shooter mechanics
+- Shared player movement, camera, and controls
+- Assault rifle, machine gun, and pistol
+- Aim, shoot, weapon switching, ammo, and combat HUD
+- Enemy waves disabled in the test range
+
+The full previous ShooterLand version is preserved in the recovery branch `recovery/before-shooting-testing-map-transfer-20261224`.
