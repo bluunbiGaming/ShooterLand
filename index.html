@@ -335,6 +335,6 @@ function showGameLoadDiagnostic(label,detail){
 window.addEventListener('error',function(e){showGameLoadDiagnostic('GAME SCRIPT ERROR',(e.message||e.type||'Unknown script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
 window.addEventListener('unhandledrejection',function(e){showGameLoadDiagnostic('GAME PROMISE ERROR',e.reason?.stack||e.reason||'Unknown promise error');});
 </script>
-<script type="module" src="game.js?v=bosses-testing-spawn-20261224"></script>
+<script type="module" src="game.js?v=start-button-fix-20261224"></script>
 </body>
 </html>
