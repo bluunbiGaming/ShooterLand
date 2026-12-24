@@ -247,7 +247,6 @@ function buildHouse(){
   const cafeWingEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
   box(14,.5,12,cafeWingWood,23,-.28,-9);
   box(14,1.6,12,foundationShade,23,-1.35,-9);
-  box(14,.45,12,garageCeiling,23,8.6,-9);
   // Full-length warm wood floor planks and cafe-style corridor lighting.
   for(let x=16.35;x<29.8;x+=1.15){
     const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,11.72),cafeWingEdge);
@@ -268,7 +267,6 @@ function buildHouse(){
   // Preserve the separate shooting-range side hall in its original back-right position.
   box(14,.5,8,garageFloor,23,-.28,10);
   box(14,1.6,8,foundationShade,23,-1.35,10);
-  box(14,.45,8,garageCeiling,23,8.6,10);
   // Open entry has no door or gate, leaving a clear passage from the main room.
   // Laboratory-style trim and lighting guide the player down the range.
   const rangeTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.82,roughness:.24});
@@ -1816,10 +1814,6 @@ function movePerson(obj,dt){
       // The shooting-range gate blocks the full entrance until Level 80.
       ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
 
-      // Shooting-range corridor side walls and far target wall.
-      {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
-      {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
-      {minX:29.55,maxX:30.45,minZ:6,maxZ:14}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
