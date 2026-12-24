@@ -1769,10 +1769,10 @@ function showDeathScreen(){
  if(!panel){
   panel=document.createElement('div');panel.id='bluunbiDeathScreen';
   panel.style.cssText='position:absolute;z-index:60;inset:0;display:none;align-items:center;justify-content:center;padding:22px;background:#020711eF;font-family:Arial,sans-serif;color:#fff;text-align:center';
-  panel.innerHTML='<div style="width:min(440px,94vw);padding:26px 20px;border:1px solid #ff8b75;border-radius:18px;background:linear-gradient(145deg,#301b25,#101522);box-shadow:0 18px 60px #000c"><div style="font-size:10px;letter-spacing:3px;color:#ffad98;font-weight:900">BLUUNBI FIELD REPORT</div><h2 style="font-size:32px;margin:12px 0 8px">YOU WERE DOWNED</h2><p style="font-size:13px;line-height:1.5;color:#d9dce5">Your run has ended. Your earned level, money, RAM and collection are saved.</p><button id="deathRestart" style="width:100%;padding:15px;margin:7px 0;border:1px solid #8beaff;border-radius:10px;background:#17485e;color:white;font-weight:900">RESTART THIS MAP</button><button id="deathHome" style="width:100%;padding:15px;margin:7px 0;border:1px solid #a8b4c6;border-radius:10px;background:#222b3b;color:white;font-weight:900">RETURN TO HOME BASE</button></div>';
+  panel.innerHTML='<div style="width:min(440px,94vw);padding:26px 20px;border:1px solid #ff8b75;border-radius:18px;background:linear-gradient(145deg,#301b25,#101522);box-shadow:0 18px 60px #000c"><div style="font-size:10px;letter-spacing:3px;color:#ffad98;font-weight:900">BLUUNBI FIELD REPORT</div><h2 style="font-size:32px;margin:12px 0 8px">YOU WERE DOWNED</h2><p style="font-size:13px;line-height:1.5;color:#d9dce5">Your run has ended. Your earned level, money, RAM and collection are saved.</p><button id="deathRestart" style="width:100%;padding:15px;margin:7px 0;border:1px solid #8beaff;border-radius:10px;background:#17485e;color:white;font-weight:900">RESTART THIS MAP</button></div>';
   gameRoot.appendChild(panel);
   panel.querySelector('#deathRestart').addEventListener('click',()=>{const id=activeCombatWorld;deathScreenOpen=false;panel.style.display='none';returnFromCombatWorld();requestAnimationFrame(()=>{if(id)enterCombatWorld(id)})});
-  panel.querySelector('#deathHome').addEventListener('click',()=>{deathScreenOpen=false;panel.style.display='none';returnFromCombatWorld()});
+  
  }
  panel.style.display='flex';runtimeSystems.saveSystem.save(capturePlayerState(),true);playSfx('interact');
 }
