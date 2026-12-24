@@ -3,7 +3,7 @@ import { createRuntimeSystems } from './runtime-systems.js';
 import { createLivingWorldActivities } from './living-worlds.js';
 import { buildMainlandWorld } from './mainland-world.js?v=four-district-world-final-20261224';
 import { addEnemyBulletWound, burstParticles, tickParticleEffects, initializeRecastNavigation } from './terrain-effects-navigation.js';
-import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=main-homeland-zone-root-parent-20261224';
+import { buildBossTestingWorld, tickBossTestingPowers } from './bosses-testing.js?v=boss-power-export-20261223-3';
 
 const host=document.getElementById('scene'),stats=document.getElementById('stats'),objective=document.getElementById('objective');
 const controls=document.getElementById('controls'),gameRoot=document.getElementById('gameRoot');
@@ -225,8 +225,12 @@ function buildHouse(){
   box(34,1.6,38,foundationShade,0,-1.35,0);
   for(let i=0;i<30;i++){const a=i*2.399,rad=10.8+(i%4)*.85;const puff=sphere(1,i%4===0?foundationShade:foundationCloud,Math.cos(a)*rad,-2.05-(i%3)*.35,Math.sin(a)*rad);puff.scale.set(1.8+(i%3)*.35,.78+(i%2)*.18,1.7+(i%4)*.2)}
   // stone chamber and flagstone floor
-  box(32,.5,36,garageFloor,0,-.28,0);
+  box(32,.5,36,garageFloor,0,-.28,0);box(32,9,.5,garageWall,0,4.25,-18);
   // Left wall stays solid. Open a wide entrance in the right wall into a new cafe hall.
+  box(.5,9,36,garageWall,-16,4.25,0);
+  box(.5,9,4,garageWall,16,4.25,-16);
+  box(.5,9,10,garageWall,16,4.25,1);
+  box(.5,9,4,garageWall,16,4.25,16);
   // Suspended futuristic ceiling fixtures brighten the full home-base room.
   const fixtureFrame=new THREE.MeshStandardMaterial({color:0x9eabb6,metalness:.82,roughness:.22});
   const fixtureGlow=new THREE.MeshStandardMaterial({color:0xf5fdff,emissive:0x8beaff,emissiveIntensity:2.1,metalness:.12,roughness:.18});
@@ -247,6 +251,10 @@ function buildHouse(){
   const cafeWingEdge=new THREE.MeshStandardMaterial({color:0x3e281b,roughness:.78,metalness:.08});
   box(14,.5,12,cafeWingWood,23,-.28,-9);
   box(14,1.6,12,foundationShade,23,-1.35,-9);
+  box(14,9,.5,garageWall,23,4.25,-15);
+  box(14,9,.5,garageWall,23,4.25,-3);
+  box(.5,9,12,garageWall,30,4.25,-9);
+  box(14,.45,12,garageCeiling,23,8.6,-9);
   // Full-length warm wood floor planks and cafe-style corridor lighting.
   for(let x=16.35;x<29.8;x+=1.15){
     const seam=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,11.72),cafeWingEdge);
@@ -267,6 +275,10 @@ function buildHouse(){
   // Preserve the separate shooting-range side hall in its original back-right position.
   box(14,.5,8,garageFloor,23,-.28,10);
   box(14,1.6,8,foundationShade,23,-1.35,10);
+  box(14,9,.5,garageWall,23,4.25,6);
+  box(14,9,.5,garageWall,23,4.25,14);
+  box(.5,9,8,garageWall,30,4.25,10);
+  box(14,.45,8,garageCeiling,23,8.6,10);
   // Open entry has no door or gate, leaving a clear passage from the main room.
   // Laboratory-style trim and lighting guide the player down the range.
   const rangeTrim=new THREE.MeshStandardMaterial({color:0x53616d,metalness:.82,roughness:.24});
@@ -329,10 +341,58 @@ function buildHouse(){
 
   // Futuristic laboratory ceiling: smooth white acoustic panels, metal seams,
   // recessed LED strips and flush ventilation panels. No timber beams or boards.
+  box(32,9,.5,garageCeiling,0,4.25,18);
   const labCeilingPanel=new THREE.MeshStandardMaterial({color:0xf4f7f9,metalness:.28,roughness:.3});
   const labCeilingMetal=new THREE.MeshStandardMaterial({color:0x65717a,metalness:.82,roughness:.24});
   const labCeilingLight=new THREE.MeshStandardMaterial({color:0xe7fbff,emissive:0xb9efff,emissiveIntensity:1.8,metalness:.08,roughness:.2});
   const labVent=new THREE.MeshStandardMaterial({color:0x303b43,metalness:.72,roughness:.38});
+  box(32,.45,36,labCeilingPanel,0,8.6,0);
+  // Fine metallic panel seams create a clean modular laboratory ceiling grid.
+  for(let x=-14;x<=14;x+=4)box(.045,.035,35.8,labCeilingMetal,x,8.355,0);
+  for(let z=-16;z<=16;z+=4)box(31.8,.035,.045,labCeilingMetal,0,8.355,z);
+  // Recessed, bright linear laboratory lighting.
+  for(const x of [-10,-3,3,10]){
+    box(.16,.055,29,labCeilingMetal,x,8.31,0);
+    box(.09,.045,27.5,labCeilingLight,x,8.27,0);
+  }
+  for(const z of [-12,-4,4,12]){
+    box(23,.055,.16,labCeilingMetal,0,8.31,z);
+    box(21.5,.045,.09,labCeilingLight,0,8.27,z);
+  }
+  // Flush air-return grilles at the ceiling edges.
+  for(const x of [-13,13])for(const z of [-14,14]){
+    box(2.1,.07,1.35,labVent,x,8.29,z);
+    for(let k=0;k<5;k++)box(1.8,.035,.045,labCeilingMetal,x,8.245,z-.48+k*.24);
+  }
+  // Front wall: the entrance door is precisely centered at x=0; the remaining left window stays.
+  const frontGlass=new THREE.MeshPhysicalMaterial({color:0xdaf2fa,metalness:.05,roughness:.1,transmission:.28,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide});
+  const frontFrame=new THREE.MeshStandardMaterial({color:0xe9edf0,metalness:.9,roughness:.18});
+  for(const side of [-1,1]){
+    const cx=side*10.8,ww=3.8,wh=4.35,bottom=1.08,top=bottom+wh;
+    box(2.9,7,.5,garageWall,side*14.55,3.25,-18);
+    box(2.4,7,.5,garageWall,side*7.7,3.25,-18);
+    if(side===1){
+      box(ww,wh,.5,garageWall,cx,bottom+wh/2,-18);
+    }else{
+      box(ww,1.57,.5,garageWall,cx,6.215,-18);
+      box(ww,bottom,.5,garageWall,cx,bottom/2,-18);
+      const pane=new THREE.Mesh(new THREE.PlaneGeometry(ww,wh),frontGlass);pane.position.set(cx,bottom+wh/2,-17.735);scene.add(pane);
+      for(const x of [cx-ww/2-.1,cx+ww/2+.1])box(.2,wh+.35,.22,frontFrame,x,bottom+wh/2,-17.72);
+      box(ww+.4,.2,.22,frontFrame,cx,bottom-.05,-17.72);
+      box(ww+.4,.2,.22,frontFrame,cx,top+.05,-17.72);
+    }
+  }
+  box(13,2,.5,garageWall,0,6,-18);
+  // Centered entrance door and architectural surround.
+  const worldScreenTrim=new THREE.MeshStandardMaterial({color:0x6bdcf5,emissive:0x1688a5,emissiveIntensity:1.1,metalness:.65,roughness:.2});
+  const doorFrameMat=new THREE.MeshStandardMaterial({color:0xc9d6df,metalness:.88,roughness:.2});
+  const doorPanelMat=new THREE.MeshPhysicalMaterial({color:0x142735,metalness:.68,roughness:.22,transmission:.12,transparent:true,opacity:.94});
+  box(3.65,6.15,.28,doorFrameMat,0,3.075,-17.68);
+  box(3.25,5.75,.18,doorPanelMat,0,2.875,-17.48);
+  box(.07,5.48,.08,frontFrame,0,2.875,-17.36);
+  for(const x of [-1.55,1.55])box(.1,5.8,.12,worldScreenTrim,x,2.875,-17.34);
+  const doorHandle=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),new THREE.MeshStandardMaterial({color:0xe4bd70,metalness:.9,roughness:.18}));
+  doorHandle.position.set(1.28,2.9,-17.34);scene.add(doorHandle);
   // The bedroom bed has been removed to open up the home-base floor space.
   // Subtle ceiling lighting remains, without extra furniture.
   for(const [lx,lz] of [[-1,-1],[3,4]]){const lamp=sphere(.12,new THREE.MeshStandardMaterial({color:0xffc46a,emissive:0xff9d34,emissiveIntensity:1.5}),lx,5.35,lz);const light=new THREE.PointLight(0xffbd68,1.0,6);light.position.set(lx,5.2,lz);scene.add(light)}
@@ -1080,7 +1140,6 @@ const cityDayColor=new THREE.Color(0x9bb9ca),cityNightColor=new THREE.Color(0x18
 let cityWorldMode=false,cityWorldRoot=null,cityCars=[],cityPedestrians=[],cityStreetLights=[],cityReturnPoint=new THREE.Vector3(9.2,0,3.5),cityLightsNightState=null;
 let playerHomeMode=false,playerHomeRoot=null,playerHomeReturnPoint=new THREE.Vector3(0,0,-22),playerHomeShopTerminal=null,playerHomeTransporter=null,playerHomePortals=[],playerHomePlacement=null,playerHomePlacedObjects=[],playerHomePlacementYaw=0,playerHomeGroundPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0),playerHomeRaycaster=new THREE.Raycaster(),playerHomePointer=new THREE.Vector2();
 let combatWorldMode=false,activeCombatWorld='',combatWorldRoot=null,combatReturnPoint=new THREE.Vector3(0,0,3.5);
-let mainHomelandMode=false,currentHomelandZone='',homelandRoadRoot=null;
 let bossRoomCountdownUntil=0,bossRoomBreached=false,bossRoomTimerEl=document.getElementById('bossRoomTimer');
 let shootingRangeGate=null,shootingRangeUnlocked=false;
 let houseDog=null,houseDogWaypoints=[],houseDogWaypoint=0,houseDogClock=0;
@@ -1134,8 +1193,8 @@ function buildPlayerHome(){
   for(let i=0;i<38;i++)add(new THREE.BoxGeometry(76,.22,1.98),wood[i%wood.length],0,-.16,-36.1+i*1.95);
   add(new THREE.BoxGeometry(77,.35,1.1),trim,0,-.18,-37.1);add(new THREE.BoxGeometry(77,.35,1.1),trim,0,-.18,37.1);
   for(const x of [-37.5,37.5])add(new THREE.BoxGeometry(1.1,.35,74),trim,x,-.18,0);
-  add(new THREE.BoxGeometry(30,14,.65),wall,-23.5,6.8,-37.6);add(new THREE.BoxGeometry(30,14,.65),wall,23.5,6.8,-37.6);add(new THREE.BoxGeometry(77,14,.65),wall,0,6.8,37.6);
-  add(new THREE.BoxGeometry(.65,14,30),wall,-37.6,6.8,-22.5);add(new THREE.BoxGeometry(.65,14,30),wall,37.6,6.8,-22.5);add(new THREE.BoxGeometry(.65,14,30),wall,-37.6,6.8,22.5);add(new THREE.BoxGeometry(.65,14,30),wall,37.6,6.8,22.5);
+  add(new THREE.BoxGeometry(77,14,.65),wall,0,6.8,-37.6);add(new THREE.BoxGeometry(77,14,.65),wall,0,6.8,37.6);
+  add(new THREE.BoxGeometry(.65,14,75),wall,-37.6,6.8,0);add(new THREE.BoxGeometry(.65,14,75),wall,37.6,6.8,0);
   for(const y of [1.2,12.7]){add(new THREE.BoxGeometry(76,.32,.9),trim,0,y,-37.15);add(new THREE.BoxGeometry(76,.32,.9),trim,0,y,37.15);add(new THREE.BoxGeometry(.9,.32,74),trim,-37.15,y,0);add(new THREE.BoxGeometry(.9,.32,74),trim,37.15,y,0)}
   for(const z of [-28,-14,0,14,28])add(new THREE.BoxGeometry(76,.38,.55),trim,0,13.8,z);
   for(const x of [-25,-12,0,12,25])for(const z of [-36,36]){add(new THREE.BoxGeometry(2.4,.18,.28),glow,x,8.5,z);const light=new THREE.PointLight(0x72dfff,1.35,24);light.position.set(x,8,z+(z<0?2:-2));playerHomeRoot.add(light)}
@@ -1251,23 +1310,20 @@ function beginPlayerHomePlacement(object){
  playerHomePlacement=object;playerHomePlacementYaw=object.rotation.y;playerHomePlacementLocked=false;
  setPlayerHomePlacementHighlight(object,true);ensurePlayerHomePlacementMarker(object);
  const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));
- const localPlayer=mainHomelandMode?homelandLocalPlayer(playerHomeRoot):player.position;
- object.position.set(localPlayer.x+forward.x*3,0,localPlayer.z+forward.z*3);
+ object.position.set(player.position.x+forward.x*3,0,player.position.z+forward.z*3);
  playerHomePlacementMarker.position.copy(object.position);playerHomePlacementMarker.position.y=.01;
  playerHomePlacementValid=playerHomePlacementIsClear(object);updatePlayerHomePlacementMarker(playerHomePlacementValid);
 }
 function updatePlayerHomePlacementPreview(){
  if(!playerHomePlacement||!playerHomeRoot)return;
- const localPlayer=mainHomelandMode?homelandLocalPlayer(playerHomeRoot):player.position;
- if(!playerHomePlacementLocked){const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));playerHomePlacement.position.set(THREE.MathUtils.clamp(localPlayer.x+forward.x*3,-24,24),0,THREE.MathUtils.clamp(localPlayer.z+forward.z*3,-24,24));}
+ if(!playerHomePlacementLocked){const forward=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));playerHomePlacement.position.set(THREE.MathUtils.clamp(player.position.x+forward.x*3,-24,24),0,THREE.MathUtils.clamp(player.position.z+forward.z*3,-24,24));}
  playerHomePlacement.rotation.y=playerHomePlacementYaw;
  if(playerHomePlacementMarker){playerHomePlacementMarker.position.set(playerHomePlacement.position.x,.01,playerHomePlacement.position.z)}
  playerHomePlacementValid=playerHomePlacementIsClear(playerHomePlacement);updatePlayerHomePlacementMarker(playerHomePlacementValid);
 }
 function confirmPlayerHomePlacement(point){
  if(!playerHomePlacement)return false;const p=playerHomePlacement;
- const localPoint=mainHomelandMode?homelandLocalPosition(playerHomeRoot,point):point;
- p.position.set(THREE.MathUtils.clamp(localPoint.x,-24,24),0,THREE.MathUtils.clamp(localPoint.z,-24,24));p.rotation.y=playerHomePlacementYaw;playerHomePlacementLocked=true;
+ p.position.set(THREE.MathUtils.clamp(point.x,-24,24),0,THREE.MathUtils.clamp(point.z,-24,24));p.rotation.y=playerHomePlacementYaw;playerHomePlacementLocked=true;
  playerHomePlacementValid=playerHomePlacementIsClear(p);updatePlayerHomePlacementMarker(playerHomePlacementValid);
  if(!playerHomePlacementValid){toastMsg('PLACEMENT BLOCKED · KEEP CLEAR OF OTHER OBJECTS');playUiTone(180);return false}
  if(p.parent!==playerHomeRoot)playerHomeRoot.add(p);if(!playerHomePlacedObjects.includes(p))playerHomePlacedObjects.push(p);
@@ -1276,13 +1332,12 @@ function confirmPlayerHomePlacement(point){
 }
 function updatePlayerHomePortals(dt){
  if(!playerHomeMode||!playerHomePortals.length)return;
- const localPlayer=mainHomelandMode?homelandLocalPlayer(playerHomeRoot):player.position;
  for(const portal of playerHomePortals){
   const core=portal.userData.portalCore,ring=portal.userData.portalRing,inner=portal.userData.portalInnerRing;
   if(core)core.material.opacity=.18+Math.sin(performance.now()*.002+portal.position.x)*.09;
   if(ring)ring.rotation.z+=dt*.12;
   if(inner)inner.rotation.z-=dt*.18;
-  const dx=Math.abs(localPlayer.x-portal.position.x),dz=Math.abs(localPlayer.z-portal.position.z);
+  const dx=Math.abs(player.position.x-portal.position.x),dz=Math.abs(player.position.z-portal.position.z);
   // Crossing the portal threshold automatically deploys; no interaction button is required.
   if(dx<2.35&&dz<1.9&&player.position.y<2.4){
    const destination=portal.userData.destinationId;
@@ -1294,10 +1349,9 @@ function updatePlayerHomePortals(dt){
 }
 function updatePlayerHomeActionPrompt(){
   if(!playerHomeMode)return;
-  const localPlayer=mainHomelandMode?homelandLocalPlayer(playerHomeRoot):player.position;
-  const nearPortal=playerHomePortals.map(portal=>({portal,distance:localPlayer.distanceTo(portal.position)})).sort((a,b)=>a.distance-b.distance)[0];
+  const nearPortal=playerHomePortals.map(portal=>({portal,distance:player.position.distanceTo(portal.position)})).sort((a,b)=>a.distance-b.distance)[0];
   const portalNearby=nearPortal&&nearPortal.distance<8;
-  const nearShop=playerHomeShopTerminal&&localPlayer.distanceTo(playerHomeShopTerminal.position)<3.1;
+  const nearShop=playerHomeShopTerminal&&player.position.distanceTo(playerHomeShopTerminal.position)<3.1;
   setTextIfChanged(actionBtn,portalNearby?'ENTER '+nearPortal.portal.userData.destinationName:nearShop?'OPEN HOME SHOP':playerHomePlacement?'ROTATE SELECTED ITEM':'HOME BASE · EXPLORE');
   setTextIfChanged(objective,portalNearby?'PORTAL ACTIVE · Walk straight through the '+nearPortal.portal.userData.destinationName+' portal to travel.':nearShop?'HOME BASE COMPUTER · Buy furniture, pets and machines, then place them on the wooden floor.':playerHomePlacement?(playerHomePlacementValid?'BUILD MODE · GREEN = CLEAR · Tap to place.':'BUILD MODE · RED = BLOCKED · Move to clear ground.') :'HOME BASE · Five destination portals are lined up across the far wall. Walk through any portal to travel.');
 }
@@ -1413,7 +1467,7 @@ function returnFromEarthCity(){
 }
 function updateHouseDog(dt){
   if(!houseDog)return;
-  houseDog.visible=mainHomelandMode?currentHomelandZone==='homebase':!outside&&!cityWorldMode&&!missionActive;
+  houseDog.visible=!outside&&!cityWorldMode&&!missionActive;
   if(!houseDog.visible)return;
   const target=houseDogWaypoints[houseDogWaypoint];
   const dx=target.x-houseDog.position.x,dz=target.z-houseDog.position.z;
@@ -1438,8 +1492,7 @@ function updateEarthCity(dt){
 }
 function updateCityActionPrompt(){
   if(!cityWorldMode)return;
-  const localPlayer=mainHomelandMode?homelandLocalPlayer(cityWorldRoot):player.position;
-  const nearReturn=localPlayer.distanceTo(cityReturnPoint)<3.2,npc=nearestCityNpc();
+  const nearReturn=player.position.distanceTo(cityReturnPoint)<3.2,npc=nearestCityNpc();
   setTextIfChanged(actionBtn,nearReturn?'RETURN TO HOME BASE':npc?'TALK TO '+npc.userData.npcName:'EXPLORE CITY');
   setTextIfChanged(objective,nearReturn?'HOME BASE TRANSPORTER · Step onto the pad and return home.':npc?'CITY RESIDENT · Talk to '+npc.userData.npcName+'. They can remember your conversations.':'EARTH · CITY STREET  |  Traffic, pedestrians and the neighborhood follow a daily rhythm.');
 }
@@ -1581,63 +1634,7 @@ function buildCombatWorld(id){
  const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.fillStyle='#06121d';x.fillRect(0,0,512,128);x.fillStyle='#9af2ff';x.font='bold 40px Arial';x.textAlign='center';x.fillText('RETURN HOME',256,78);
  const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.85),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));label.position.set(0,2.7,5.7);r.add(label);
 }
-
-function homelandLocalPosition(root,worldPosition=player.position){if(!root)return worldPosition.clone();root.updateMatrixWorld(true);return root.worldToLocal(worldPosition.clone())}
-function homelandLocalPlayer(root){return homelandLocalPosition(root,player.position)}
-function homelandWorldPosition(root,localPosition){if(!root)return localPosition.clone();root.updateMatrixWorld(true);return root.localToWorld(localPosition.clone())}
-function buildHomelandRoads(){
- if(homelandRoadRoot)return;homelandRoadRoot=new THREE.Group();homelandRoadRoot.name='MAIN_HOMELAND_CONNECTING_ROADS';scene.add(homelandRoadRoot);
- const asphalt=new THREE.MeshStandardMaterial({color:0x303941,roughness:.96}),sidewalk=new THREE.MeshStandardMaterial({color:0x92999c,roughness:.92}),marking=new THREE.MeshStandardMaterial({color:0xe9e6d8,roughness:.85}),edge=new THREE.MeshStandardMaterial({color:0x55dff2,emissive:0x126a80,emissiveIntensity:.5});
- const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;homelandRoadRoot.add(m);return m};
- const segment=(x,z,length,horizontal)=>{const w=13.5;add(new THREE.BoxGeometry(horizontal?length:w,.16,horizontal?w:length),asphalt,x,-.13,z);if(horizontal){add(new THREE.BoxGeometry(length,.18,1.7),sidewalk,x,-.08,z-w/2-1.1);add(new THREE.BoxGeometry(length,.18,1.7),sidewalk,x,-.08,z+w/2+1.1)}else{add(new THREE.BoxGeometry(1.7,.18,length),sidewalk,x-w/2-1.1,-.08,z);add(new THREE.BoxGeometry(1.7,.18,length),sidewalk,x+w/2+1.1,-.08,z)}const count=Math.max(2,Math.floor(length/8));for(let i=0;i<count;i++){const t=(i+.5)/count-.5;if(horizontal)add(new THREE.BoxGeometry(3,.025,.12),marking,x+t*length,.0,z);else add(new THREE.BoxGeometry(.12,.025,3),marking,x,.0,z+t*length)}for(const side of [-1,1]){if(horizontal)add(new THREE.BoxGeometry(length,.035,.08),edge,x,.015,z+side*(w/2-.18));else add(new THREE.BoxGeometry(.08,.035,length),edge,x+side*(w/2-.18),.015,z)}};
- segment(47.5,0,35,true);segment(0,100,164,false);segment(104.5,220,133,true);segment(180,66.5,43,false);
-}
-function enterMainHomeland(destination='homebase'){
- if(!playerHomeRoot){buildPlayerHome();playerHomeRoot.position.set(0,0,220)}
- if(!cityWorldRoot){buildEarthCity();cityWorldRoot.position.set(180,0,220)}
- if(!combatWorldRoot){buildCombatWorld('bosses_testing');combatWorldRoot.position.set(180,0,0)}
- if(!homelandRoadRoot)buildHomelandRoads();
- playerHomeRoot.visible=true;cityWorldRoot.visible=true;combatWorldRoot.visible=true;homeBaseObjects.forEach(o=>o.visible=true);
- mainHomelandMode=true;currentHomelandZone='';combatWorldMode=false;cityWorldMode=false;playerHomeMode=false;activeCombatWorld='';
- outside=true;missionActive=false;skyBaseMode=false;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;
- controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.remove('mission-hud');
- const spawns={homebase:new THREE.Vector3(0,.12,0),bosses_testing:new THREE.Vector3(180,.12,-9),playerhome:new THREE.Vector3(0,.12,232),city:new THREE.Vector3(189.2,.12,229.5)};
- player.position.copy(spawns[destination]||spawns.homebase);player.visible=true;player.scale.setScalar(1);yaw=0;player.rotation.y=0;actionBtn.style.display='none';getUpBtn.style.display='none';attackBtn.textContent='SHOOT';
- updateMainHomelandZone(true);objective.textContent='BOSSES TESTING · Abandoned Warehouse map. You spawn directly inside the bosses and minions lineup arena.';toastMsg('WELCOME TO BOSSES TESTING · ABANDONED WAREHOUSE');playSfx('travel');
-}
-function exitMainHomeland(){
- if(!mainHomelandMode)return;if(playerHomeMode)savePlayerHomePlacements();
- if(combatWorldRoot){for(let i=enemies.length-1;i>=0;i--)if(enemies[i].parent===combatWorldRoot)enemies.splice(i,1);scene.remove(combatWorldRoot);disposeObject3D(combatWorldRoot,new Set());combatWorldRoot=null}
- if(cityWorldRoot){scene.remove(cityWorldRoot);disposeObject3D(cityWorldRoot);cityWorldRoot=null}
- if(playerHomeRoot){scene.remove(playerHomeRoot);disposeObject3D(playerHomeRoot);playerHomeRoot=null}
- if(homelandRoadRoot){scene.remove(homelandRoadRoot);disposeObject3D(homelandRoadRoot);homelandRoadRoot=null}
- cityCars=[];cityPedestrians=[];cityStreetLights=[];cityLightsNightState=null;playerHomePortals=[];playerHomeShopTerminal=null;playerHomeTransporter=null;playerHomePlacement=null;playerHomePlacedObjects=[];playerHomePlacementMarker=null;
- testEnemyRespawns.length=0;enemyDeathAnimations.length=0;for(const p of projectiles){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());if(p.trail)p.trail.forEach(f=>{scene.remove(f);disposeObject3D(f,new Set())})}projectiles.length=0;
- mainHomelandMode=false;currentHomelandZone='';playerHomeMode=false;cityWorldMode=false;combatWorldMode=false;activeCombatWorld='';missionActive=false;outside=false;skyBaseMode=false;attackHeld=false;
- homeBaseObjects.forEach(o=>o.visible=true);if(houseDog)houseDog.visible=true;refreshHomeLevelUnlocks();controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);attackBtn.textContent='ATTACK';actionBtn.style.display='inline-block';updateRoomActionPrompt();
-}
-function updateMainHomelandZone(force=false){
- if(!mainHomelandMode)return;const x=player.position.x,z=player.position.z;let zone='roads';
- if(x>=-55&&x<=55&&z>=-55&&z<=55)zone='homebase';else if(x>=65&&x<=295&&z>=-80&&z<=65)zone='bosses_testing';else if(x>=-55&&x<=55&&z>=165&&z<=275)zone='playerhome';else if(x>=145&&x<=215&&z>=80&&z<=310)zone='city';
- if(!force&&zone===currentHomelandZone)return;currentHomelandZone=zone;playerHomeMode=zone==='playerhome';cityWorldMode=zone==='city';activeCombatWorld=zone==='bosses_testing'?'bosses_testing':'';missionActive=false;outside=true;
- if(zone==='homebase'){scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125)}else if(zone==='bosses_testing'){scene.background=new THREE.Color(0x101b2b);scene.fog=new THREE.Fog(0x101b2b,125,245)}else if(zone==='playerhome'){scene.background=new THREE.Color(0x8fc9ec);scene.fog=new THREE.Fog(0x8fc9ec,48,105)}else if(zone==='city'){scene.background=new THREE.Color(0x9bb9ca);scene.fog=new THREE.Fog(0x9bb9ca,65,190)}else{scene.background=new THREE.Color(0x8bbde0);scene.fog=new THREE.Fog(0x8bbde0,80,300)}
- if(houseDog)houseDog.visible=zone==='homebase';if(zone==='bosses_testing'){gameRoot.classList.add('mission-hud');attackBtn.textContent='SHOOT'}else{gameRoot.classList.remove('mission-hud');attackBtn.textContent='ATTACK'}
-}
-function updateMainHomelandPrompt(){
- if(!mainHomelandMode)return;if(currentHomelandZone==='homebase'){updateRoomActionPrompt();return}if(currentHomelandZone==='playerhome'){updatePlayerHomeActionPrompt();return}if(currentHomelandZone==='city'){updateCityActionPrompt();return}
- if(currentHomelandZone==='bosses_testing'){const station=nearestBossTestingMachine();setDisplayIfChanged(actionBtn,station?'inline-block':'none');setTextIfChanged(actionBtn,station?'USE '+station.name:'');setTextIfChanged(objective,station?'BOSSES TESTING · '+station.name+' · Tap USE to open its machine menu.':'BOSSES TESTING · Original boss factions, minions, and machine lineup.');return}
- setDisplayIfChanged(actionBtn,'none');setTextIfChanged(objective,'MAIN HOMELAND · Follow the connecting roads to Home Base, Bosses Testing, Earth City and Player Home.');
-}
-function handleMainHomelandAction(){
- if(currentHomelandZone==='homebase'){const rest=nearestRestSpot();if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'?1.16:.12,rest.kind==='bed'?rest.position.z-1:rest.position.z);player.rotation.y=rest.rotation;getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';toastMsg(rest.kind==='bed'?'YOU LIE DOWN':'YOU SAT DOWN');return}const item=nearestRoomInteractable();if(item){if(item.station==='transporter'){openWorldSelector();playSfx('interact');return}if(item.station==='rangeGate'){if(playerLevel<80){toastMsg('SHOOTING RANGE LOCKED · REACH LEVEL 80');return}shootingRangeUnlocked=true;toastMsg('SHOOTING RANGE UNLOCKED');return}if(item.station==='bike'&&playerLevel<30){toastMsg('DIRTBIKE WORKSHOP LOCKED · REACH LEVEL 30');return}if(item.station){showStation(item.station);playSfx('interact')}else toastMsg(item.message);return}toastMsg('WALK UP TO A HOME BASE MACHINE OR INTERACTIVE OBJECT');return}
- if(currentHomelandZone==='bosses_testing'){const station=nearestBossTestingMachine();if(station){if(station.kind==='shop')showDesktop(0);else if(station.kind==='homeHub')showDesktop(1);else showStation(station.kind);playSfx('interact');return}toastMsg('WALK UP TO ONE OF THE BOSSES TESTING MACHINES');return}
- if(currentHomelandZone==='city'){const npc=nearestCityNpc();if(npc){interactWithCityNpc(npc);return}if(homelandLocalPlayer(cityWorldRoot).distanceTo(cityReturnPoint)<3.2){player.position.set(0,.12,0);yaw=0;updateMainHomelandZone();toastMsg('RETURNED TO HOME BASE');return}toastMsg('WALK UP TO A CITY RESIDENT OR THE HOME BASE PAD');return}
- if(currentHomelandZone==='playerhome'){const local=homelandLocalPlayer(playerHomeRoot),nearPortal=playerHomePortals.map(portal=>({portal,distance:local.distanceTo(portal.position)})).sort((a,b)=>a.distance-b.distance)[0];if(nearPortal&&nearPortal.distance<8){const destination=nearPortal.portal.userData.destinationId;exitMainHomeland();enterCombatWorld(destination);return}if(playerHomeShopTerminal&&local.distanceTo(playerHomeShopTerminal.position)<3.1){showDesktop(0);playSfx('interact');return}if(playerHomePlacement){playerHomePlacementYaw+=Math.PI/4;playerHomePlacement.rotation.y=playerHomePlacementYaw;updatePlayerHomePlacementPreview();toastMsg('ITEM ROTATED');return}toastMsg('WALK TO THE HOME COMPUTER, A PORTAL, OR A PLACED ITEM');return}
- toastMsg('FOLLOW THE ROADS TO A DISTRICT');
-}
-
 function enterCombatWorld(id){
- if(mainHomelandMode)exitMainHomeland();
  if(combatWorldMode)return;if(playerHomeMode){savePlayerHomePlacements();playerHomePlacement=null;playerHomePlacedObjects=[];playerHomeShopTerminal=null;playerHomeTransporter=null;if(playerHomeRoot){scene.remove(playerHomeRoot);disposeObject3D(playerHomeRoot);playerHomeRoot=null;}playerHomeMode=false;}if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null;partnerWelcomeActive=false;partnerHeart=null;partnerGreetingSprite=null}activeCombatWorld=id;combatWorldMode=true;combatWave=1;waveRemaining=5;waveSpawnCooldown=2;waveBreakUntil=0;if(id==='homebase_boss'){bossRoomCountdownUntil=performance.now()+60000;bossRoomBreached=false;if(bossRoomTimerEl){bossRoomTimerEl.style.display='block';bossRoomTimerEl.classList.remove('breach');bossRoomTimerEl.innerHTML='WALL BREACH IN <strong>01:00</strong>'}}else{bossRoomCountdownUntil=0;if(bossRoomTimerEl)bossRoomTimerEl.style.display='none'}cityWorldMode=false;outside=true;skyBaseMode=false;missionActive=true;seated=false;layingDown=false;restingFurniture=null;attackHeld=false;gameTime=0;health=maxHealth;ammo=maxAmmo;
  homeBaseObjects.forEach(o=>o.visible=false);if(houseDog)houseDog.visible=false;const walletHud=document.querySelector('.hudRight');if(walletHud&&phoneButton){phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');phoneButton.classList.add('combat-settings');walletHud.appendChild(phoneButton)}controls.classList.remove('sky-mode');controls.classList.add('outside-mode');gameRoot.classList.add('mission-hud');
  buildCombatWorld(id);
@@ -1666,7 +1663,7 @@ function returnFromCombatWorld(){
  for(const e of enemies){scene.remove(e);disposeObject3D(e)}enemies.length=0;for(const p of projectiles){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set())}projectiles.length=0;homeBaseObjects.forEach(o=>o.visible=true);refreshHomeLevelUnlocks();
  controls.classList.remove('outside-mode','sky-mode');gameRoot.classList.remove('mission-hud');if(phoneButton){phoneButton.classList.remove('combat-settings');phoneButton.querySelector('span:last-child').textContent='PHONE';phoneButton.setAttribute('aria-label','Open player phone');gameRoot.appendChild(phoneButton)}scene.background=new THREE.Color(0x83bfe4);scene.fog=new THREE.Fog(0x83bfe4,38,125);applyCombatWeaponPose();ammo=maxAmmo;actionBtn.style.display='inline-block';updateHud();enterPlayerHome();objective.textContent='HOME BASE · Walk to the WAREHOUSE WORLD transporter to deploy again.';toastMsg('RETURNED TO HOME BASE');playSfx('travel');
 }
-function nearestBossTestingMachine(){if((!combatWorldMode&&!(mainHomelandMode&&currentHomelandZone==='bosses_testing'))||activeCombatWorld!=='bosses_testing'||!combatWorldRoot?.userData?.bossTestingMachines)return null;const localPlayer=mainHomelandMode?homelandLocalPlayer(combatWorldRoot):player.position;let best=null,bestDistance=Infinity;for(const station of combatWorldRoot.userData.bossTestingMachines){const d=localPlayer.distanceTo(new THREE.Vector3(station.position.x,station.position.y,station.position.z));if(d<station.radius&&d<bestDistance){best=station;bestDistance=d}}return best;}
+function nearestBossTestingMachine(){if(!combatWorldMode||activeCombatWorld!=='bosses_testing'||!combatWorldRoot?.userData?.bossTestingMachines)return null;let best=null,bestDistance=Infinity;for(const station of combatWorldRoot.userData.bossTestingMachines){const d=player.position.distanceTo(new THREE.Vector3(station.position.x,station.position.y,station.position.z));if(d<station.radius&&d<bestDistance){best=station;bestDistance=d}}return best;}
 function nearestDistrictTravelPad(){if(!combatWorldMode||activeCombatWorld!=='mainland'||!combatWorldRoot?.userData?.districtTravelPads)return null;let best=null,bestDistance=Infinity;for(const pad of combatWorldRoot.userData.districtTravelPads){const d=Math.hypot(player.position.x-pad.x,player.position.z-pad.z);if(d<5.5&&d<bestDistance){best=pad;bestDistance=d}}return best;}
 function updateCombatActionPrompt(){if(!combatWorldMode)return;const station=nearestBossTestingMachine(),districtPad=nearestDistrictTravelPad(),near=player.position.distanceTo(combatReturnPoint)<3.2;const useStation=!!station;actionBtn.style.display=useStation||districtPad||near?'inline-block':'none';setTextIfChanged(actionBtn,useStation?'USE '+station.name:districtPad?'TRAVEL TO '+districtPad.label:near?'RETURN TO HOME BASE':'');setTextIfChanged(objective,useStation?'BOSSES TESTING · '+station.name+' · Tap USE to open its machine menu.':districtPad?'TRANSPORTER HUB · Tap to travel to '+districtPad.label+'.':near?'HOME BASE TRANSPORTER · Step onto the glowing pad and return.':activeCombatWorld==='mainland'?'BLUUNBI MAINLAND · Four connected districts · Follow the roads and use the transporter hub.':(({cruise:'CRUISE SHIP',submarine:'SUBMARINE',airship:'AIRSHIP',subway:'SUBWAY',mars:'MARS',neptune:'NEPTUNE',homebase_boss:'BOSS 1 ROOM',bosses_testing:'BOSSES TESTING · 10 BOSS FACTIONS + 50 MINIONS · 8 MACHINE STATIONS'})[activeCombatWorld]||'ABANDONED WAREHOUSE')+' | Defeat enemies to earn RAM, money and XP. Return pad is near the entrance.');}
 
@@ -1754,28 +1751,21 @@ function startGame(){
     player.visible=true;
     seated=false;layingDown=false;
     restingFurniture=null;
-    // Launch into the connected four-district Main Homeland instead of the
-    // standalone abandoned-warehouse / combat test start.
+    // Start on foot facing the three workstation monitors.
+    player.position.set(0,.12,6.0);player.rotation.set(0,0,0);yaw=0;
     started=true;
     gameRoot.classList.add('started');
     gameRoot.classList.remove('prestart','mission-hud');
+    document.getElementById('startScreen').classList.add('hidden');
     controls.classList.remove('hidden');
     getUpBtn.style.display='none';
-    actionBtn.style.display='none';
+    actionBtn.style.display='inline-block';
+    updateRoomActionPrompt();
+    objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    player.userData.shirtMaterial.color.setHex(0xf4f4f0);
-    equippedOutfit='BLUUNBI WHITE TEE';
-    // Only dismiss the launch overlay after the world has entered successfully.
-    // If world construction throws, leave the screen visible with its diagnostic.
-    enterMainHomeland('bosses_testing');
-    document.getElementById('startScreen')?.classList.add('hidden');
+    toastMsg('STARTING DIRECTLY IN BOSSES TESTING');enterCombatWorld('bosses_testing');player.position.set(0,.12,6);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0xf4f4f0);equippedOutfit='BLUUNBI WHITE TEE';applyCombatWeaponPose();objective.textContent='BOSSES TESTING · Abandoned Warehouse Arena · 11 boss factions and 55 minions. Start directly in the map.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
-    started=false;
-    gameRoot.classList.remove('started','mission-hud');
-    gameRoot.classList.add('prestart');
-    controls.classList.add('hidden');
-    document.getElementById('startScreen')?.classList.remove('hidden');
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
     const title=document.querySelector('#startScreen .startTitle');
     if(title)title.textContent='ROOM LOADING ERROR';
@@ -1809,7 +1799,7 @@ function movePerson(obj,dt){
   if(inputAmount>.12&&!isHoverboarding){sfxStepTimer-=dt;if(sfxStepTimer<=0){playSfx('footstep');sfxStepTimer=.39}}else sfxStepTimer=0;
   // Solid furniture collision in the starting room. Resolve axes separately
   // so the player can slide along the edges of the desk and bed.
-  if((!outside||(mainHomelandMode&&currentHomelandZone==='homebase'))&&!seated){
+  if(!outside&&!seated){
     const bodyRadius=.42;
     const solidFurniture=[
       {minX:-2.58,maxX:2.58,minZ:1.25,maxZ:3.08},
@@ -1821,6 +1811,10 @@ function movePerson(obj,dt){
       // The shooting-range gate blocks the full entrance until Level 80.
       ...(!shootingRangeUnlocked?[{minX:15.75,maxX:16.55,minZ:6,maxZ:14}]:[]),
 
+      // Shooting-range corridor side walls and far target wall.
+      {minX:16,maxX:30,minZ:5.55,maxZ:6.45},
+      {minX:16,maxX:30,minZ:13.55,maxZ:14.45},
+      {minX:29.55,maxX:30.45,minZ:6,maxZ:14}
     ];
     for(const obstacle of solidFurniture){
       const inside=(x,z)=>x>obstacle.minX-bodyRadius&&x<obstacle.maxX+bodyRadius&&z>obstacle.minZ-bodyRadius&&z<obstacle.maxZ+bodyRadius;
@@ -1839,8 +1833,6 @@ function movePerson(obj,dt){
       const mainland=activeCombatWorld==='mainland';player.position.x=THREE.MathUtils.clamp(player.position.x,mainland?-515:activeCombatWorld==='bosses_testing'?-165:-21.7,mainland?515:activeCombatWorld==='bosses_testing'?165:21.7);
       player.position.z=THREE.MathUtils.clamp(player.position.z,mainland?-515:activeCombatWorld==='bosses_testing'?-72:-119.5,mainland?515:activeCombatWorld==='bosses_testing'?40:12.5);
     }
-  }else if(mainHomelandMode&&currentHomelandZone==='homebase'&&!seated){
-    // Open-air home base: no perimeter wall collision.
   }else if(!outside&&!seated){
     player.position.x=THREE.MathUtils.clamp(player.position.x,-15.2,15.2);
     player.position.z=Math.min(player.position.z,17.1);
@@ -1855,7 +1847,7 @@ function movePerson(obj,dt){
   player.rotation.y+=angleDiff*Math.min(1,dt*24);
   // Keep the seat and its base directly aligned with the seated character's turn.
   
-  if(mainHomelandMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-75,310);player.position.z=THREE.MathUtils.clamp(player.position.z,-95,330);if(playerHomeMode){const local=homelandLocalPlayer(playerHomeRoot);if(local.z<-34&&Math.abs(local.x)>8)local.z=-34;if(local.x>34&&Math.abs(local.z)>8)local.x=34;local.x=THREE.MathUtils.clamp(local.x,-34,55);local.z=THREE.MathUtils.clamp(local.z,-55,34);player.position.copy(homelandWorldPosition(playerHomeRoot,local));}}else if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(playerHomeMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34)}else if(combatWorldMode&&activeCombatWorld==='mainland'){player.position.x=THREE.MathUtils.clamp(player.position.x,-515,515);player.position.z=THREE.MathUtils.clamp(player.position.z,-515,515)}else if(!outside&&activeCombatWorld!=='bosses_testing'){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
+  if(skyBaseMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-10.5,10.5);player.position.z=THREE.MathUtils.clamp(player.position.z,-27.4,-7.8)}else if(playerHomeMode){player.position.x=THREE.MathUtils.clamp(player.position.x,-34,34);player.position.z=THREE.MathUtils.clamp(player.position.z,-34,34)}else if(combatWorldMode&&activeCombatWorld==='mainland'){player.position.x=THREE.MathUtils.clamp(player.position.x,-515,515);player.position.z=THREE.MathUtils.clamp(player.position.z,-515,515)}else if(!outside&&activeCombatWorld!=='bosses_testing'){player.position.x=THREE.MathUtils.clamp(player.position.x,-15.25,29.15);player.position.z=THREE.MathUtils.clamp(player.position.z,-17.25,17.25)}else{player.position.z=Math.min(5,player.position.z+0);if(player.position.z<-65)player.position.z=-65}
   const rig=player.userData;
   if(seated){
     setSeatedPose();
@@ -1951,9 +1943,9 @@ function updateEnemies(dt){
  if(combatWorldMode&&objective&&!waveBreakUntil){setTextIfChanged(objective,(activeCombatWorld.toUpperCase())+' · WAVE '+combatWave+' · '+(waveRemaining+enemies.length)+' ENEMIES REMAINING · Defend the arena and survive.')}
  else if(combatWorldMode&&waveBreakUntil){setTextIfChanged(objective,'WAVE '+combatWave+' CLEARED · NEXT WAVE IN '+Math.max(0,Math.ceil(waveBreakUntil-gameTime))+'s · Recover and prepare.')}
 }
-function updateShots(dt){tickParticleEffects(scene,dt);for(let q=testEnemyRespawns.length-1;q>=0;q--){const item=testEnemyRespawns[q];if(gameTime>=item.at&&item.root){item.enemy.userData.hp=item.enemy.userData.maxHp||100;item.enemy.visible=true;item.root.add(item.enemy);enemies.push(item.enemy);testEnemyRespawns.splice(q,1);toastMsg('TEST NPC RESPAWNED')}}for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;if(p.trail){p.trail.forEach((f,i)=>{f.position.copy(p.mesh.position);f.position.x+=(Math.random()-.5)*.12;f.position.y+=(Math.random()-.5)*.12;f.position.z+=(Math.random()-.5)*.12;f.scale.setScalar(.65+Math.random()*.75)})}let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],enemyWorldPosition=e.getWorldPosition(new THREE.Vector3()),dx=p.mesh.position.x-enemyWorldPosition.x,dy=p.mesh.position.y-(enemyWorldPosition.y+1),dz=p.mesh.position.z-enemyWorldPosition.z;if(dx*dx+dy*dy+dz*dz<.7225){const impact=p.mesh.position.clone(),species=e.userData.power||e.userData.type||'human';const bloodColors={human:0xb51e2c,witch:0x39b84a,wizard:0x39b84a,dragon:0xe66a22,wolf:0x7d2925,engineer:0x46c8e8,chef:0xa43b32,roach:0x75a82b,alien:0x35c9bd,knight:0x9da8bb};const blood=bloodColors[species]||0xb51e2c;addEnemyBulletWound(e,impact,blood);burstParticles(scene,impact,blood,12,'blood');e.userData.hp-=(p.damage||combatWeaponStats[equippedCombatWeapon].damage)+(stationLevels.weapon||0)*.18;hit=true;if(e.userData.hp<=0){const corpse=e.clone(true);corpse.position.copy(e.position);corpse.rotation.copy(e.rotation);corpse.userData={...e.userData,hp:e.userData.maxHp||100};const incoming=p.velocity.clone();incoming.y=0;if(incoming.lengthSq()<.0001)incoming.set(0,0,1);incoming.normalize();const localPush=incoming.applyQuaternion(e.quaternion.clone().invert());let fallX=0,fallZ=0;if(Math.abs(localPush.z)>=Math.abs(localPush.x))fallX=localPush.z>=0?.95:-.95;else fallZ=localPush.x>=0?-.95:.95;enemyDeathAnimations.push({enemy:e,elapsed:0,duration:.72,startX:e.rotation.x,startZ:e.rotation.z,startY:e.position.y,fallX,fallZ,keepCorpse:activeCombatWorld==='bosses_testing'});if(activeCombatWorld==='bosses_testing'&&combatWorldRoot){corpse.visible=false;corpse.rotation.set(0,0,0);corpse.position.copy(e.position);testEnemyRespawns.push({enemy:corpse,root:combatWorldRoot,at:gameTime+5});burstParticles(scene,impact,blood,38,'blood');enemies.splice(j,1);toastMsg('TEST TARGET DOWN · FALLING · RESPAWNING IN 5s')}else{enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());if(p.trail)p.trail.forEach(f=>{scene.remove(f);disposeObject3D(f,new Set())});projectiles.splice(i,1)}}}
+function updateShots(dt){tickParticleEffects(scene,dt);for(let q=testEnemyRespawns.length-1;q>=0;q--){const item=testEnemyRespawns[q];if(gameTime>=item.at&&item.root){item.enemy.userData.hp=item.enemy.userData.maxHp||100;item.enemy.visible=true;item.root.add(item.enemy);enemies.push(item.enemy);testEnemyRespawns.splice(q,1);toastMsg('TEST NPC RESPAWNED')}}for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.velocity,dt);p.life-=dt;if(p.trail){p.trail.forEach((f,i)=>{f.position.copy(p.mesh.position);f.position.x+=(Math.random()-.5)*.12;f.position.y+=(Math.random()-.5)*.12;f.position.z+=(Math.random()-.5)*.12;f.scale.setScalar(.65+Math.random()*.75)})}let hit=false;for(let j=enemies.length-1;j>=0;j--){const e=enemies[j],dx=p.mesh.position.x-e.position.x,dy=p.mesh.position.y-(e.position.y+1),dz=p.mesh.position.z-e.position.z;if(dx*dx+dy*dy+dz*dz<.7225){const impact=p.mesh.position.clone(),species=e.userData.power||e.userData.type||'human';const bloodColors={human:0xb51e2c,witch:0x39b84a,wizard:0x39b84a,dragon:0xe66a22,wolf:0x7d2925,engineer:0x46c8e8,chef:0xa43b32,roach:0x75a82b,alien:0x35c9bd,knight:0x9da8bb};const blood=bloodColors[species]||0xb51e2c;addEnemyBulletWound(e,impact,blood);burstParticles(scene,impact,blood,12,'blood');e.userData.hp-=(p.damage||combatWeaponStats[equippedCombatWeapon].damage)+(stationLevels.weapon||0)*.18;hit=true;if(e.userData.hp<=0){const corpse=e.clone(true);corpse.position.copy(e.position);corpse.rotation.copy(e.rotation);corpse.userData={...e.userData,hp:e.userData.maxHp||100};const incoming=p.velocity.clone();incoming.y=0;if(incoming.lengthSq()<.0001)incoming.set(0,0,1);incoming.normalize();const localPush=incoming.applyQuaternion(e.quaternion.clone().invert());let fallX=0,fallZ=0;if(Math.abs(localPush.z)>=Math.abs(localPush.x))fallX=localPush.z>=0?.95:-.95;else fallZ=localPush.x>=0?-.95:.95;enemyDeathAnimations.push({enemy:e,elapsed:0,duration:.72,startX:e.rotation.x,startZ:e.rotation.z,startY:e.position.y,fallX,fallZ,keepCorpse:activeCombatWorld==='bosses_testing'});if(activeCombatWorld==='bosses_testing'&&combatWorldRoot){corpse.visible=false;corpse.rotation.set(0,0,0);corpse.position.copy(e.position);testEnemyRespawns.push({enemy:corpse,root:combatWorldRoot,at:gameTime+5});burstParticles(scene,impact,blood,38,'blood');enemies.splice(j,1);toastMsg('TEST TARGET DOWN · FALLING · RESPAWNING IN 5s')}else{enemies.splice(j,1);kills++;coins+=10;ram+=5;scrap+=e.userData.big?3:1;if(livingWorldActivities)livingWorldActivities.enemyDefeated(e);awardAchievement('first-kill','FIRST BLOOD');gainPlayerXp(25);updateHud();toastMsg('+'+(e.userData.big?3:1)+' SCRAP · +5 RAM · +$10 · +25 XP')}}break}}if(hit||p.life<=0){scene.remove(p.mesh);disposeObject3D(p.mesh,new Set());if(p.trail)p.trail.forEach(f=>{scene.remove(f);disposeObject3D(f,new Set())});projectiles.splice(i,1)}}}
 
-function updateEnemyDeathAnimations(dt){for(let i=enemyDeathAnimations.length-1;i>=0;i--){const a=enemyDeathAnimations[i];a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration);a.enemy.rotation.x=a.startX+a.fallX*t;a.enemy.rotation.z=a.startZ+a.fallZ*t;a.enemy.position.y=Math.max(.08,a.startY-.42*t);if(t>=1){a.enemy.parent?.remove(a.enemy);disposeObject3D(a.enemy);enemyDeathAnimations.splice(i,1)}}}
+function updateEnemyDeathAnimations(dt){for(let i=enemyDeathAnimations.length-1;i>=0;i--){const a=enemyDeathAnimations[i];a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration);a.enemy.rotation.x=a.startX+a.fallX*t;a.enemy.rotation.z=a.startZ+a.fallZ*t;a.enemy.position.y=Math.max(.08,a.startY-.42*t);if(t>=1){scene.remove(a.enemy);disposeObject3D(a.enemy);enemyDeathAnimations.splice(i,1)}}}
 
 /* Interactive desktop interface for the three in-world monitors. */
 const desktop=document.createElement('div');
@@ -2110,7 +2102,7 @@ function interactWithCityNpc(npc){
   objective.textContent=memory.visits>1?name+' remembers you · '+memory.visits+' conversations.':name+' · First conversation saved. Come back and they will remember you.';
   playSfx('interact');
 }
-function nearestCityNpc(){if(!cityWorldMode)return null;const localPlayer=mainHomelandMode?homelandLocalPlayer(cityWorldRoot):player.position;let chosen=null,best=2.65;for(const npc of cityPedestrians){const d=localPlayer.distanceTo(npc.position);if(d<best){best=d;chosen=npc}}return chosen}
+function nearestCityNpc(){if(!cityWorldMode)return null;let chosen=null,best=2.65;for(const npc of cityPedestrians){const d=player.position.distanceTo(npc.position);if(d<best){best=d;chosen=npc}}return chosen}
 function spawnPartnerOnBed(standing=false){
  if(partnerFigure||!partnerType)return;
  const g=new THREE.Group();
@@ -2426,48 +2418,38 @@ document.getElementById('manualBack').addEventListener('click',()=>{
 
 const phoneMapButton=document.getElementById('phoneMap'),mapView=document.getElementById('mapView'),mapBack=document.getElementById('mapBack'),mapCanvas=document.getElementById('mainlandMap'),mapLocationText=document.getElementById('mapLocationText');
 let mainlandMapOpen=false;
-function drawMainlandPhoneMap(){
- if(!mapCanvas||!mainlandMapOpen)return;
- const ctx=mapCanvas.getContext('2d'),w=mapCanvas.width,h=mapCanvas.height;
- const minX=-75,maxX=310,minZ=-90,maxZ=320,pad=42;
- const scale=Math.min((w-pad*2)/(maxX-minX),(h-pad*2)/(maxZ-minZ));
- const point=(x,z)=>({x:pad+(x-minX)*scale,y:pad+(z-minZ)*scale});
- const rect=(x1,z1,x2,z2,fill,stroke)=>{const a=point(x1,z1),b=point(x2,z2);ctx.fillStyle=fill;ctx.fillRect(a.x,a.y,b.x-a.x,b.y-a.y);ctx.strokeStyle=stroke;ctx.lineWidth=3;ctx.strokeRect(a.x,a.y,b.x-a.x,b.y-a.y)};
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#172c27';ctx.fillRect(0,0,w,h);
- ctx.fillStyle='#244635';for(let x=pad;x<w-pad;x+=26)for(let y=pad;y<h-pad;y+=26)ctx.fillRect(x,y,18,18);
- // Show the actual connected 2×2 Main Homeland layout and its walkable road links.
- const road=(x1,z1,x2,z2,width=13.5)=>{const a=point(x1,z1),b=point(x2,z2);ctx.strokeStyle='#626d75';ctx.lineWidth=width*scale;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.strokeStyle='#e9e2c7';ctx.lineWidth=2;ctx.setLineDash([10,9]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])};
- road(0,0,0,100);road(0,100,104.5,220);road(104.5,220,180,220);road(180,220,180,66.5);road(180,66.5,180,0);
- rect(-55,-55,55,55,'rgba(32,116,148,.72)','#71eaff');
- rect(65,-80,295,65,'rgba(135,91,39,.72)','#ffc36b');
- rect(-55,165,55,275,'rgba(48,116,69,.78)','#9bffad');
- rect(145,80,215,310,'rgba(50,100,135,.78)','#8adfff');
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold 17px Arial';
- for(const [name,x,z] of [['HOME BASE',0,0],['BOSSES TESTING',180,-8],['PLAYER HOME',0,220],['EARTH · CITY',180,220]]){const p=point(x,z);ctx.fillText(name,p.x,p.y);}
- const here=point(player.position.x,player.position.z);ctx.save();ctx.translate(here.x,here.y);ctx.rotate(yaw);ctx.fillStyle='#fff';ctx.strokeStyle='#08151c';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,15);ctx.lineTo(0,8);ctx.lineTo(-14,15);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
- ctx.strokeStyle='#9cecff';ctx.lineWidth=4;ctx.strokeRect(5,5,w-10,h-10);
- if(mapLocationText)mapLocationText.textContent='MAIN HOMELAND · '+(currentHomelandZone||'ROADS').replace('_',' ').toUpperCase()+' · X '+player.position.x.toFixed(1)+' / Z '+player.position.z.toFixed(1)+' · arrow shows your facing';
-}
+function drawMainlandPhoneMap(){if(!mapCanvas||!mainlandMapOpen)return;const ctx=mapCanvas.getContext('2d'),w=mapCanvas.width,h=mapCanvas.height,scale=.52;ctx.clearRect(0,0,w,h);ctx.fillStyle='#264a35';ctx.fillRect(0,0,w,h);ctx.fillStyle='#355d43';for(let x=30;x<w;x+=45)for(let y=30;y<h;y+=45)ctx.fillRect(x,y,30,30);ctx.strokeStyle='#555e67';ctx.lineWidth=17;for(let p=-180;p<=180;p+=45){ctx.beginPath();ctx.moveTo(w/2+p*scale,0);ctx.lineTo(w/2+p*scale,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,h/2+p*scale);ctx.lineTo(w,h/2+p*scale);ctx.stroke();}ctx.strokeStyle='#b4a77b';ctx.lineWidth=2;for(let p=-180;p<=180;p+=45){ctx.beginPath();ctx.moveTo(w/2+p*scale,0);ctx.lineTo(w/2+p*scale,h);ctx.stroke();ctx.beginPath();ctx.moveTo(0,h/2+p*scale);ctx.lineTo(w,h/2+p*scale);ctx.stroke();}
+ const poi=[['SAFE ZONE',0,0,'#67eaff'],['FOREST',-130,70,'#9ee879'],['FORT',112,-112,'#ffc36b'],['HARBOR',145,110,'#6ce5ff'],['SUBWAY',15,155,'#ff8cae'],['AIRSHIP',-120,-95,'#c3f5ff'],['HOME BASE',-350,-350,'#7af5ff'],['BOSSES',350,-350,'#ffc36b'],['EARTH CITY',350,350,'#83eaff'],['PLAYER HOME',-350,350,'#91ffad']];ctx.font='bold 13px Arial';ctx.textAlign='center';poi.forEach(([name,x,z,color])=>{const px=w/2+x*scale,py=h/2+z*scale;ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(name,px,py-12);});const px=w/2+player.position.x*scale,py=h/2+player.position.z*scale;ctx.save();ctx.translate(px,py);ctx.rotate(yaw);ctx.fillStyle='#fff';ctx.strokeStyle='#0b1720';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(14,15);ctx.lineTo(0,8);ctx.lineTo(-14,15);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();ctx.strokeStyle='#9cecff';ctx.lineWidth=4;ctx.strokeRect(5,5,w-10,h-10);if(mapLocationText)mapLocationText.textContent='Your location · X '+player.position.x.toFixed(1)+' / Z '+player.position.z.toFixed(1)+' · arrow shows facing';}
 phoneMapButton.addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;mapView.hidden=false;mainlandMapOpen=true;drawMainlandPhoneMap();});
 mapBack.addEventListener('click',()=>{mapView.hidden=true;mainlandMapOpen=false;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;});
 phoneButton.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();phonePanel.classList.add('open');syncMenuScrollState();playUiTone(520)});
 const allMapsView=document.getElementById('allMapsView');
 document.getElementById('phoneAllMaps').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;allMapsView.hidden=false;playUiTone(700)});
 const homelandView=document.getElementById('homelandView');
-document.getElementById('phoneHomeland').addEventListener('click',()=>teleportToHomeland('homebase'));
+document.getElementById('phoneHomeland').addEventListener('click',()=>{document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=true);document.getElementById('phoneTitle').hidden=true;document.getElementById('phoneSubtitle').hidden=true;homelandView.hidden=false;playUiTone(740)});
 document.getElementById('homelandBack').addEventListener('click',()=>{homelandView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;playUiTone(500)});
 function teleportToHomeland(destination){
  phonePanel.classList.remove('open');homelandView.hidden=true;
  document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);
  document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;syncMenuScrollState();
- if(mainHomelandMode)exitMainHomeland();if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
- enterMainHomeland(destination);
+ if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
+ const centers={
+  homebase:{x:-350,z:-350,label:'HOME BASE DISTRICT'},
+  bosses_testing:{x:350,z:-350,label:'BOSSES DISTRICT'},
+  city:{x:350,z:350,label:'EARTH · CITY DISTRICT'},
+  playerhome:{x:-350,z:350,label:'PLAYER HOME DISTRICT'}
+ };
+ const district=centers[destination];if(!district)return;
+ enterCombatWorld('mainland');
+ player.position.set(district.x,.12,district.z);yaw=0;player.rotation.y=0;
+ objective.textContent=district.label+' · You arrived at the center of this district. Explore the connected Homeland.';
+ toastMsg('HOMELAND · '+district.label);playSfx('travel');
 }
 document.getElementById('homelandList').querySelectorAll('[data-homeland-destination]').forEach(button=>button.addEventListener('click',()=>teleportToHomeland(button.dataset.homelandDestination)));
 document.getElementById('allMapsBack').addEventListener('click',()=>{allMapsView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;playUiTone(500)});
 function teleportFromPhone(destination){
  phonePanel.classList.remove('open');allMapsView.hidden=true;homelandView.hidden=true;document.getElementById('phoneScreen').querySelectorAll(':scope > .phoneApp,:scope > p').forEach(el=>el.hidden=false);document.getElementById('phoneTitle').hidden=false;document.getElementById('phoneSubtitle').hidden=false;syncMenuScrollState();
- if(mainHomelandMode)exitMainHomeland();if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
+ if(combatWorldMode)returnFromCombatWorld();if(cityWorldMode)returnFromEarthCity();if(playerHomeMode)returnFromPlayerHome();
  const districtSpawns={homebase:{x:-350,z:-350,label:'HOME BASE DISTRICT'},bosses_testing:{x:350,z:-350,label:'BOSSES DISTRICT'},city:{x:383,z:317,label:'EARTH · CITY DISTRICT'},playerhome:{x:-350,z:378,label:'PLAYER HOME DISTRICT'}};const district=districtSpawns[destination];if(district){enterCombatWorld('mainland');player.position.set(district.x,.12,district.z);yaw=0;player.rotation.y=0;objective.textContent=district.label+' · Explore the connected open world. Follow the roads to the other districts.';toastMsg('ARRIVED AT '+district.label);playSfx('travel');}else enterCombatWorld(destination);
 }
 document.getElementById('allMapsList').querySelectorAll('[data-map-destination]').forEach(button=>button.addEventListener('click',()=>teleportFromPhone(button.dataset.mapDestination)));
@@ -2491,7 +2473,7 @@ function updateRenderQuality(now,frameMs){
   else{slowFrameSince=0;stableFrameSince=0;}
 }
 const cameraOffsetScratch=new THREE.Vector3(),desiredCameraScratch=new THREE.Vector3(),cameraLookScratch=new THREE.Vector3();
-function animate(now){requestAnimationFrame(animate);updateEnemyDeathAnimations(Math.min(.033,Math.max(0,(now-previous)/1000)));if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now; if((activeCombatWorld==='bosses_testing'&&combatWorldRoot&&combatWorldMode)||(mainHomelandMode&&currentHomelandZone==='bosses_testing'&&combatWorldRoot))tickBossTestingPowers(THREE,dt,now,combatWorldRoot);updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
+function animate(now){requestAnimationFrame(animate);updateEnemyDeathAnimations(Math.min(.033,Math.max(0,(now-previous)/1000)));if(mainlandMapOpen)drawMainlandPhoneMap();if(playerHomeMode&&playerHomePlacement)updatePlayerHomePlacementPreview();const frameMs=Math.min(100,Math.max(0,now-previous));const dt=Math.min(frameMs/1000,.033);previous=now; if(activeCombatWorld==='bosses_testing'&&combatWorldRoot)tickBossTestingPowers(THREE,dt,now,combatWorldRoot);updateRenderQuality(now,frameMs);runtimeSystems.tick(now,()=>capturePlayerState());
   if(combatWorldMode&&livingWorldActivities){const activityPrompt=livingWorldActivities.update();const nearby=!!activityPrompt;activityButton.style.display=nearby?'block':'none';activityButton.textContent=nearby?(activityPrompt.length>70?activityPrompt.slice(0,67)+'…':activityPrompt):'MAP ACTIVITY';}else activityButton.style.display='none';
   // One complete in-game day lasts 24 real minutes: one game hour per real minute.
   dayClockHours=(dayClockHours+dt/60)%24;const hour=dayClockHours;const daylight=THREE.MathUtils.clamp((Math.sin((hour-6)*Math.PI/12)+.12)/1.12,0,1);moon.intensity=.22+daylight*1.8;hemisphereLight.intensity=.35+daylight*1.35;
@@ -2534,22 +2516,23 @@ function animate(now){requestAnimationFrame(animate);updateEnemyDeathAnimations(
     if(smoke){smoke.material.opacity=Math.max(0,smoke.material.opacity-dt*.12);smoke.scale.multiplyScalar(1+dt*.08)}
     combatWorldRoot.children.forEach(o=>{if(o.userData&&o.userData.blastVelocity){o.position.addScaledVector(o.userData.blastVelocity,dt);o.userData.blastVelocity.y-=18*dt;o.rotation.x+=dt*3;o.rotation.z+=dt*2}});
   }
-  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');playReloadSfx(equippedCombatWeapon,'finish');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside||(mainHomelandMode&&currentHomelandZone==='homebase')){if(now-lastPreviewUpdate>=420){updateLivingWorldPreview(now);lastPreviewUpdate=now}updateWorkshopVent(dt,now)}if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(mainHomelandMode)updateMainHomelandZone();if(!mainHomelandMode&&!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(!mainHomelandMode&&skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(mainHomelandMode&&currentHomelandZone==='playerhome')updatePlayerHomePortals(dt);if(mainHomelandMode)updateMainHomelandPrompt();else if(playerHomeMode){updatePlayerHomePortals(dt);updatePlayerHomeActionPrompt()}else if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if((missionActive||mainHomelandMode&&currentHomelandZone==='bosses_testing')&&attackHeld&&now-lastShot>((combatWorldMode||mainHomelandMode&&currentHomelandZone==='bosses_testing')?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
-  cameraOffsetScratch.set(Math.sin(yaw)*7.5,4.8+cameraPitch*2.0,Math.cos(yaw)*8.0);const desired=desiredCameraScratch.copy(player.position).add(cameraOffsetScratch);
+  if(reloadUntil&&now>=reloadUntil){ammo=maxAmmo;reloadUntil=0;toastMsg('AMMO RELOADED');playReloadSfx(equippedCombatWeapon,'finish');updateHud()}if(transporterPulseLight){const pulse=1+Math.sin(now*.0024)*.16;transporterPulseLight.intensity=5.2*pulse;transporterPulseMaterials.forEach(mat=>mat.emissiveIntensity=1.75+Math.sin(now*.0024)*.42)}if(started){if(!outside){if(now-lastPreviewUpdate>=420){updateLivingWorldPreview(now);lastPreviewUpdate=now}updateWorkshopVent(dt,now)}if(!outside){yaw=THREE.MathUtils.euclideanModulo(yaw-cameraMoveX*dt*2.35*cameraSensitivity+Math.PI,Math.PI*2)-Math.PI;cameraPitch=THREE.MathUtils.clamp(cameraPitch-cameraMoveY*dt*1.25,-.55,.55)}gameTime+=dt;updateHouseDog(dt);updatePartnerWelcome(dt);if(cityWorldMode)updateEarthCity(dt);if(jumpingToMission){const t=Math.min(1,(now-jumpStartedAt)/1550);player.position.x=jumpOrigin.x;player.position.z=jumpOrigin.z-5.2*t;player.position.y=Math.sin(Math.PI*t)*5.8;if(t>=1)launchMissionWorld()}else{movePerson(player,dt);applyCombatWeaponPose();if(!outside&&!seated&&!layingDown&&player.position.z<=-17.15)enterOutside();else if(skyBaseMode&&!jumpingToMission&&player.position.z>-16.85)returnToHomeBase()}updateEnemies(dt);updateShots(dt);if(playerHomeMode){updatePlayerHomePortals(dt);updatePlayerHomeActionPrompt()}else if(cityWorldMode)updateCityActionPrompt();else if(combatWorldMode)updateCombatActionPrompt();else if(!outside)updateRoomActionPrompt();else if(skyBaseMode)updateSkyActionPrompt();if(missionActive&&attackHeld&&now-lastShot>(combatWorldMode?combatWeaponStats[equippedCombatWeapon].rate:650)){shoot();lastShot=now}if(Math.floor(now/250)!==Math.floor((now-dt*1000)/250))updateHud();fireTime+=dt;fireLight.intensity=3.5+Math.sin(now*.012)*.45}
+  cameraOffsetScratch.set(Math.sin(yaw)*5,3.2+cameraPitch*2.0,Math.cos(yaw)*5.5);const desired=desiredCameraScratch.copy(player.position).add(cameraOffsetScratch);
   // Keep the indoor follow camera inside the room instead of letting it pass through walls.
-  if(mainHomelandMode){desired.x=THREE.MathUtils.clamp(desired.x,-80,320);desired.z=THREE.MathUtils.clamp(desired.z,-100,340);}else if(!outside&&activeCombatWorld==='bosses_testing'){desired.x=THREE.MathUtils.clamp(desired.x,-105,105);desired.z=THREE.MathUtils.clamp(desired.z,-72,40);}else if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
+  if(!outside&&activeCombatWorld==='bosses_testing'){desired.x=THREE.MathUtils.clamp(desired.x,-105,105);desired.z=THREE.MathUtils.clamp(desired.z,-72,40);}else if(!outside){desired.x=THREE.MathUtils.clamp(desired.x,-15.25,29.15);desired.z=THREE.MathUtils.clamp(desired.z,-17.25,17.25);}else if(skyBaseMode){desired.x=THREE.MathUtils.clamp(desired.x,-11,11);desired.z=THREE.MathUtils.clamp(desired.z,-29,-6);}
   camera.position.lerp(desired,1-Math.exp(-dt*8.5));const activeGun=player.userData?.combatGuns?.[equippedCombatWeapon];if(activeGun&&combatWorldMode)activeGun.rotation.x=0;
-  if(mainHomelandMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-80,320);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-100,340);}else if(!outside&&activeCombatWorld==='bosses_testing'){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-105,105);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-72,40);}else if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
+  if(!outside&&activeCombatWorld==='bosses_testing'){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-105,105);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-72,40);}else if(!outside){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-15.25,29.15);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-17.25,17.25);}else if(skyBaseMode){camera.position.x=THREE.MathUtils.clamp(camera.position.x,-11,11);camera.position.z=THREE.MathUtils.clamp(camera.position.z,-29,-6);}
   cameraLookScratch.set(-Math.sin(yaw)*2,1.35+cameraPitch*2.2,-Math.cos(yaw)*2).add(player.position);camera.lookAt(cameraLookScratch);captureRecoverySnapshot(now);renderer.render(scene,camera)}
-// Keep the game at the start prompt until the player taps START GAME.
-gameRoot.classList.add('prestart');
+// Skip the unreliable start overlay and enter the home base automatically.
+gameRoot.classList.remove('prestart');
 controls.classList.remove('hidden');
 objective.textContent='';
 camera.position.set(0,3.0,8.2);
 camera.lookAt(0,1.2,1.2);
-function nearestRestSpot(){if(outside&&!mainHomelandMode)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
+startGame();
+function nearestRestSpot(){if(outside)return null;let nearest=null,best=Infinity;for(const item of restFurniture){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}return nearest;}
 function nearestRoomInteractable(){
-  if(outside&&!mainHomelandMode)return null;
+  if(outside)return null;
   let nearest=null,best=Infinity;
   for(const item of roomInteractables){const d=player.position.distanceTo(item.position);if(d<item.radius&&d<best){best=d;nearest=item}}
   return nearest;
@@ -2561,8 +2544,8 @@ function updateRoomActionPrompt(){
   setTextIfChanged(actionBtn,rest?(rest.kind==='bed'?'LAY DOWN':'SIT DOWN'):(item?(item.station==='transporter'?'TRAVEL TO OTHER WORLDS':item.station==='rangeGate'&&playerLevel<80?'LOCKED · LEVEL 80 REQUIRED':item.station==='rangeGate'?'OPEN SHOOTING RANGE':item.station==='bike'&&playerLevel<30?'LOCKED · LEVEL 30 REQUIRED':'USE '+item.name):''));
   setDisplayIfChanged(actionBtn,canInteract&&!seated&&!layingDown?'inline-block':'none');
 }
-getUpBtn.addEventListener('click',()=>{if(!started||(outside&&!mainHomelandMode)||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
-actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(isHoverboarding){isHoverboarding=false;hoverboardRig.visible=false;player.position.y=.12;toastMsg('HOVERBOARD DISMOUNTED');updateRoomActionPrompt();return;}if(mainHomelandMode){handleMainHomelandAction();return;}if(!outside){
+getUpBtn.addEventListener('click',()=>{if(!started||outside||(!seated&&!layingDown))return;seated=false;layingDown=false;restingFurniture=null;if(partnerFigure){scene.remove(partnerFigure);partnerFigure=null}getUpBtn.style.display='none';actionBtn.style.display='inline-block';updateRoomActionPrompt();objective.textContent='You are standing in your room. Walk to the doorway to explore outside.';toastMsg('YOU GOT UP')});
+actionBtn.addEventListener('click',()=>{if(!started){startGame();return;}if(isHoverboarding){isHoverboarding=false;hoverboardRig.visible=false;player.position.y=.12;toastMsg('HOVERBOARD DISMOUNTED');updateRoomActionPrompt();return;}if(!outside){
   const rest=nearestRestSpot();
   if(rest){restingFurniture=rest;seated=rest.kind==='chair';layingDown=rest.kind==='bed';if(seated)setSeatedPose();else setLyingPose();player.position.set(rest.position.x-.58,rest.kind==='bed'? 1.16:.12,rest.kind==='bed'?rest.position.z-1.0:rest.position.z);player.rotation.y=rest.rotation;if(rest.kind==='bed'&&partnerType&&playerLevel>=50)spawnPartnerOnBed();getUpBtn.textContent=rest.kind==='bed'?'GET UP':'STAND UP';getUpBtn.style.display='inline-block';actionBtn.style.display='none';objective.textContent=rest.kind==='bed'?(partnerType&&playerLevel>=50?'You are relaxing together. Press GET UP when ready.':'You are resting on the bed. Press GET UP when ready.'):'You are sitting down. Press STAND UP when you are ready.';toastMsg(rest.kind==='bed'?(partnerType&&playerLevel>=50?'RELAXING TOGETHER':'YOU LIE DOWN'):'YOU SAT DOWN');return}
   const item=nearestRoomInteractable();
