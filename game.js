@@ -127,7 +127,7 @@ function buildBossStage(cfg){
  }else if(cfg.theme==="forest"){
   const bark=stageMat(0x493629),leaf=stageMat(0x1c5634),moon=new THREE.PointLight(0x91b8ff,2.5,95);moon.position.set(0,18,-25);group.add(moon);
   for(let x=-116;x<=116;x+=18)for(const z of [-66,-48,48,66]){prop(new THREE.CylinderGeometry(1.2,2.3,20,8),bark,x,10,z);prop(new THREE.ConeGeometry(10,20,7),leaf,x,23,z);prop(new THREE.ConeGeometry(8,16,7),leaf,x,32,z);}
-  for(let i=0;i<14;i++)prop(new THREE.RockGeometry?new THREE.RockGeometry():new THREE.DodecahedronGeometry(3),stone,(i-7)*15,.9,(i%2?38:-38));
+  for(let i=0;i<14;i++)prop(new THREE.DodecahedronGeometry(3),stone,(i-7)*15,.9,(i%2?38:-38));
  }else if(cfg.theme==="office"){
   for(let x=-100;x<=100;x+=40){prop(new THREE.BoxGeometry(7,20,7),steel,x,10,-70);prop(new THREE.BoxGeometry(7,20,7),steel,x,10,70);prop(new THREE.BoxGeometry(18,2,8),trim,x,14,-35);prop(new THREE.BoxGeometry(18,2,8),trim,x,14,35);}
   prop(new THREE.BoxGeometry(42,4,16),dark,0,2,-20);prop(new THREE.BoxGeometry(42,1,16),trim,0,4,-20);for(let x=-100;x<=100;x+=50){prop(new THREE.BoxGeometry(28,3,8),steel,x,1,35);prop(new THREE.BoxGeometry(2,5,2),dark,x-10,2.5,35);prop(new THREE.BoxGeometry(2,5,2),dark,x+10,2.5,35);}
@@ -159,7 +159,7 @@ let activeStage=-1,stageHalfX=112,stageHalfZ=62;
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 function teleportToStage(index){
  activeStage=index;const isRange=index<0;arenaBase.visible=isRange;stageGroups.forEach((g,i)=>g.visible=i===index);machineObjects.forEach(m=>m.visible=isRange);
- rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=!isRange&&i===bossStages[index].roster);if(!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
+ rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||i===bossStages[index].roster);if(!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
  stageHalfX=isRange?112:130;stageHalfZ=isRange?62:80;player.position.set(0,0,isRange?0:34);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
