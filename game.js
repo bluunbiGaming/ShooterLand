@@ -19,6 +19,12 @@ const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 function part(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const body=part(player,new THREE.CapsuleGeometry(.36,.72,5,10),shirt,[0,1.35,0]);body.scale.set(1,.88,.72);
 part(player,new THREE.SphereGeometry(.26,16,12),skin,[0,2.12,0]);
+part(player,new THREE.SphereGeometry(.24,16,12),mat(0x171311),[0,2.02,.055]);
+part(player,new THREE.SphereGeometry(.255,20,12,0,Math.PI*2,0,Math.PI*.52),mat(0x101316),[0,2.12,.015]);
+part(player,new THREE.BoxGeometry(.49,.045,.31),mat(0x101316),[0,2.08,-.09]);
+for(const x of [-.105,.105]){part(player,new THREE.BoxGeometry(.16,.105,.025),mat(0x111820,.35,.25),[x,1.91,-.245]);part(player,new THREE.BoxGeometry(.125,.075,.018),mat(0xd8e2e8,.25),[x,1.91,-.263]);}
+part(player,new THREE.BoxGeometry(.16,.045,.045),mat(0x211814),[0,1.78,-.235]);
+const badge=part(player,new THREE.CylinderGeometry(.205,.205,.035,32),mat(0xf2c21c,.55),[0,1.17,-.302]);badge.rotation.x=Math.PI/2;
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.15,.95,0);rightLeg.position.set(.15,.95,0);player.add(leftLeg,rightLeg);
 part(leftLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);part(leftLeg,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.65,.07]);
 part(rightLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);part(rightLeg,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.65,.07]);
@@ -26,6 +32,7 @@ const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(
 part(leftArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirt,[0,-.25,0]);part(leftArm,new THREE.SphereGeometry(.11,10,8),skin,[0,-.51,-.02]);
 part(rightArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirt,[0,-.25,0]);part(rightArm,new THREE.SphereGeometry(.11,10,8),skin,[0,-.51,-.02]);
 const gunRoot=new THREE.Group();gunRoot.position.set(.22,1.56,-.38);player.add(gunRoot);
+const backWeaponRig=new THREE.Group();backWeaponRig.position.set(0,1.42,.19);player.add(backWeaponRig);
 const weaponDefs=[
  {id:'rifle',name:'ASSAULT RIFLE',mag:30,rate:125,speed:36,spread:.014,recoil:.022,reload:1.45,color:0x333b43},
  {id:'mg',name:'MACHINE GUN',mag:32,rate:92,speed:38,spread:.032,recoil:.026,reload:1.75,color:0x242a31},
