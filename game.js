@@ -238,7 +238,11 @@ part(leftArm,new THREE.CapsuleGeometry(.105,.48,5,10),shirt,[0,-.25,0]);part(lef
 part(rightArm,new THREE.CapsuleGeometry(.105,.48,5,10),shirt,[0,-.25,0]);part(rightArm,new THREE.SphereGeometry(.11,12,10),skin,[0,-.51,-.02]);part(rightArm,new THREE.CylinderGeometry(.108,.108,.065,12),hoodieTrim,[0,-.44,0]);
 // Black pullover hoodie details: raised hood, front pouch, and drawstrings.
 const hoodieSeam=mat(0x292d33,.88);
-const hood=part(player,new THREE.SphereGeometry(.285,20,16,0,Math.PI*2,0,Math.PI*1.18),hoodieTrim,[0,2.025,.035]);hood.scale.set(.98,1.04,.86);
+// Fully enclosed black hoodie hood: opaque all-around shell hides the player's head from every camera angle.
+const hood=part(player,new THREE.SphereGeometry(.345,24,18),hoodieTrim,[0,2.12,.015]);hood.scale.set(1.04,1.08,1.02);
+const hoodFaceShadow=part(player,new THREE.SphereGeometry(.285,20,16),mat(0x050608,.95),[0,2.105,-.035]);hoodFaceShadow.scale.set(.92,.98,.9);
+const hoodOpeningRim=part(player,new THREE.TorusGeometry(.285,.045,8,24),hoodieSeam,[0,2.12,-.205]);hoodOpeningRim.rotation.x=Math.PI/2;
+part(player,new THREE.CapsuleGeometry(.22,.18,4,8),hoodieTrim,[0,1.86,.015]);
 part(player,new THREE.BoxGeometry(.38,.17,.035),hoodieTrim,[0,1.13,-.265]);
 for(const x of [-.07,.07]){part(player,new THREE.CylinderGeometry(.009,.009,.19,7),hoodieSeam,[x,1.55,-.278]);part(player,new THREE.SphereGeometry(.018,7,6),hoodieSeam,[x,1.445,-.278]);}
 part(player,new THREE.BoxGeometry(.44,.025,.025),hoodieSeam,[0,1.48,-.255]);
