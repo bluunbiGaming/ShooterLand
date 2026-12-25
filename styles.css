@@ -58,3 +58,12 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 /* Fix weapon switch placement: centered precisely over Shoot and lifted clear of its hitbox. */
 .actions .weaponToggle{left:calc(clamp(64px,18vw,82px)/2)!important;transform:translateX(-50%)!important;bottom:54px!important;}
 @media(max-width:650px){.actions .weaponToggle{left:calc(clamp(64px,18vw,82px)/2)!important;bottom:62px!important;transform:translateX(-50%)!important;}}
+
+/* Boss-map phone menu and themed stage travel UI */
+#phonePanel{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,430px);max-height:78dvh;overflow:auto;padding:16px;background:#07121df2;border:1px solid #63cfff;border-radius:12px;box-shadow:0 12px 50px #000c;color:#e8f6ff;pointer-events:auto}
+#phonePanel strong{display:block;font-size:14px;letter-spacing:1px;color:#7ee1ff}
+#phonePanel p{font-size:11px;color:#b5c9d8;margin:9px 0 12px}
+#phoneMapList{display:grid;grid-template-columns:1fr;gap:6px}
+#phonePanel button{width:100%;min-height:38px;border:1px solid #31566d;border-radius:7px;background:linear-gradient(#163249,#0b1b2a);color:#e7f6ff;font-weight:800;font-size:11px;letter-spacing:.5px;padding:8px}
+#phonePanel button.mapReturn{background:linear-gradient(#8a4b25,#422617);border-color:#e9a15e;color:#fff2d8;margin-bottom:5px}
+#phonePanel #phoneClose{margin-top:10px;background:#242c35}
