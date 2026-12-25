@@ -86,7 +86,7 @@ machineStations.forEach((station,i)=>{
 
 
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
-const skin=mat(0xb68b6a),shirt=mat(0xc62828),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
+const skin=mat(0xb68b6a),shirt=mat(0xf2f2f2),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 function part(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const body=part(player,new THREE.CapsuleGeometry(.36,.72,5,10),shirt,[0,1.35,0]);body.scale.set(1,.88,.72);
