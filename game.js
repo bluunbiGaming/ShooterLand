@@ -110,6 +110,50 @@ const bossStages=[
  {name:"GIANT ALIEN — OFFWORLD REACTOR PIT",boss:"GIANT ALIEN",roster:9,theme:"alien",floor:0x172c30,wall:0x101d25,accent:0x38f0d4},
  {name:"BLACK KNIGHT — OBSIDIAN CASTLE THRONE",boss:"BLACK KNIGHT",roster:10,theme:"castle",floor:0x20222a,wall:0x101117,accent:0xb9c3d4}
 ];
+
+// MASTER MAP: one continuous open world with connected themed districts.
+// The original Shooting Test Range remains a separate, protected developer room.
+const masterMap=new THREE.Group();scene.add(masterMap);masterMap.visible=false;
+const worldGround=new THREE.Mesh(new THREE.PlaneGeometry(900,700),new THREE.MeshStandardMaterial({color:0x24382b,roughness:.96}));worldGround.rotation.x=-Math.PI/2;worldGround.position.y=-.08;worldGround.receiveShadow=true;masterMap.add(worldGround);
+const roadMat=new THREE.MeshStandardMaterial({color:0x242a30,roughness:.86}),roadLine=new THREE.MeshStandardMaterial({color:0xd5c58b,emissive:0x514326,emissiveIntensity:.18}),curbMat=new THREE.MeshStandardMaterial({color:0x8a9399,roughness:.8});
+function worldRoad(w,d,x,z){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);r.position.set(x,.015,z);r.receiveShadow=true;masterMap.add(r);if(d>w){for(let zz=-d/2+10;zz<d/2;zz+=18){const line=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,5),roadLine);line.position.set(x,.09,z+zz);masterMap.add(line)}}else{for(let xx=-w/2+10;xx<w/2;xx+=18){const line=new THREE.Mesh(new THREE.BoxGeometry(5,.02,.18),roadLine);line.position.set(x+xx,.09,z);masterMap.add(line)}}}
+worldRoad(820,22,0,0);worldRoad(22,680,0,0);worldRoad(760,18,0,-180);worldRoad(760,18,0,180);worldRoad(18,560,-260,0);worldRoad(18,560,260,0);
+function worldBox(geo,mat,x,y,z){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;masterMap.add(o);return o}
+function districtLabel(txt,x,z,color){const c=document.createElement("canvas");c.width=768;c.height=128;const q=c.getContext("2d");q.fillStyle="#07111ee8";q.fillRect(0,0,768,128);q.strokeStyle="#"+color.toString(16).padStart(6,"0");q.lineWidth=8;q.strokeRect(5,5,758,118);q.fillStyle="#fff";q.font="bold 42px Arial";q.textAlign="center";q.textBaseline="middle";q.fillText(txt,384,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(42,7),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,18,z);masterMap.add(m)}
+const districts=[
+ {name:"CITY DISTRICT",x:-170,z:-100,c:0x42a5f5,theme:"city"},
+ {name:"BLOOD RED BLOCK",x:170,z:-100,c:0xd74758,theme:"red"},
+ {name:"CRIP BLUE BLOCK",x:-170,z:100,c:0x3979d8,theme:"blue"},
+ {name:"FOREST & WOLF GROVE",x:170,z:100,c:0x4e9b55,theme:"forest"},
+ {name:"CHEF'S KITCHEN QUARTER",x:-360,z:-100,c:0xffc66d,theme:"kitchen"},
+ {name:"WITCH SANCTUM",x:360,z:-100,c:0xb46ae2,theme:"witch"},
+ {name:"DRAGON CAVE RIDGE",x:-360,z:100,c:0xe66a36,theme:"cave"},
+ {name:"ALIEN REACTOR ZONE",x:360,z:100,c:0x39d5cf,theme:"alien"},
+ {name:"STUDIO SOUNDSTAGE",x:-170,z:-280,c:0x41b5ce,theme:"studio"},
+ {name:"BLACK KNIGHT CASTLE",x:170,z:280,c:0xa9b5c7,theme:"castle"},
+ {name:"GIANT ROACH NEST",x:170,z:-280,c:0x9bb34a,theme:"roach"},
+ {name:"TYCOON BUSINESS PLAZA",x:-170,z:280,c:0xc7b56b,theme:"office"}
+];
+const zoneMat={city:0x68727c,red:0x4b262c,blue:0x243b59,forest:0x214a2b,kitchen:0x6b6554,witch:0x352643,cave:0x514034,alien:0x214b4b,studio:0x263d49,castle:0x343b45,roach:0x3c4628,office:0x4b4e4f};
+districts.forEach((d,i)=>{
+ const pad=new THREE.Mesh(new THREE.BoxGeometry(150,.18,130),new THREE.MeshStandardMaterial({color:zoneMat[d.theme],roughness:.94}));pad.position.set(d.x,.01,d.z);pad.receiveShadow=true;masterMap.add(pad);
+ districtLabel(d.name,d.x,d.z-50,d.c);
+ const accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.12,roughness:.65});
+ for(let k=0;k<8;k++){
+  const x=d.x+(k%4-1.5)*30,z=d.z+(Math.floor(k/4)-.5)*54;
+  if(d.theme==="forest"){worldBox(new THREE.CylinderGeometry(1.5,2.3,14,7),new THREE.MeshStandardMaterial({color:0x493629}),x,7,z);worldBox(new THREE.ConeGeometry(9,18,7),new THREE.MeshStandardMaterial({color:0x1d6338}),x,19,z)}
+  else if(d.theme==="cave"){worldBox(new THREE.ConeGeometry(8,20,7),new THREE.MeshStandardMaterial({color:0x514034}),x,10,z)}
+  else if(d.theme==="witch"){worldBox(new THREE.ConeGeometry(6,18,6),new THREE.MeshStandardMaterial({color:0x251b31}),x,9,z);worldBox(new THREE.OctahedronGeometry(2.5),accent,x,5,z)}
+  else if(d.theme==="kitchen"){worldBox(new THREE.BoxGeometry(18,3,8),new THREE.MeshStandardMaterial({color:0xb5bdc4,metalness:.5,roughness:.4}),x,1.6,z)}
+  else if(d.theme==="alien"){worldBox(new THREE.CylinderGeometry(4,6,12,10),new THREE.MeshStandardMaterial({color:0x283f48,metalness:.65}),x,6,z);worldBox(new THREE.TorusGeometry(4,.35,8,16),accent,x,12,z)}
+  else if(d.theme==="castle"){worldBox(new THREE.BoxGeometry(9,20,9),new THREE.MeshStandardMaterial({color:0x555f6d}),x,10,z);worldBox(new THREE.ConeGeometry(6,10,5),new THREE.MeshStandardMaterial({color:0x202631}),x,25,z)}
+  else{const h=8+(k%3)*7;worldBox(new THREE.BoxGeometry(16,h,14),new THREE.MeshStandardMaterial({color:zoneMat[d.theme],roughness:.8}),x,h/2,z);for(let wy=3;wy<h;wy+=4)worldBox(new THREE.BoxGeometry(3,.7,.1),accent,x,wy,z+7.06)}
+ }
+ const marker=new THREE.Mesh(new THREE.CylinderGeometry(3,4,.5,16),accent);marker.position.set(d.x,.3,d.z+35);masterMap.add(marker);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,14,8),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.35}));beam.position.set(d.x,7.3,d.z+35);masterMap.add(beam);
+});
+districtLabel("MASTER MAP · CONNECTED OPEN WORLD",0,315,0x35c9e7);
+
 const stageGroups=[];
 const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:emissive?0.65:0});
 function stageBox(group,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
@@ -168,11 +212,11 @@ bossStages.forEach(cfg=>stageGroups.push(buildBossStage(cfg)));
 let activeStage=-1,stageHalfX=112,stageHalfZ=62;
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 function teleportToStage(index){
- activeStage=index;const isRange=index<0;arenaBase.visible=isRange;stageGroups.forEach((g,i)=>g.visible=i===index);machineObjects.forEach(m=>m.visible=isRange);
- rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||i===bossStages[index].roster);if(!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
- stageHalfX=isRange?112:130;stageHalfZ=isRange?62:80;player.position.set(0,0,isRange?0:34);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
+ activeStage=index;const isMaster=index===-2,isRange=index===-1;masterMap.visible=isMaster;arenaBase.visible=isRange;stageGroups.forEach((g,i)=>g.visible=!isMaster&&i===index);machineObjects.forEach(m=>m.visible=isRange);
+ rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isMaster&&i===bossStages[index].roster));if(!isMaster&&!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
+ stageHalfX=isMaster?440:(isRange?112:130);stageHalfZ=isMaster?330:(isRange?62:80);player.position.set(isMaster?0:0,0,isMaster?20:(isRange?0:34));yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
-phoneMapList.innerHTML='<button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
+phoneMapList.innerHTML='<button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(b)teleportToStage(Number(b.dataset.stage));});
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0x2563eb),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
