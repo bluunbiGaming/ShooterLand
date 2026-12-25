@@ -17,6 +17,38 @@ const cyanLine=new THREE.MeshStandardMaterial({color:0x25b9d4,emissive:0x087d9b,
 for(const z of [-60,-45,-30,-15,0,15,30,45,60]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(236,.045,.12),cyanLine);stripe.position.set(0,.04,z);scene.add(stripe)}
 
 for(const x of [-12,0,12]){const lamp=new THREE.PointLight(0x40c9ee,2.2,20);lamp.position.set(x,9,0);scene.add(lamp);}
+
+const enemyRoster=[
+["BLOOD CREW BOSS","human",0x9b263d,["RED CAPS","STREET RUNNERS","BLOCK GUARDS","HEAVY CREW","LOOKOUTS"]],
+["CRIP CREW BOSS","human",0x2358bc,["BLUE CAPS","CORNER RUNNERS","BLOCK GUARDS","HEAVY CREW","LOOKOUTS"]],
+["BUSINESS TYCOON","human",0x8b9298,["ASSISTANTS","SECURITY","ACCOUNTANTS","EXECUTIVES","COURIERS"]],
+["ANGRY WITCH","witch",0x8c38ba,["COVEN SCOUTS","HEX CASTERS","POTION KEEPERS","BROOM RIDERS","SHADOW CATS"]],
+["HUGE DRAGON","dragon",0xc44a22,["WYRMLINGS","FIRE DRAKES","WING GUARDS","SCALE BRUTES","CLAW STALKERS"]],
+["WEREWOLF","wolf",0x62513b,["WOLF SCOUTS","MOON HOWLERS","PACK GUARDS","FERAL RUNNERS","ALPHA CUBS"]],
+["STUDIO ENGINEER BOSS","engineer",0x247d9d,["SOUND TECHS","STAGE HANDS","MIX ENGINEERS","ROAD CREW","STUDIO SECURITY"]],
+["CHEF COOK","chef",0xb98d47,["LINE COOKS","DISHWASHERS","SOUS CHEFS","WAITERS","PANTRY GUARDS"]],
+["GIANT ROACH","roach",0x557d26,["NYMPH ROACHES","WINGED BUGS","SHELL TANKS","SWARMERS","LARVA BRUTES"]],
+["GIANT ALIEN","alien",0x299d9d,["GRAY SCOUTS","PROBE DRONES","TENTACLE GUARDS","VOID BRUTES","ALIEN SLIMES"]],
+["BLACK KNIGHT","knight",0x222b38,["BLACK GUARD SQUIRES","DARKSTEEL SHIELDMEN","RAVEN KNIGHTS","OBSIDIAN LANCERS","DREADBLADE FOOTMEN"]]
+];
+function spawnTestEnemy(name,type,color,x,z,boss){
+ const g=new THREE.Group();g.position.set(x,0,z);const s=boss?1.5:1;
+ const armor=new THREE.MeshStandardMaterial({color,roughness:.7,metalness:type==="knight"?.45:.1}),dark=new THREE.MeshStandardMaterial({color:0x171b22}),skin=new THREE.MeshStandardMaterial({color:type==="alien"?0x7dd7c6:type==="witch"?0xb7a0c9:type==="dragon"?0x8d4a2b:type==="wolf"?0x514536:0xb58b70}),glow=new THREE.MeshStandardMaterial({color:0xffd34e,emissive:0xffa51a,emissiveIntensity:.8});
+ function p(geo,m,x,y,z){const o=new THREE.Mesh(geo,m);o.position.set(x*s,y*s,z*s);o.scale.setScalar(s);o.castShadow=true;g.add(o)}
+ if(type==="roach"){p(new THREE.SphereGeometry(.55,12,8),armor,0,1,.1);p(new THREE.SphereGeometry(.3,10,8),dark,0,1.1,-.4);for(let k=0;k<3;k++)for(const side of [-1,1])p(new THREE.CylinderGeometry(.04,.07,.6,6),dark,side*(.35+k*.1),.6,k*.15);p(new THREE.SphereGeometry(.17,8,6),glow,0,1.3,-.6)}
+ else{p(new THREE.CapsuleGeometry(type==="dragon"?.35:.27,type==="dragon"?.9:.7,4,8),armor,0,1.15,0);p(new THREE.SphereGeometry(type==="alien"?.36:.26,12,8),skin,0,2.05,0);p(new THREE.CapsuleGeometry(.1,.55,4,6),armor,-.34,1.1,0);p(new THREE.CapsuleGeometry(.1,.55,4,6),armor,.34,1.1,0);p(new THREE.CapsuleGeometry(.1,.6,4,6),dark,-.14,.42,0);p(new THREE.CapsuleGeometry(.1,.6,4,6),dark,.14,.42,0);
+ if(type==="witch"){p(new THREE.ConeGeometry(.38,.7,7),dark,0,2.55,0);p(new THREE.ConeGeometry(.58,.15,9),armor,0,2.36,0);p(new THREE.CylinderGeometry(.04,.06,.8,6),dark,.48,1.1,0);p(new THREE.SphereGeometry(.16,8,6),glow,.5,1.5,0)}
+ if(type==="dragon"){p(new THREE.ConeGeometry(.2,.5,6),armor,-.2,2.35,0);p(new THREE.ConeGeometry(.2,.5,6),armor,.2,2.35,0);p(new THREE.BoxGeometry(1.3,.08,.8),armor,0,1.75,.2)}
+ if(type==="wolf"){p(new THREE.ConeGeometry(.17,.4,6),armor,-.16,2.3,0);p(new THREE.ConeGeometry(.17,.4,6),armor,.16,2.3,0)}
+ if(type==="alien"){p(new THREE.SphereGeometry(.12,8,6),glow,-.16,2.12,-.25);p(new THREE.SphereGeometry(.12,8,6),glow,.16,2.12,-.25)}
+ if(type==="knight"){p(new THREE.BoxGeometry(.62,.22,.3),dark,0,1.72,0);p(new THREE.BoxGeometry(.42,.48,.36),dark,0,2.12,0);p(new THREE.ConeGeometry(.22,.35,4),armor,0,2.48,0);p(new THREE.BoxGeometry(.08,.8,.06),armor,.58,1.55,-.2)}
+ if(type==="chef"){p(new THREE.CylinderGeometry(.24,.2,.18,8),new THREE.MeshStandardMaterial({color:0xffffff}),0,2.32,0);p(new THREE.SphereGeometry(.2,8,6),new THREE.MeshStandardMaterial({color:0xffffff}),0,2.4,0)}
+ if(["human","engineer","chef"].includes(type)){p(new THREE.BoxGeometry(.16,.14,.58),dark,.42,1.1,-.34);p(new THREE.CylinderGeometry(.025,.025,.4,6),glow,.42,1.12,-.7)}
+ }
+ const cv=document.createElement("canvas");cv.width=512;cv.height=96;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,512,96);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,506,90);ctx.fillStyle="#fff";ctx.font="bold 26px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,256,48);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?5.1:3.6,0);g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true};scene.add(g);
+}
+enemyRoster.forEach((f,i)=>{const x=-100+i*20;spawnTestEnemy(f[0],f[1],f[2],x,-42,true);f[3].forEach((n,j)=>spawnTestEnemy(n,f[1],f[2],x-6+j*3,-25,false));});
+
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0xe7e9eb),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
