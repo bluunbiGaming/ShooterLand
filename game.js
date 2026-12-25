@@ -98,8 +98,8 @@ for(const x of [-.105,.105]){part(player,new THREE.BoxGeometry(.16,.105,.025),ma
 part(player,new THREE.BoxGeometry(.16,.045,.045),mat(0x211814),[0,1.78,-.235]);
 const badge=part(player,new THREE.CylinderGeometry(.205,.205,.035,32),mat(0xf2c21c,.55),[0,1.17,-.302]);badge.rotation.x=Math.PI/2;
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.15,.95,0);rightLeg.position.set(.15,.95,0);player.add(leftLeg,rightLeg);
-part(leftLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const leftBoot=part(leftLeg,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.65,.07]);
-part(rightLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const rightBoot=part(rightLeg,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.65,.07]);
+part(leftLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const leftBoot=new THREE.Group();leftBoot.position.set(0,-.58,0);leftLeg.add(leftBoot);part(leftBoot,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.07,.07]);
+part(rightLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const rightBoot=new THREE.Group();rightBoot.position.set(0,-.58,0);rightLeg.add(rightBoot);part(rightBoot,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.07,.07]);
 const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(-.36,1.72,0);rightArm.position.set(.36,1.72,0);player.add(leftArm,rightArm);
 part(leftArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirt,[0,-.25,0]);part(leftArm,new THREE.SphereGeometry(.11,10,8),skin,[0,-.51,-.02]);
 part(rightArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirt,[0,-.25,0]);part(rightArm,new THREE.SphereGeometry(.11,10,8),skin,[0,-.51,-.02]);
