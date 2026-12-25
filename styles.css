@@ -15,3 +15,7 @@
 #settings{background:#07111cbb;border:1px solid #29495d}
 #sensLabel{color:#a9cde0}
 @media(max-width:420px){.actions{grid-template-columns:repeat(2,minmax(68px,86px));gap:6px}.actions button{font-size:9px;padding:8px 5px;min-height:38px}.actions .fire{min-height:46px}#moveZone,#lookZone{width:126px;height:126px}#moveBase,#cameraStickBase{width:100px;height:100px}}
+
+/* Right-side camera swipe area only: no visible aim stick, and stays clear of dodge/fire controls. */
+#lookZone{top:18%;right:0;bottom:46%;width:50%;height:auto;border:0;border-radius:0;background:transparent;display:block;place-items:initial;cursor:default}
+#lookZone small,#cameraStickBase,#cameraStickKnob{display:none!important}
