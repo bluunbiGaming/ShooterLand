@@ -49,6 +49,42 @@ function spawnTestEnemy(name,type,color,x,z,boss){
 }
 enemyRoster.forEach((f,i)=>{const x=-50+i*10;spawnTestEnemy(f[0],f[1],f[2],x,-24,true);f[3].forEach((n,j)=>spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false));});
 
+// BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
+const machineStations=[
+ {id:"weapon",name:"WEAPON FORGE",desc:"Weapon blueprints and damage upgrades",color:0x57d9f5},
+ {id:"gear",name:"GEAR ARMOR",desc:"Armor protection and survivability upgrades",color:0x80e2ad},
+ {id:"craft",name:"FABRICATOR",desc:"Craft field supplies and equipment",color:0xc49cff},
+ {id:"home",name:"HOME FABRICATOR",desc:"Unlock home furniture, decor and build items",color:0xffc36b},
+ {id:"pet",name:"COMPANION POD",desc:"Pet catalogue and companion training upgrades",color:0xe88cff},
+ {id:"bulletUpgrade",name:"BULLET UPGRADE MACHINE",desc:"Five levels of bullet firepower upgrades",color:0xff6a22},
+ {id:"droneBuilder",name:"DRONE BUILDER",desc:"Drone design and fabrication bay",color:0x73e8ff},
+ {id:"shop",name:"SHOP TERMINAL",desc:"Buy gear, furniture, pets and home items",color:0xff9b59},
+ {id:"homeHub",name:"HOME CUSTOMIZER",desc:"Player development, home level and personal setup",color:0xff5fbd}
+];
+const machineObjects=[];
+machineStations.forEach((station,i)=>{
+ const x=-52+i*13,z=-51,c=station.color;
+ const rig=new THREE.Group();rig.position.set(x,0,z);rig.userData={machineStation:true,stationId:station.id,stationName:station.name,stationDescription:station.desc};scene.add(rig);
+ const frame=new THREE.MeshStandardMaterial({color:0x172632,metalness:.82,roughness:.25});
+ const trim=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.86,roughness:.2});
+ const glow=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:1.25,metalness:.32,roughness:.22});
+ const part=(geo,material,px,py,pz)=>{const m=new THREE.Mesh(geo,material);m.position.set(px,py,pz);m.castShadow=true;m.receiveShadow=true;rig.add(m);return m};
+ part(new THREE.BoxGeometry(5.1,.22,3.1),trim,0,.12,0);
+ part(new THREE.BoxGeometry(4.5,2.9,2.35),frame,0,1.65,-.12);
+ part(new THREE.BoxGeometry(3.4,1.35,.12),glow,0,2.05,1.12);
+ part(new THREE.BoxGeometry(3.65,.18,.16),trim,0,2.82,1.2);
+ part(new THREE.BoxGeometry(.18,2.05,.16),trim,-1.82,1.75,1.2);
+ part(new THREE.BoxGeometry(.18,2.05,.16),trim,1.82,1.75,1.2);
+ part(new THREE.CylinderGeometry(.25,.32,.55,10),glow,0,3.05,0);
+ const cv=document.createElement("canvas");cv.width=1024;cv.height=180;const ctx=cv.getContext("2d");
+ ctx.fillStyle="#07131e";ctx.fillRect(0,0,1024,180);ctx.strokeStyle="#"+c.toString(16).padStart(6,"0");ctx.lineWidth=9;ctx.strokeRect(6,6,1012,168);ctx.fillStyle="#f2fbff";ctx.font="bold 48px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(station.name,512,92);
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const label=new THREE.Mesh(new THREE.PlaneGeometry(6.5,1.14),new THREE.MeshBasicMaterial({map:tex,transparent:true,toneMapped:false,side:THREE.DoubleSide}));label.position.set(0,4.55,1.25);rig.add(label);
+ const beacon=new THREE.PointLight(c,1.4,9);beacon.position.set(0,3.2,0);rig.add(beacon);
+ machineObjects.push(rig);
+});
+
+
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0xc62828),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
