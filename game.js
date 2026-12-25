@@ -106,17 +106,59 @@ part(rightArm,new THREE.CapsuleGeometry(.105,.48,4,8),shirt,[0,-.25,0]);part(rig
 const gunRoot=new THREE.Group();gunRoot.position.set(.22,1.56,-.38);player.add(gunRoot);
 const backWeaponRig=new THREE.Group();backWeaponRig.position.set(0,1.42,.19);player.add(backWeaponRig);
 const weaponDefs=[
- {id:'rifle',name:'ASSAULT RIFLE',mag:30,rate:125,speed:36,spread:.014,recoil:.022,reload:1.45,color:0x333b43},
- {id:'mg',name:'MACHINE GUN',mag:32,rate:92,speed:38,spread:.032,recoil:.026,reload:1.75,color:0x242a31},
- {id:'pistol',name:'PISTOL',mag:15,rate:330,speed:34,spread:.006,recoil:.018,reload:1.05,color:0x42484f}
+ {id:'ak',name:'AK-47',mag:30,rate:115,speed:42,spread:.012,recoil:.028,reload:1.65,color:0x333b43},
+ {id:'uzi',name:'MINI UZI',mag:32,rate:78,speed:36,spread:.026,recoil:.019,reload:1.35,color:0x242a31}
 ];
 let weaponIndex=0,ammo=weaponDefs[0].mag,reloading=false,reloadUntil=0,lastShot=0,lookSensitivity=1,health=100,fireHeld=false,moveX=0,moveY=0,lookX=0,lookY=0,lookPointer=null,movePointer=null,dodgeCooldown=0,dodgeTime=0,dodgeDir=0,moveSpeed=5.1,volumeOn=true;
 const projectiles=[],fx=[];const clock=new THREE.Clock();let yaw=0,pitch=.02,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,walkPhase=0;
 const cameraOffset=new THREE.Vector3(),lookTarget=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),aimDir=new THREE.Vector3();
 function updateHud(){document.querySelector('#weaponName').textContent=weaponDefs[weaponIndex].name;document.querySelector('#ammo').textContent=(reloading?'RELOADING…':ammo+' / '+weaponDefs[weaponIndex].mag);document.querySelector('#health').textContent=health;document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#ammoFill').style.width=Math.max(0,ammo/weaponDefs[weaponIndex].mag*100)+'%';}
 updateHud();
-function sound(kind){if(!volumeOn)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);let freq=kind==='pistol'?180:kind==='mg'?100:130;o.type=kind==='reload'?'sine':'sawtooth';o.frequency.setValueAtTime(freq,ctx.currentTime);o.frequency.exponentialRampToValueAtTime(45,ctx.currentTime+.08);g.gain.setValueAtTime(kind==='reload'?.045:.025,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.11);o.start();o.stop(ctx.currentTime+.12);setTimeout(()=>ctx.close(),250)}catch(e){}}
-function buildWeaponModel(parent,index,scale=1){const d=weaponDefs[index],m=mat(d.color,.38),steel=mat(0x69737b,.3,.8),poly=mat(0x242a30,.62,.12);const g=new THREE.Group();parent.add(g);const add=(geo,material,x,y,z)=>part(g,geo,material,[x,y,z]);if(index===2){add(new THREE.BoxGeometry(.17,.15,.43),m,0,.045,0);add(new THREE.BoxGeometry(.175,.055,.4),steel,0,.135,-.015);add(new THREE.BoxGeometry(.13,.28,.15),poly,0,-.15,.105);add(new THREE.BoxGeometry(.07,.055,.18),gunDark,0,.02,-.285);}else{add(new THREE.BoxGeometry(index===1 ? .22 : .2,.2,index===1 ? .66 : .82),m,0,.015,0);add(new THREE.BoxGeometry(.18,.12,.3),steel,0,.13,-.035);add(new THREE.BoxGeometry(.12,.25,.15),poly,0,-.2,.12);add(new THREE.BoxGeometry(.1,.28,.12),gunDark,0,-.23,-.08);const barrel=part(g,new THREE.CylinderGeometry(.035,.04,.42,10),gunDark,[0,.02,-.48]);barrel.rotation.x=Math.PI/2;}g.scale.setScalar(scale);return g}
+function sound(kind){
+ if(!volumeOn)return;
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)(),now=ctx.currentTime;
+  const master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);
+  const noiseBuffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.16),ctx.sampleRate),data=noiseBuffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(1-i/data.length);
+  const noise=ctx.createBufferSource();noise.buffer=noiseBuffer;
+  const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(kind==='uzi'?1900:kind==='ak'?1450:900,now);filter.frequency.exponentialRampToValueAtTime(240,now+.12);
+  const ng=ctx.createGain();ng.gain.setValueAtTime(kind==='reload'?.001:.28,now);ng.gain.exponentialRampToValueAtTime(.001,now+(kind==='reload'?.22:.13));noise.connect(filter);filter.connect(ng);ng.connect(master);noise.start(now);noise.stop(now+.23);
+  if(kind==='ak'||kind==='uzi'){
+   const thump=ctx.createOscillator(),tg=ctx.createGain();thump.type='triangle';thump.frequency.setValueAtTime(kind==='ak'?105:145,now);thump.frequency.exponentialRampToValueAtTime(38,now+.09);tg.gain.setValueAtTime(.24,now);tg.gain.exponentialRampToValueAtTime(.001,now+.1);thump.connect(tg);tg.connect(master);thump.start(now);thump.stop(now+.11);
+   const click=ctx.createOscillator(),cg=ctx.createGain();click.type='square';click.frequency.setValueAtTime(kind==='ak'?750:1050,now+.025);cg.gain.setValueAtTime(.035,now+.025);cg.gain.exponentialRampToValueAtTime(.001,now+.055);click.connect(cg);cg.connect(master);click.start(now+.025);click.stop(now+.06);
+  }else{
+   const mech=ctx.createOscillator(),mg=ctx.createGain();mech.type='sine';mech.frequency.setValueAtTime(520,now);mech.frequency.exponentialRampToValueAtTime(170,now+.18);mg.gain.setValueAtTime(.08,now);mg.gain.exponentialRampToValueAtTime(.001,now+.2);mech.connect(mg);mg.connect(master);mech.start(now);mech.stop(now+.21);
+  }
+  setTimeout(()=>ctx.close(),350);
+ }catch(e){}
+}
+function buildWeaponModel(parent,index,scale=1){
+ const d=weaponDefs[index],m=mat(d.color,.38),steel=mat(0x69737b,.3,.8),poly=mat(0x242a30,.62,.12),wood=mat(0x493b2a,.72);
+ const g=new THREE.Group();parent.add(g);const add=(geo,material,x,y,z)=>part(g,geo,material,[x,y,z]);
+ if(index===0){ // AK-47 silhouette: receiver, wood handguard/stock, curved magazine, front sight and long barrel
+  add(new THREE.BoxGeometry(.2,.2,.58),m,0,.03,0);
+  add(new THREE.BoxGeometry(.18,.12,.3),wood,0,.13,-.02);
+  add(new THREE.BoxGeometry(.17,.12,.22),wood,0,.02,-.39);
+  add(new THREE.BoxGeometry(.14,.11,.36),wood,0,-.08,.36);
+  add(new THREE.BoxGeometry(.1,.29,.16),poly,0,-.2,.1);
+  add(new THREE.BoxGeometry(.12,.06,.25),steel,0,.15,-.03);
+  add(new THREE.BoxGeometry(.08,.09,.14),poly,0,.15,-.28);
+  const barrel=part(g,new THREE.CylinderGeometry(.035,.04,.48,10),steel,[0,.025,-.57]);barrel.rotation.x=Math.PI/2;
+  add(new THREE.BoxGeometry(.1,.08,.09),steel,0,.11,-.67);
+  add(new THREE.BoxGeometry(.14,.09,.18),poly,0,-.13,.29);
+ }else{ // compact Mini Uzi profile with box receiver, short barrel and long stick magazine
+  add(new THREE.BoxGeometry(.2,.22,.46),m,0,.04,0);
+  add(new THREE.BoxGeometry(.19,.11,.22),steel,0,.15,-.03);
+  add(new THREE.BoxGeometry(.13,.34,.15),poly,0,-.2,.12);
+  add(new THREE.BoxGeometry(.12,.055,.23),poly,0,-.36,.13);
+  add(new THREE.BoxGeometry(.1,.08,.12),steel,0,.12,-.25);
+  const barrel=part(g,new THREE.CylinderGeometry(.03,.035,.27,10),gunDark,[0,.035,-.39]);barrel.rotation.x=Math.PI/2;
+  add(new THREE.BoxGeometry(.08,.08,.12),steel,0,.14,-.18);
+  add(new THREE.BoxGeometry(.1,.07,.13),poly,0,-.06,.28);
+ }
+ g.scale.setScalar(scale);return g
+}
 function selectWeapon(i){weaponIndex=(i+weaponDefs.length)%weaponDefs.length;ammo=weaponDefs[weaponIndex].mag;reloading=false;gunRoot.clear();backWeaponRig.clear();buildWeaponModel(gunRoot,weaponIndex,weaponIndex===2 ? .82 : 1);gunRoot.position.set(.22,1.56,-.38);for(let j=0;j<weaponDefs.length;j++){if(j===weaponIndex)continue;const sling=buildWeaponModel(backWeaponRig,j,j===2 ? .65 : .82);sling.position.set(j===0 ? -.2 : j===1 ? .22 : .02,j===2 ? -.05 : .03,j===1 ? -.04 : .02);sling.rotation.set(Math.PI/2,Math.PI,j===0 ? .18 : j===1 ? -.18 : .4);}updateHud()}
 selectWeapon(0);
 function reload(){if(reloading||ammo===weaponDefs[weaponIndex].mag)return;reloading=true;reloadUntil=performance.now()+weaponDefs[weaponIndex].reload*1000;sound('reload');updateHud()}
@@ -133,7 +175,7 @@ function shoot(){const d=weaponDefs[weaponIndex],now=performance.now();if(reload
  aimDir.set(-Math.sin(yaw),0,-Math.cos(yaw));aimDir.x+=(Math.random()-.5)*d.spread;aimDir.z+=(Math.random()-.5)*d.spread;aimDir.y=0;aimDir.normalize();const start=gunRoot.localToWorld(new THREE.Vector3(0,.02,-.5));muzzleFlash(start);const mesh=new THREE.Mesh(new THREE.SphereGeometry(.045,6,6),new THREE.MeshBasicMaterial({color:d.id==='pistol'?0xfff1c7:0xffd27b}));mesh.position.copy(start);scene.add(mesh);projectiles.push({mesh,dir:aimDir.clone(),speed:d.speed,life:1.5})}
 function setMovement(e){const r=document.querySelector('#moveBase').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=42,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}document.querySelector('#moveKnob').style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
 const moveZone=document.querySelector('#moveZone');moveZone.addEventListener('pointerdown',e=>{if(movePointer!==null)return;e.preventDefault();e.stopPropagation();movePointer=e.pointerId;try{moveZone.setPointerCapture(e.pointerId)}catch(_){}setMovement(e)});moveZone.addEventListener('pointermove',e=>{if(e.pointerId===movePointer){e.preventDefault();setMovement(e)}});function resetMove(e){if(e&&e.pointerId!==movePointer)return;movePointer=null;moveX=moveY=0;document.querySelector('#moveKnob').style.transform='translate(0,0)'}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>moveZone.addEventListener(ev,resetMove));
-const lookZone=document.querySelector('#lookZone');let cameraLookPointer=null,lastLookX=0,lastLookY=0;lookZone.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cameraLookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;try{lookZone.setPointerCapture(e.pointerId)}catch(_){} });lookZone.addEventListener('pointermove',e=>{if(e.pointerId!==cameraLookPointer)return;e.preventDefault();const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;cameraMoveX=THREE.MathUtils.clamp(dx/42,-1,1);cameraMoveY=THREE.MathUtils.clamp(dy/42,-1,1);lastLookX=e.clientX;lastLookY=e.clientY});function resetCameraLook(e){if(e&&e.pointerId!==cameraLookPointer)return;cameraLookPointer=null;cameraMoveX=0;cameraMoveY=0}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>lookZone.addEventListener(ev,resetCameraLook));
+const lookZone=document.querySelector('#lookZone');let cameraLookPointer=null,lastLookX=0,lastLookY=0;lookZone.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();cameraLookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;try{lookZone.setPointerCapture(e.pointerId)}catch(_){} });lookZone.addEventListener('pointermove',e=>{if(e.pointerId!==cameraLookPointer)return;e.preventDefault();const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;cameraMoveX=THREE.MathUtils.clamp(dx/12,-1,1);cameraMoveY=THREE.MathUtils.clamp(dy/16,-1,1);lastLookX=e.clientX;lastLookY=e.clientY});function resetCameraLook(e){if(e&&e.pointerId!==cameraLookPointer)return;cameraLookPointer=null;cameraMoveX=0;cameraMoveY=0}['pointerup','pointercancel','lostpointercapture'].forEach(ev=>lookZone.addEventListener(ev,resetCameraLook));
 const shootBtn=document.querySelector('#shoot');shootBtn.addEventListener('pointerdown',e=>{e.preventDefault();fireHeld=true;shootBtn.setPointerCapture(e.pointerId);shoot()});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>shootBtn.addEventListener(ev,()=>fireHeld=false));shootBtn.addEventListener('click',e=>e.preventDefault());
 document.querySelector('#dodgeL').addEventListener('pointerdown',e=>{e.preventDefault();dodge(-1)});document.querySelector('#dodgeR').addEventListener('pointerdown',e=>{e.preventDefault();dodge(1)});document.querySelector('#switch').addEventListener('click',()=>selectWeapon(weaponIndex+1));document.querySelector('#phoneButton').addEventListener('click',()=>{document.querySelector('#phonePanel').hidden=!document.querySelector('#phonePanel').hidden});document.querySelector('#phoneClose').addEventListener('click',()=>{document.querySelector('#phonePanel').hidden=true});
 window.addEventListener('keydown',e=>{if(['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault();if(e.key==='w'||e.key==='ArrowUp')moveY=-1;if(e.key==='s'||e.key==='ArrowDown')moveY=1;if(e.key==='a'||e.key==='ArrowLeft')moveX=-1;if(e.key==='d'||e.key==='ArrowRight')moveX=1;if(e.key===' ')fireHeld=true;if(e.key.toLowerCase()==='r')reload();if(e.key.toLowerCase()==='q')selectWeapon(weaponIndex-1);if(e.key.toLowerCase()==='e')selectWeapon(weaponIndex+1);if(e.key>='1'&&e.key<='3')selectWeapon(Number(e.key)-1);if(e.key==='Shift')dodge(moveX<0?-1:1)});window.addEventListener('keyup',e=>{if(['w','s','ArrowUp','ArrowDown'].includes(e.key))moveY=0;if(['a','d','ArrowLeft','ArrowRight'].includes(e.key))moveX=0;if(e.key===' ')fireHeld=false});renderer.domElement.addEventListener('pointerdown',e=>{if(e.button===0&&innerWidth>760)fireHeld=true});window.addEventListener('pointerup',()=>fireHeld=false);window.addEventListener('blur',()=>{fireHeld=false;resetMove();lookPointer=null});
