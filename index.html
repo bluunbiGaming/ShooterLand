@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>ShooterLand — Player Mechanics Test</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=20261224-2">
 </head>
 <body>
 <div id="scene"></div>
@@ -36,7 +36,7 @@
  function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
  window.addEventListener('error',function(e){show((e.message||'Script error')+'\n'+(e.filename||'')+':'+(e.lineno||''));});
  window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
- const gameScript=document.querySelector('script[type="module"][src="./game.js"]');
+ const gameScript=document.querySelector('script[type="module"][src="./game.js?v=20261224-2"]');
  if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
  setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
 })();
