@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ShooterLand — Player Mechanics Test</title>
+<link rel="stylesheet" href="./styles.css?v=20261224-2">
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud">
+ <div id="updateBanner"><strong>SHOOTERLAND</strong><span>UPDATE: 11 BOSSES + 55 MINIONS ADDED</span><em>GAME BUILD</em></div>
+ <div class="topHud"><div class="hudLeft"><strong class="brand">SHOOTERLAND <span>· SHOOTING TEST RANGE</span></strong><div class="statusMeters"><div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="health">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div><div class="meter"><div class="meterLabel"><span>AMMO</span><b id="ammo">30 / 30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div></div></div><div class="hudRight"><b id="weaponName">ASSAULT RIFLE</b><button id="phoneButton" type="button" aria-label="Open player phone">▣<span>PHONE</span></button></div></div>
+ <div id="hint">REPOSITORY: ShooterLand · SHOOTING TEST RANGE</div>
+ <div id="controls">
+  <div id="moveZone"><div id="moveBase"><div id="moveKnob"></div></div><small>MOVE</small></div>
+  <div id="lookZone" aria-label="Camera look area"></div>
+  <div class="actions">
+   <button id="switch" class="weaponToggle" aria-label="Switch weapon" title="Switch weapon">⇄</button>
+   <button id="dodgeL">◀ DODGE</button><button id="shoot" class="fire">SHOOT</button><button id="dodgeR">DODGE ▶</button>
+  </div>
+ </div>
+ <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE · MAP TRAVEL</strong><p>Choose a boss stage to teleport directly into its arena.</p><div id="phoneMapList"></div><button id="phoneClose">CLOSE</button></div>
+</div>
+<style>
+#bootError{display:none;position:fixed;inset:0;z-index:99999;background:#07111b;color:#fff;padding:24px 18px;font:14px/1.5 Arial,sans-serif;overflow:auto}
+#bootError h2{color:#35c9e7;margin:0 0 10px;font-size:20px}
+#bootError code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101f2c;padding:12px;border-radius:8px;margin-top:12px}
+</style>
+<div id="bootError"><h2>SHOOTERLAND — GAME LOAD ERROR</h2><p>The game failed to start. This screen is showing the error instead of leaving a blank white page.</p><code id="bootErrorText">Waiting for error details…</code><p>Try refreshing once. If this message stays, send me the error text above.</p></div>
+<script>
+(function(){
+ const panel=document.getElementById('bootError'),out=document.getElementById('bootErrorText');
+ function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
+ window.addEventListener('error',function(e){show((e.message||'Script error')+'\n'+(e.filename||'')+':'+(e.lineno||''));});
+ window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
+ const gameScript=document.querySelector('script[type="module"][src="./game.js?v=20261224-2"]');
+ if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
+ setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
+})();
+</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
