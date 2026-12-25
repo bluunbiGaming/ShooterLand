@@ -1,10 +1,16 @@
 # ShooterLand — Player Mechanics Test
 
-A minimal third-person shooter mechanics test that loads directly into a plain white room with the player at its center.
+A third-person combat mechanics test that loads into a plain white room with the player at center.
 
-Included: follow camera, mobile joystick and look zone, desktop controls, dodge, assault rifle, machine gun, pistol, visible projectiles, recoil, ammo, reload, weapon switching, HUD, and audio toggle.
+## BluunbiRoom Shooting Testing Map-style mechanics
+- Paired left movement joystick and right camera/aim joystick on mobile
+- Third-person follow camera, camera-relative movement, dodge, desktop fallback
+- BluunbiRoom-inspired white tee, gold circular chest emblem, dark pants/shoes, cap, glasses and face details
+- Assault rifle, machine gun and pistol; currently equipped weapon held in front while the other two are displayed on the character's back
+- Shooting, aim, projectiles, recoil, ammo/reload, weapon switching, HUD and sound/settings
 
-Excluded: maps/worlds, machines, bosses/minions, transporters, story, progression, and start/menu screens.
+No phones, other maps/worlds, bosses/minions, machines, transporters, story or progression.
 
-Blueprint reference: [Player Mechanics](https://github.com/bluunbiGaming/BluunbiRoom/blob/main/recovery/Player%20Mechanics/PLAYER-MECHANICS-BLUEPRINT.md)
-Recovery snapshot branch: [pre-clean ShooterLand](https://github.com/bluunbiGaming/ShooterLand/tree/recovery/pre-clean-white-room-player-mechanics-20261224)
+Blueprint reference: [BluunbiRoom Player Mechanics](https://github.com/bluunbiGaming/BluunbiRoom/blob/main/recovery/Player%20Mechanics/PLAYER-MECHANICS-BLUEPRINT.md)
+Original ShooterLand recovery: [pre-clean backup branch](https://github.com/bluunbiGaming/ShooterLand/tree/recovery/pre-clean-white-room-player-mechanics-20261224)
+Latest pre-style recovery: [before BluunbiRoom style transfer](https://github.com/bluunbiGaming/ShooterLand/tree/recovery/pre-copy-bluunbiroom-shooting-style-20261224)
