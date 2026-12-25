@@ -42,3 +42,10 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #scene canvas{width:100%!important;height:100%!important;display:block}
 #hud{position:fixed;inset:0;width:100%;height:100%;height:100dvh;overflow:hidden}
 @supports(height:100svh){html,body{min-height:100svh}}
+
+/* Match BluunbiRoom's actual right camera joystick: fixed touch pad, movable knob, yaw and pitch. */
+#lookZone{top:auto!important;right:max(16px,env(safe-area-inset-right))!important;bottom:max(20px,env(safe-area-inset-bottom))!important;width:126px!important;height:126px!important;border:1px solid #8bd5ff66!important;border-radius:50%!important;background:#07111c88!important;display:grid!important;place-items:center!important;pointer-events:auto!important;touch-action:none!important}
+#cameraStickBase{width:100px;height:100px;border-radius:50%;border:2px solid #8bd5ff55;background:#07111c55;display:grid;place-items:center}
+#cameraStickKnob{width:52px;height:52px;border-radius:50%;background:#70c9e899;border:1px solid #a8eaff;box-shadow:0 2px 12px #0009}
+#lookZone small{right:auto!important;bottom:5px!important;left:50%!important;transform:translateX(-50%);font-size:8px;color:#b5d9ed;white-space:nowrap;display:block!important}
+@media(max-width:420px){#moveZone,#lookZone{width:126px!important;height:126px!important}#moveBase,#cameraStickBase{width:100px;height:100px}}
