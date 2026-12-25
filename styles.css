@@ -19,3 +19,6 @@
 /* Right-side camera swipe area only: no visible aim stick, and stays clear of dodge/fire controls. */
 #lookZone{top:18%;right:0;bottom:46%;width:50%;height:auto;border:0;border-radius:0;background:transparent;display:block;place-items:initial;cursor:default}
 #lookZone small,#cameraStickBase,#cameraStickKnob{display:none!important}
+
+/* Persistent build/update strip at the very top of the game HUD. */
+#updateBanner{position:absolute;top:0;left:0;right:0;min-height:28px;padding:6px 10px calc(6px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:8px;background:#07111cf2;border-bottom:1px solid #42bce8;color:#dff7ff;font-size:9px;letter-spacing:.6px;z-index:20;pointer-events:none}#updateBanner strong{font-size:10px;font-weight:900;color:#79dcff;white-space:nowrap}#updateBanner span{flex:1;text-align:center;font-weight:700}#updateBanner em{font-style:normal;color:#91e3a6;font-size:8px;white-space:nowrap}.hudTop{top:calc(36px + env(safe-area-inset-top))!important}#weaponHud{top:82px!important}#hint{top:124px!important}@media(max-width:420px){#updateBanner{font-size:8px;padding-left:7px;padding-right:7px;gap:5px}#updateBanner strong{font-size:9px}#updateBanner em{font-size:7px}}
