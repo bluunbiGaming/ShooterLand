@@ -12,7 +12,11 @@ const floor=new THREE.Mesh(new THREE.PlaneGeometry(48,48),white);floor.rotation.
 const wallMat=new THREE.MeshStandardMaterial({color:0x101d29,roughness:.88,metalness:.16});
 function wall(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;scene.add(m)}
 wall(48,14,.35,0,7,-24);wall(48,14,.35,0,7,24);wall(.35,14,48,-24,7,0);wall(.35,14,48,24,7,0);wall(48,.35,48,0,14,0);
-const grid=new THREE.GridHelper(48,48,0x173b4b,0x102532);grid.position.y=.012;scene.add(grid);\nconst cyanLine=new THREE.MeshStandardMaterial({color:0x25b9d4,emissive:0x087d9b,emissiveIntensity:1.1,metalness:.25});\nfor(const z of [-18,-12,-6,0,6,12,18]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(46,.045,.12),cyanLine);stripe.position.set(0,.04,z);scene.add(stripe)}\nfor(const x of [-8,0,8]){const target=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.9,.24),new THREE.MeshStandardMaterial({color:0x132b3a,emissive:0x062a3b,emissiveIntensity:.45}));target.position.set(x,1.05,-17);scene.add(target);const marker=new THREE.Mesh(new THREE.BoxGeometry(.72,1.15,.08),cyanLine);marker.position.set(x,1.35,-16.82);scene.add(marker)}\nfor(const x of [-12,0,12]){const lamp=new THREE.PointLight(0x40c9ee,2.2,20);lamp.position.set(x,9,0);scene.add(lamp);}
+const grid=new THREE.GridHelper(48,48,0x173b4b,0x102532);grid.position.y=.012;scene.add(grid);
+const cyanLine=new THREE.MeshStandardMaterial({color:0x25b9d4,emissive:0x087d9b,emissiveIntensity:1.1,metalness:.25});
+for(const z of [-18,-12,-6,0,6,12,18]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(46,.045,.12),cyanLine);stripe.position.set(0,.04,z);scene.add(stripe)}
+for(const x of [-8,0,8]){const target=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.9,.24),new THREE.MeshStandardMaterial({color:0x132b3a,emissive:0x062a3b,emissiveIntensity:.45}));target.position.set(x,1.05,-17);scene.add(target);const marker=new THREE.Mesh(new THREE.BoxGeometry(.72,1.15,.08),cyanLine);marker.position.set(x,1.35,-16.82);scene.add(marker)}
+for(const x of [-12,0,12]){const lamp=new THREE.PointLight(0x40c9ee,2.2,20);lamp.position.set(x,9,0);scene.add(lamp);}
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0xe7e9eb),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
