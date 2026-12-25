@@ -219,7 +219,7 @@ function teleportToStage(index){
 phoneMapList.innerHTML='<button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(b)teleportToStage(Number(b.dataset.stage));});
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
-const skin=mat(0xb68b6a),shirt=mat(0xf5f5f2),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
+const skin=mat(0xb68b6a),shirt=mat(0xff8a19),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 function part(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const body=part(player,new THREE.CapsuleGeometry(.36,.72,5,10),shirt,[0,1.35,0]);body.scale.set(1,.88,.72);
@@ -346,7 +346,7 @@ function buildWeaponModel(parent,index,scale=1){
  }
  g.scale.setScalar(scale);return g
 }
-let activeTestWeapons=[0,1,2];function selectWeapon(i){i=(i+activeTestWeapons.length)%activeTestWeapons.length;weaponIndex=activeTestWeapons[i];const d=weaponDefs[weaponIndex];ammo=d.mag;reloading=false;gunRoot.clear();backWeaponRig.clear();buildWeaponModel(gunRoot,weaponIndex,d.type==='bazooka'?.82:1);gunRoot.position.set(.22,1.56,-.38);for(let slot=0;slot<activeTestWeapons.length;slot++){const j=activeTestWeapons[slot];if(j===weaponIndex)continue;const back=buildWeaponModel(backWeaponRig,j,weaponDefs[j].type==='bazooka'?.52:.68);back.position.set((slot-1)*.13,.02,0);back.rotation.set(0,0,0);}updateHud();document.querySelector('#weaponName').textContent=d.name.toUpperCase();}
+let activeTestWeapons=[0,1,2];function selectWeapon(i){i=(i+activeTestWeapons.length)%activeTestWeapons.length;weaponIndex=activeTestWeapons[i];const d=weaponDefs[weaponIndex];ammo=d.mag;reloading=false;gunRoot.clear();backWeaponRig.clear();buildWeaponModel(gunRoot,weaponIndex,d.type==='bazooka'?.82:1);gunRoot.position.set(.22,1.56,-.38);for(let slot=0;slot<activeTestWeapons.length;slot++){const j=activeTestWeapons[slot];if(j===weaponIndex)continue;const def=weaponDefs[j];const back=buildWeaponModel(backWeaponRig,j,def.type==='pistol'?.78:.82);back.rotation.set(0,0,0);if(def.id==='ak'||def.type==='automatic'){back.position.set(-.34,.05,.32);back.rotation.z=-.48;back.rotation.y=Math.PI;}else if(def.type==='pistol'){back.position.set(.34,-.39,.34);back.rotation.z=.04;back.rotation.y=Math.PI;}else{back.position.set(.36,.08,.32);back.rotation.z=.38;back.rotation.y=Math.PI;}}updateHud();document.querySelector('#weaponName').textContent=d.name.toUpperCase();}
 selectWeapon(0);
 function reload(){if(reloading||ammo===weaponDefs[weaponIndex].mag)return;reloading=true;reloadUntil=performance.now()+weaponDefs[weaponIndex].reload*1000;dronePhotoFlash();sound('reloadStart',weaponDefs[weaponIndex]);updateHud()}
 function dodge(side){if(dodgeCooldown>0)return;dodgeDir=side;dodgeTime=.34;dodgeCooldown=.78;player.position.y=.06;
