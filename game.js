@@ -1803,7 +1803,7 @@ function startGame(){
     updateRoomActionPrompt();
     objective.textContent='BOSSES TESTING · Inspect 10 boss factions and 50 paused minions. No combat or enemy movement.';
     if(startButton)startButton.disabled=true;
-    toastMsg('ENTERING SHOOTING MECHANICS TEST');enterCombatWorld('shooting_testing');player.visible=true;player.position.set(0,.12,3.5);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0x315b9b);equippedOutfit='SHOOTERLAND TEST OUTFIT';applyCombatWeaponPose();objective.textContent='SHOOTING TESTING MAP · Test movement, camera, settings, aiming, firing and weapon switching.';
+    toastMsg('ENTERING SHOOTING MECHANICS TEST');enterCombatWorld('shooting_testing');player.visible=true;player.position.set(0,.12,0.5);yaw=0;player.rotation.y=0;player.userData.shirtMaterial.color.setHex(0x315b9b);equippedOutfit='SHOOTERLAND TEST OUTFIT';applyCombatWeaponPose();objective.textContent='SHOOTING TESTING MAP · Test movement, camera, settings, aiming, firing and weapon switching.';
   }catch(error){
     console.error('BLUUNBI ROOM failed to start:',error);
     if(startButton){startButton.disabled=false;startButton.textContent='TRY AGAIN';}
