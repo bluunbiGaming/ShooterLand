@@ -1,12 +1,10 @@
-# ShooterLand — Single Shooting Testing Map
+# ShooterLand — Player Mechanics Test
 
-ShooterLand is a standalone shooter practice game with one map only: the Shooting Testing Map.
+A minimal third-person shooter mechanics test that loads directly into a plain white room with the player at its center.
 
-- Starts in the Shooting Testing Map
-- Player character, third-person movement, camera and mobile/keyboard controls
-- Assault rifle, machine gun and pistol; aiming, firing, weapon switching and combat HUD
-- Target props and practice space for testing movement and shooting
-- No phone, world hub, home base, or other map-selection UI
-- No enemy waves in the practice range
+Included: follow camera, mobile joystick and look zone, desktop controls, dodge, assault rifle, machine gun, pistol, visible projectiles, recoil, ammo, reload, weapon switching, HUD, and audio toggle.
 
-The full earlier ShooterLand version is preserved on `recovery/before-shooting-testing-map-transfer-20261224`. The pre-change single-map build is preserved on `recovery/single-shooting-map-only-20261224`.
+Excluded: maps/worlds, machines, bosses/minions, transporters, story, progression, and start/menu screens.
+
+Blueprint reference: [Player Mechanics](https://github.com/bluunbiGaming/BluunbiRoom/blob/main/recovery/Player%20Mechanics/PLAYER-MECHANICS-BLUEPRINT.md)
+Recovery snapshot branch: [pre-clean ShooterLand](https://github.com/bluunbiGaming/ShooterLand/tree/recovery/pre-clean-white-room-player-mechanics-20261224)
