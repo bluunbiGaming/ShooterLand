@@ -306,7 +306,7 @@ function openMachine(station){
 document.querySelector("#machineClose").addEventListener("click",()=>machinePanel.classList.remove("open"));
 
 document.querySelector("#machineTest").addEventListener("click",()=>{if(!selectedMachineItem){document.querySelector("#machineInfo").textContent="Choose a weapon first. All 20 Forge weapons are available to test.";return}if(activeMachine&&activeMachine.id==="weapon"){const idx=weaponDefs.findIndex(d=>d.name===selectedMachineItem);if(idx>=0){selectWeapon(idx);document.querySelector("#machineInfo").textContent="EQUIPPED: "+weaponDefs[idx].name+" · model, firing profile and weapon-family sounds active. Tap CLOSE to return to testing.";return}}document.querySelector("#machineInfo").textContent="TESTING: "+selectedMachineItem+" · freely available.";});
-document.querySelector("#phoneButton").addEventListener("click",()=>{if(machinePanel.classList.contains("open"))machinePanel.classList.remove("open");else openMachine(machineStations[0])});
+// Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="e"&&!machinePanel.classList.contains("open")){let nearest=null,dist=Infinity;for(const m of machineObjects){const p=m.position;const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<dist){dist=d;nearest=m}}if(nearest&&dist<9){const def=machineStations.find(s=>s.id===nearest.userData.stationId);if(def)openMachine(def)}}});
 
 
