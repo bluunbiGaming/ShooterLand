@@ -390,7 +390,7 @@ function openMachine(station){
  document.querySelector("#machineTitle").textContent=station.name+" · TEST CATALOGUE";
  document.querySelector("#machineInfo").textContent="All "+list.length+" items enabled for testing. No level locks, requirements, or unlock costs.";
  const holder=document.querySelector("#machineItems");holder.innerHTML="";
- list.forEach(item=>{const b=document.createElement("button");b.textContent=item;b.dataset.item=item;b.addEventListener("click",()=>{selectedMachineItem=item;holder.querySelectorAll("button").forEach(x=>x.classList.toggle("chosen",x===b));if(activeMachine&&activeMachine.id==="droneBuilder"){const idx=droneCatalog.findIndex(d=>d.name===item);if(idx>=0){equippedDrone=idx;scoutDrone.visible=true;droneExtras.forEach((obj,j)=>obj.visible=j===idx);document.querySelector("#machineInfo").textContent="EQUIPPED: "+droneCatalog[idx].name+" · only this selected drone will follow you.";}});holder.appendChild(b)});
+ list.forEach(item=>{const b=document.createElement("button");b.textContent=item;b.dataset.item=item;b.addEventListener("click",()=>{selectedMachineItem=item;holder.querySelectorAll("button").forEach(x=>x.classList.toggle("chosen",x===b));if(activeMachine&&activeMachine.id==="droneBuilder"){const idx=droneCatalog.findIndex(d=>d.name===item);if(idx>=0){equippedDrone=idx;scoutDrone.visible=true;droneExtras.forEach((obj,j)=>obj.visible=j===idx);document.querySelector("#machineInfo").textContent="EQUIPPED: "+droneCatalog[idx].name+" · only this selected drone will follow you.";}}});holder.appendChild(b)});
  machinePanel.classList.add("open");
 }
 document.querySelector("#machineClose").addEventListener("click",()=>machinePanel.classList.remove("open"));
