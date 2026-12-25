@@ -47,7 +47,7 @@ function spawnTestEnemy(name,type,color,x,z,boss){
  }
  const cv=document.createElement("canvas");cv.width=512;cv.height=96;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,512,96);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,506,90);ctx.fillStyle="#fff";ctx.font="bold 26px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,256,48);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?5.1:3.6,0);g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true};scene.add(g);
 }
-enemyRoster.forEach((f,i)=>{const x=-100+i*20;spawnTestEnemy(f[0],f[1],f[2],x,-42,true);f[3].forEach((n,j)=>spawnTestEnemy(n,f[1],f[2],x-6+j*3,-25,false));});
+enemyRoster.forEach((f,i)=>{const x=-50+i*10;spawnTestEnemy(f[0],f[1],f[2],x,-24,true);f[3].forEach((n,j)=>spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false));});
 
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0xe7e9eb),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
