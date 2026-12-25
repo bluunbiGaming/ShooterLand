@@ -24,6 +24,23 @@
  </div>
  <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE</strong><p>SHOOTING TEST MAP</p><button id="phoneClose">CLOSE</button></div>
 </div>
+<style>
+#bootError{display:none;position:fixed;inset:0;z-index:99999;background:#07111b;color:#fff;padding:24px 18px;font:14px/1.5 Arial,sans-serif;overflow:auto}
+#bootError h2{color:#35c9e7;margin:0 0 10px;font-size:20px}
+#bootError code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101f2c;padding:12px;border-radius:8px;margin-top:12px}
+</style>
+<div id="bootError"><h2>SHOOTERLAND — GAME LOAD ERROR</h2><p>The game failed to start. This screen is showing the error instead of leaving a blank white page.</p><code id="bootErrorText">Waiting for error details…</code><p>Try refreshing once. If this message stays, send me the error text above.</p></div>
+<script>
+(function(){
+ const panel=document.getElementById('bootError'),out=document.getElementById('bootErrorText');
+ function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
+ window.addEventListener('error',function(e){show((e.message||'Script error')+'\n'+(e.filename||'')+':'+(e.lineno||''));});
+ window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
+ const gameScript=document.querySelector('script[type="module"][src="./game.js"]');
+ if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
+ setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
+})();
+</script>
 <script type="module" src="./game.js"></script>
 </body>
 </html>
