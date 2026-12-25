@@ -1,20 +1,20 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const sceneRoot=document.querySelector('#scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xffffff);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x050b12);scene.fog=new THREE.Fog(0x050b12,28,72);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,160);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;sceneRoot.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0xe5e8ed,2.0));
-const keyLight=new THREE.DirectionalLight(0xffffff,2.2);keyLight.position.set(-8,18,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.camera.left=-18;keyLight.shadow.camera.right=18;keyLight.shadow.camera.top=18;keyLight.shadow.camera.bottom=-18;scene.add(keyLight);
-const white=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.92});
+scene.add(new THREE.HemisphereLight(0x9bc9e2,0x07111d,.72));
+const keyLight=new THREE.DirectionalLight(0xb9d9f0,1.25);keyLight.position.set(-8,18,7);keyLight.castShadow=true;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.camera.left=-18;keyLight.shadow.camera.right=18;keyLight.shadow.camera.top=18;keyLight.shadow.camera.bottom=-18;scene.add(keyLight);
+const white=new THREE.MeshStandardMaterial({color:0x0b151f,roughness:.82,metalness:.12});
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(48,48),white);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const wallMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.95});
+const wallMat=new THREE.MeshStandardMaterial({color:0x101d29,roughness:.88,metalness:.16});
 function wall(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;scene.add(m)}
 wall(48,14,.35,0,7,-24);wall(48,14,.35,0,7,24);wall(.35,14,48,-24,7,0);wall(.35,14,48,24,7,0);wall(48,.35,48,0,14,0);
-const grid=new THREE.GridHelper(48,48,0xd9dfe4,0xe9edf0);grid.position.y=.012;scene.add(grid);
+const grid=new THREE.GridHelper(48,48,0x173b4b,0x102532);grid.position.y=.012;scene.add(grid);\nconst cyanLine=new THREE.MeshStandardMaterial({color:0x25b9d4,emissive:0x087d9b,emissiveIntensity:1.1,metalness:.25});\nfor(const z of [-18,-12,-6,0,6,12,18]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(46,.045,.12),cyanLine);stripe.position.set(0,.04,z);scene.add(stripe)}\nfor(const x of [-8,0,8]){const target=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.9,.24),new THREE.MeshStandardMaterial({color:0x132b3a,emissive:0x062a3b,emissiveIntensity:.45}));target.position.set(x,1.05,-17);scene.add(target);const marker=new THREE.Mesh(new THREE.BoxGeometry(.72,1.15,.08),cyanLine);marker.position.set(x,1.35,-16.82);scene.add(marker)}\nfor(const x of [-12,0,12]){const lamp=new THREE.PointLight(0x40c9ee,2.2,20);lamp.position.set(x,9,0);scene.add(lamp);}
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
-const skin=mat(0xd7b18e),shirt=mat(0xf2f3f4),pants=mat(0x27313b),boots=mat(0x202329),gunDark=mat(0x161b20,.45),gold=mat(0x777f87,.4);
+const skin=mat(0xb68b6a),shirt=mat(0xe7e9eb),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 function part(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const body=part(player,new THREE.CapsuleGeometry(.36,.72,5,10),shirt,[0,1.35,0]);body.scale.set(1,.88,.72);
