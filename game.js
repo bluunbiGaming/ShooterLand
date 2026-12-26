@@ -70,7 +70,9 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   for(let k=0;k<5;k++){p(new THREE.SphereGeometry(.24,12,8),armor,0,1.72+k*.12,-.18-k*.17,1,.85,.9);p(new THREE.BoxGeometry(.28,.09,.14),bone,0,1.62+k*.13,-.22-k*.17)}
   // Powerful hind/fore legs, clawed feet, and a segmented tapered tail.
   for(const side of [-1,1]){limb(side*.43,.72,.3,.55,.17,armor,side*.12);limb(side*.48,.28,.18,.38,.13,skin,-side*.1);p(new THREE.BoxGeometry(.34,.13,.4),armor,side*.48,.12,-.02);for(let c=0;c<3;c++)horn(side*.48+(c-1)*.1,.08,-.2,.17,.045,bone,Math.PI)}
-  for(let k=0;k<7;k++){const t=k/6;p(new THREE.SphereGeometry(.25*(1-t)+.055,12,8),armor,0,.95,-.65-k*.31,1,.8,1.25);horn(0,.98,-.82-k*.31,.22*(1-t)+.06,.09*(1-t)+.025,bone,Math.PI/2)}
+  // Tail attaches behind the pelvis and extends backward along positive Z, not out of the belly/front.
+  for(let k=0;k<9;k++){const t=k/8,z=.82+k*.34,y=.92+Math.sin(t*Math.PI*.72)*.24;p(new THREE.SphereGeometry(.24*(1-t)+.035,14,10),armor,Math.sin(t*Math.PI)*.16,y,z,1,.82,1.28);horn(Math.sin(t*Math.PI)*.16,y+.13,z+.04,.2*(1-t)+.045,.075*(1-t)+.02,bone,Math.PI/2)}
+  p(new THREE.ConeGeometry(.13,.32,8),armor,0,1.12,3.78,1,1,1).rotation.x=Math.PI/2;
   // Bat-like wings: membrane silhouettes, finger bones and curved ribs.
   for(const side of [-1,1]){
    const wingShape=new THREE.Shape();wingShape.moveTo(0,0);wingShape.lineTo(side*1.15,.72);wingShape.lineTo(side*1.85,1.42);wingShape.lineTo(side*1.72,.25);wingShape.lineTo(side*1.35,-.35);wingShape.lineTo(side*.62,-.52);wingShape.closePath();
@@ -94,6 +96,9 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   for(const side of [-1,1]){limb(side*.18,.38,0,.48,.11,dark);p(new THREE.BoxGeometry(.2,.12,.3),dark,side*.18,.08,.05)}
  }else if(type==="roach"){
   p(new THREE.SphereGeometry(.62,20,14),armor,0,.85,.05,1.2,.6,1.75);p(new THREE.SphereGeometry(.28,16,10),dark,0,1.05,-.65,1,.8,1.2);p(new THREE.SphereGeometry(.2,14,10),armor,0,1.15,-.95);
+  // Extra carapace segments, shiny shell bands, compound eyes and antennae for a natural roach silhouette.
+  for(let k=0;k<5;k++){p(new THREE.SphereGeometry(.48-k*.045,14,9),dark,0,.88+k*.025,.28+k*.28,1.12,.55,.62);p(new THREE.BoxGeometry(.78-k*.08,.055,.1),armor,0,1.16,.18+k*.28)}
+  for(const side of [-1,1]){p(new THREE.SphereGeometry(.09,12,8),glow,side*.19,1.22,-.98);limb(side*.08,1.28,-1.08,.72,.025,dark,side*.2);}
   for(let k=0;k<4;k++)for(const side of [-1,1]){limb(side*(.3+k*.06),.7-k*.08,-.45+k*.32,.62,.045,dark,side*.65);horn(side*.16,1.35,-1.12,.45,.035,dark,side*.45)}
   for(let side of [-1,1]){p(new THREE.SphereGeometry(.12,10,8),glow,side*.14,1.25,-1.05);p(new THREE.BoxGeometry(.75,.035,.6),armor,side*.38,1.08,.12,1,1,1)}
  }else{
@@ -107,7 +112,18 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   if(type==="engineer"){p(new THREE.TorusGeometry(.28,.045,8,16),metal,0,2.1,0);p(new THREE.SphereGeometry(.07,10,8),glow,.3,2.1,0);p(new THREE.BoxGeometry(.35,.24,.16),dark,.35,.95,.12);p(new THREE.BoxGeometry(.18,.38,.1),metal,-.35,1.1,.15);p(new THREE.BoxGeometry(.12,.22,.1),glow,-.35,1.1,.22)}
   if(type==="knight"){p(new THREE.BoxGeometry(.62,.65,.45),armor,0,1.55,0);p(new THREE.BoxGeometry(.48,.48,.4),dark,0,2.12,0);p(new THREE.ConeGeometry(.25,.35,8),metal,0,2.48,0);p(new THREE.BoxGeometry(.08,.55,.05),metal,0,2.18,-.22);p(new THREE.BoxGeometry(.52,.78,.12),armor,-.58,1.3,0);p(new THREE.BoxGeometry(.1,.95,.1),metal,.62,1.2,-.15);p(new THREE.BoxGeometry(.24,.12,.12),metal,.62,1.72,-.15);p(new THREE.BoxGeometry(.08,.55,.1),metal,.62,.82,-.15)}
   if(type==="alien"){p(new THREE.SphereGeometry(.38,18,14),skin,0,2.18,-.08,1.1,1.3,.85);p(new THREE.SphereGeometry(.13,12,8),glow,-.18,2.22,-.3,1.3,1,1);p(new THREE.SphereGeometry(.13,12,8),glow,.18,2.22,-.3,1.3,1,1);for(let side of [-1,1])for(let k=0;k<3;k++)limb(side*(.25+k*.1),.9-k*.18,-.2-k*.2,.48,.055,skin,side*.65)}
-  if(type==="human"){p(new THREE.BoxGeometry(.2,.42,.12),dark,.38,1.08,.18);p(new THREE.BoxGeometry(.1,.3,.08),metal,.38,1.1,.25);p(new THREE.BoxGeometry(.14,.08,.12),glow,.38,1.28,.25)}
+  if(type==="human"){
+  // Realistic street boss: face planes, hair, brows, ears, fitted crew caps, layered streetwear.
+  const face=new THREE.MeshStandardMaterial({color:0x9c735b,roughness:.84}),hair=new THREE.MeshStandardMaterial({color:0x181818,roughness:.92}),eyeWhite=new THREE.MeshStandardMaterial({color:0xf2eee5,roughness:.45}),iris=new THREE.MeshStandardMaterial({color:0x35251b,roughness:.35}),capRed=new THREE.MeshStandardMaterial({color:0xb82035,roughness:.72}),capBlue=new THREE.MeshStandardMaterial({color:0x245bd1,roughness:.72});
+  p(new THREE.SphereGeometry(.265,18,12),hair,0,2.13,.015,1.02,.95,1.02);
+  for(const side of [-1,1]){p(new THREE.SphereGeometry(.055,10,8),face,side*.255,2.04,-.015);p(new THREE.BoxGeometry(.095,.025,.045),hair,side*.105,2.17,-.215);p(new THREE.SphereGeometry(.045,12,8),eyeWhite,side*.105,2.105,-.22);p(new THREE.SphereGeometry(.024,10,8),iris,side*.105,2.105,-.252)}
+  p(new THREE.ConeGeometry(.045,.12,8),face,0,2.04,-.245).rotation.x=-.25;p(new THREE.BoxGeometry(.11,.025,.035),red,0,1.965,-.235);
+  p(new THREE.BoxGeometry(.25,.13,.1),dark,0,1.73,.38);p(new THREE.BoxGeometry(.035,.48,.025),metal,0,1.34,.465);p(new THREE.BoxGeometry(.19,.16,.035),dark,.2,1.42,.47);p(new THREE.BoxGeometry(.12,.04,.035),glow,.2,1.48,.49);
+  if(name.includes("BLOOD CREW BOSS")){p(new THREE.SphereGeometry(.27,16,10),capRed,0,2.34,0,1.05,.42,1.02);p(new THREE.BoxGeometry(.36,.055,.23),capRed,0,2.28,-.22);p(new THREE.BoxGeometry(.22,.035,.08),white,0,2.36,-.02)}
+  else if(name.includes("CRIP CREW BOSS")){p(new THREE.SphereGeometry(.27,16,10),capBlue,0,2.34,0,1.05,.42,1.02);p(new THREE.BoxGeometry(.36,.055,.23),capBlue,0,2.28,-.22);p(new THREE.BoxGeometry(.22,.035,.08),white,0,2.36,-.02)}
+  else p(new THREE.SphereGeometry(.27,16,10),hair,0,2.34,0,1.05,.42,1.02);
+  p(new THREE.BoxGeometry(.2,.42,.12),dark,.38,1.08,.18);p(new THREE.BoxGeometry(.1,.3,.08),metal,.38,1.1,.25);p(new THREE.BoxGeometry(.14,.08,.12),glow,.38,1.28,.25);
+}
  }
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?5.1:3.6,0);g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?4.65:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
