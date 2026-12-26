@@ -7,12 +7,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ShooterLand — Player Mechanics Test</title>
-<link rel="stylesheet" href="./styles.css?v=20261225-cleanview1">
+<link rel="stylesheet" href="./styles.css?v=20261224-2">
 </head>
 <body>
 <div id="scene"></div>
 <div id="hud">
- <div class="topHud"><div class="hudLeft"><strong class="brand">SHOOTERLAND <span>· SHOOTING TEST RANGE</span></strong><div class="statusMeters"><div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="health">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div><div class="meter"><div class="meterLabel"><span id="ammoWeaponName">AK-47</span><b id="ammo">30 / 30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div></div></div><div class="hudRight"><b id="weaponName">ASSAULT RIFLE</b><button id="phoneButton" type="button" aria-label="Open player phone">📞</button><button id="settingsButton" type="button" aria-label="Game settings">⚙</button></div></div>
+ <div id="updateBanner"><strong>SHOOTERLAND</strong><span>UPDATE: 11 BOSSES + 55 MINIONS ADDED</span><em>GAME BUILD</em></div>
+ <div class="topHud"><div class="hudLeft"><strong class="brand">SHOOTERLAND <span>· SHOOTING TEST RANGE</span></strong><div class="statusMeters"><div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="health">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div><div class="meter"><div class="meterLabel"><span>AMMO</span><b id="ammo">30 / 30</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div></div></div><div class="hudRight"><b id="weaponName">ASSAULT RIFLE</b><button id="phoneButton" type="button" aria-label="Open player phone">▣<span>PHONE</span></button></div></div>
+ <div id="hint">REPOSITORY: ShooterLand · SHOOTING TEST RANGE</div>
  <div id="controls">
   <div id="moveZone"><div id="moveBase"><div id="moveKnob"></div></div><small>MOVE</small></div>
   <div id="lookZone" aria-label="Camera look area"></div>
@@ -22,17 +24,6 @@
   </div>
  </div>
  <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE · MAP TRAVEL</strong><p>Explore the connected Master Map or enter a boss arena. Shooter’s Training Grounds stays separate as your protected developer test room.</p><div id="phoneMapList"></div><button id="phoneClose">CLOSE</button></div>
-</div>
-<div id="gameSettings" hidden>
- <div class="settingsCard">
-  <header><strong>SHOOTERLAND SETTINGS</strong><button id="settingsClose" type="button">×</button></header>
-  <label>Graphics quality<select id="graphicsQuality"><option value="low">Low · Best performance</option><option value="medium" selected>Medium · Balanced</option><option value="high">High · Best visuals</option></select></label>
-  <label class="settingRow">Extra visual effects<input id="effectsToggle" type="checkbox" checked></label>
-  <label class="settingRow">Game sound<input id="soundToggle" type="checkbox" checked></label>
-  <label class="settingRow">Vibration feedback<input id="vibrationToggle" type="checkbox"></label>
-  <button id="pauseGame" type="button">PAUSE GAME</button>
-  <p id="pauseStatus">Game running</p>
- </div>
 </div>
 <style>
 #bootError{display:none;position:fixed;inset:0;z-index:99999;background:#07111b;color:#fff;padding:24px 18px;font:14px/1.5 Arial,sans-serif;overflow:auto}
@@ -51,6 +42,6 @@
  setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
 })();
 </script>
-<script type="module" src="./game.js?v=20261226-hintfix1"></script>
+<script type="module" src="./game.js?v=20261225-fix2"></script>
 </body>
 </html>
