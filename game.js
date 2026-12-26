@@ -579,7 +579,7 @@ document.querySelector("#settingsClose").addEventListener("click",()=>{document.
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
 // Dedicated background track for the player mechanics test room. Start/resume only after a
 // real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
-const testRoomMusic=new Audio("./music/blunt-blank-9-lambs.mp3");
+const testRoomMusic=new Audio("./Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3");
 testRoomMusic.loop=true;testRoomMusic.volume=.38;
 const musicToggle=document.querySelector("#musicToggle");
 let musicEnabled=musicToggle.checked;
