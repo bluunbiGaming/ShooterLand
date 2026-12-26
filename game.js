@@ -61,7 +61,7 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   cone(-.22,2.38,-.4,.5,.12,bone,-.2);cone(.22,2.38,-.4,.5,.12,bone,.2);cone(-.4,2.15,-.5,.28,.08,armor,-.7);cone(.4,2.15,-.5,.28,.08,armor,.7);
   // Neck rises from the chest, with belly scutes and visible back spikes.
   for(let k=0;k<5;k++){p(new THREE.SphereGeometry(.25,14,10),armor,0,1.55+k*.12,-.35-k*.16,1,.9,.95);plate(0,1.48+k*.12,-.38-k*.16,.22,.08,.1,bone)}
-  for(let k=0;k<8;k++){const t=k/7;p(new THREE.SphereGeometry(.24*(1-t)+.045,14,10),armor,0,.95,-.8-k*.32,1,.8,1.2);cone(0,1.14,-.85-k*.32,.25*(1-t)+.07,.09*(1-t)+.025,bone,Math.PI/2)}
+  // Long, unmistakable dragon tail extends from the rump backward (+Z), away from the head (-Z).\n  for(let k=0;k<10;k++){const t=k/9;const z=.72+k*.29;const y=.88+Math.sin(t*Math.PI*.72)*.48;const r=.27*(1-t)+.045;p(new THREE.SphereGeometry(r,14,10),armor,0,y,z,1,.9,1.35);if(k<8)cone(0,y+r*.72,z+.08,.22*(1-t)+.055,.075*(1-t)+.02,bone,Math.PI/2);}\n  // Spiked, tapered tail tip at the far rear; keep it clearly behind the dragon body.\n  p(new THREE.SphereGeometry(.14,14,10),armor,0,1.18,3.38,1,.72,1.25);cone(0,1.2,3.62,.42,.16,armor,Math.PI/2);cone(0,1.32,3.46,.25,.095,bone,Math.PI/2);
   const dragonWings=[],wingGusts=[];
   for(const side of [-1,1]){
    limb(side*.5,.72,.55,.5,.18,armor,side*.1);limb(side*.52,.3,.5,.36,.14,skin,-side*.08);plate(side*.52,.1,.42,.32,.12,.42,armor);for(let c=0;c<3;c++)cone(side*.52+(c-1)*.1,.06,.22,.15,.04,bone,Math.PI);
