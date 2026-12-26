@@ -88,3 +88,13 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 .topHud .meter:first-child .meterTrack:before{content:"";position:absolute;inset:1px;border:1px solid #72572b;pointer-events:none;z-index:2}
 .topHud .meter:first-child .meterTrack:after{content:"";position:absolute;left:1px;right:1px;top:1px;height:2px;background:linear-gradient(90deg,transparent,#e6c779 18%,#8b682d 50%,#e6c779 82%,transparent);opacity:.8;pointer-events:none;z-index:3}
 .topHud #healthFill{height:100%!important;border-radius:0!important;background:linear-gradient(180deg,#f05b4d 0%,#a9181c 42%,#5b080d 100%)!important;box-shadow:inset 0 1px 2px #ffd4a866,0 0 7px #b51c22aa!important}
+
+
+/* Final HUD placement override: health/ammo meters stay top-left; Phone and Settings sit together top-right, above and separate from the health panel. Remove the old duplicate phone shortcut from layout and give utility buttons a stable stacking layer. */
+.topHud{top:calc(10px + env(safe-area-inset-top))!important;left:max(10px,env(safe-area-inset-left))!important;right:auto!important;width:min(68vw,310px)!important;z-index:30!important;}
+.topUtilityButtons{position:fixed!important;top:calc(10px + env(safe-area-inset-top))!important;left:auto!important;right:max(10px,env(safe-area-inset-right))!important;display:flex!important;flex-direction:row!important;gap:7px!important;z-index:36!important;}
+.topUtilityButtons button{position:relative!important;width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex:0 0 44px!important;}
+#phoneButton{display:none!important;}
+#phoneButtonTop{display:inline-flex!important;align-items:center!important;justify-content:center!important;}
+#settingsButton{display:inline-flex!important;align-items:center!important;justify-content:center!important;}
+@media(max-width:420px){.topHud{width:min(66vw,260px)!important;top:calc(10px + env(safe-area-inset-top))!important;}.topUtilityButtons{right:max(8px,env(safe-area-inset-right))!important;gap:5px!important;}.topUtilityButtons button{width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;flex-basis:40px!important;}}
