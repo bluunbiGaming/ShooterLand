@@ -42,7 +42,7 @@ const enemyRoster=[
 ["BLACK KNIGHT","knight",0x222b38,["BLACK GUARD SQUIRES","DARKSTEEL SHIELDMEN","RAVEN KNIGHTS","OBSIDIAN LANCERS","DREADBLADE FOOTMEN"]]
 ];
 function spawnTestEnemy(name,type,color,x,z,boss){
- const g=new THREE.Group();g.position.set(x,0,z);const s=boss?1.5:1;
+ const g=new THREE.Group();g.position.set(x,0,z);const s=boss?3:1;
  const armor=new THREE.MeshStandardMaterial({color:type==="roach"?0x4b2618:color,roughness:type==="roach"?.38:.62,metalness:type==="knight"?.55:type==="roach"?.24:.12});
  const dark=new THREE.MeshStandardMaterial({color:0x20242b,roughness:.88});
  const humanSkinTones=[0x6b402b,0x875638,0xa66f4b,0xc18c68,0xd8aa86,0xe8c5a2];const humanSkin=humanSkinTones[Math.floor(Math.random()*humanSkinTones.length)];const skin=new THREE.MeshStandardMaterial({color:type==="alien"?0x75cfc0:type==="witch"?0xb7a0c9:type==="dragon"?0x8d4a2b:type==="wolf"?0x514536:type==="roach"?0x291711:type==="human"||type==="chef"||type==="engineer"?humanSkin:0xb58b70,roughness:.82});
