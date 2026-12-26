@@ -524,6 +524,7 @@ const cameraOffset=new THREE.Vector3(),lookTarget=new THREE.Vector3(),forward=ne
 let gamePaused=false, effectsEnabled=true, vibrationEnabled=false;
 const settingsPanel=document.querySelector('#gameSettings');
 const qualitySelect=document.querySelector('#graphicsQuality');
+qualitySelect.value='high';setQuality('high');
 const effectsToggle=document.querySelector('#effectsToggle');
 const soundToggle=document.querySelector('#soundToggle');
 const vibrationToggle=document.querySelector('#vibrationToggle');
