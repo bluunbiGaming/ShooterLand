@@ -403,7 +403,7 @@ selectWeapon(0);
 function reload(){if(reloading||ammo===weaponDefs[weaponIndex].mag)return;reloading=true;reloadUntil=performance.now()+weaponDefs[weaponIndex].reload*1000;dronePhotoFlash();sound('reloadStart',weaponDefs[weaponIndex]);updateHud()}
 function dodge(side){if(dodgeCooldown>0)return;dodgeDir=side;dodgeTime=.34;dodgeCooldown=.78;player.position.y=.06;
  // Gold foot-level dodge sparks: a quick small burst at each sneaker on every successful dodge.
- for(const footX of [-.14,.14])for(let n=0;n<4;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.018,7,6),new THREE.MeshBasicMaterial({color:n%2?0xffd34d:0xfff0a0,transparent:true,opacity:1}));spark.position.set(player.position.x+footX,player.position.y+.035,player.position.z+.12);scene.add(spark);fx.push({obj:spark,life:.22+Math.random()*.16,velocity:new THREE.Vector3((Math.random()-.5)*1.5,.35+Math.random()*1.2,(Math.random()-.5)*1.5,dodgeSpark:true})}
+ for(const footX of [-.14,.14])for(let n=0;n<4;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.018,7,6),new THREE.MeshBasicMaterial({color:n%2?0xffd34d:0xfff0a0,transparent:true,opacity:1}));spark.position.set(player.position.x+footX,player.position.y+.035,player.position.z+.12);scene.add(spark);fx.push({obj:spark,life:.22+Math.random()*.16,velocity:new THREE.Vector3((Math.random()-.5)*1.5,.35+Math.random()*1.2,(Math.random()-.5)*1.5),dodgeSpark:true})}
  // Cyan-white wind trails sweep opposite the dodge, matching BluunbiRoom's sidestep effect.
  const gustRoot=new THREE.Group();gustRoot.position.copy(player.position);gustRoot.position.y=.95;gustRoot.rotation.y=yaw;scene.add(gustRoot);
  const gustMat=new THREE.LineBasicMaterial({color:0x9beeff,transparent:true,opacity:.92});
