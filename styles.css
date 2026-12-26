@@ -109,9 +109,10 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #weaponHud{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
 
 
-/* Mortal Kombat-style damage HUD: remove blue/gold framing from both meters, use a clean green health fill that shrinks with the existing health percentage updates. */
-.topHud .meterTrack{border:0!important;outline:0!important;border-radius:3px!important;background:#161b20aa!important;box-shadow:none!important;height:12px!important;overflow:hidden!important;position:relative!important}
-.topHud .meterTrack:before,.topHud .meterTrack:after{display:none!important;content:none!important}
-.topHud #healthFill{display:block!important;width:100%;height:100%!important;border:0!important;outline:0!important;border-radius:2px!important;background:linear-gradient(180deg,#65f58a 0%,#20c957 48%,#0b8b38 100%)!important;box-shadow:inset 0 1px 2px #d6ffe288,0 0 5px #20d65b55!important;transition:width .22s ease-out!important}
+
+/* Keep the original antique-gold health-bar outline/frame; change only the inside fill to green. The healthFill width continues to reflect live player health and shrink on damage. */
+.topHud .meter:first-child .meterTrack{height:13px!important;position:relative!important;overflow:hidden!important;border:2px solid #b8954c!important;border-radius:2px!important;background:linear-gradient(180deg,#17130d,#080a0d)!important;box-shadow:inset 0 0 0 1px #3b2c16,0 0 5px #c59b4933!important;outline:1px solid #4d3a1b!important}
+.topHud .meter:first-child .meterTrack:before{content:"";position:absolute;inset:1px;border:1px solid #72572b;pointer-events:none;z-index:2;display:block!important}
+.topHud .meter:first-child .meterTrack:after{content:"";position:absolute;left:1px;right:1px;top:1px;height:2px;background:linear-gradient(90deg,transparent,#e6c779 18%,#8b682d 50%,#e6c779 82%,transparent);opacity:.8;pointer-events:none;z-index:3;display:block!important}
+.topHud #healthFill{display:block!important;width:100%;height:100%!important;border:0!important;outline:0!important;border-radius:0!important;background:linear-gradient(180deg,#65f58a 0%,#20c957 48%,#0b8b38 100%)!important;box-shadow:inset 0 1px 2px #d6ffe288,0 0 5px #20d65b55!important;transition:width .22s ease-out!important}
 .topHud #ammoFill{border:0!important;outline:0!important;border-radius:2px!important;box-shadow:none!important}
-#weaponHud{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
