@@ -548,7 +548,7 @@ document.querySelector('#pauseGame').addEventListener('click',()=>{
  if(!gamePaused)clock.getDelta();
 });
 function gameVibrate(pattern=18){if(vibrationEnabled&&navigator.vibrate)try{navigator.vibrate(pattern)}catch(e){}}
-function updateHud(){document.querySelector('#weaponName').textContent=weaponDefs[weaponIndex].name;document.querySelector('#ammo').textContent=(reloading?'RELOADING…':ammo+' / '+weaponDefs[weaponIndex].mag);document.querySelector('#health').textContent=health;document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#ammoFill').style.width=Math.max(0,ammo/weaponDefs[weaponIndex].mag*100)+'%';}
+function updateHud(){document.querySelector('#weaponName').textContent=weaponDefs[weaponIndex].name;document.querySelector('#ammoWeaponName').textContent=weaponDefs[weaponIndex].name.toUpperCase();document.querySelector('#ammo').textContent=(reloading?'RELOADING…':ammo+' / '+weaponDefs[weaponIndex].mag);document.querySelector('#health').textContent=health;document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#ammoFill').style.width=Math.max(0,ammo/weaponDefs[weaponIndex].mag*100)+'%';}
 updateHud();
 function sound(kind,weapon=weaponDefs[weaponIndex]){
  if(!volumeOn)return;
