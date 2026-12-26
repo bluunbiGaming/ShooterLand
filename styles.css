@@ -82,3 +82,9 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 
 /* Player-view placement: HEALTH is TOP-LEFT. Put PHONE + SETTINGS at TOP-RIGHT; align their outer right edge exactly with the RIGHT DODGE button row (.actions), using the same safe-area inset. */
 .topUtilityButtons{left:auto!important;right:max(8px,env(safe-area-inset-right))!important;top:calc(10px + env(safe-area-inset-top))!important}
+
+/* Elden Ring-inspired health meter: antique gold frame, engraved corner accents, dark inset and deep crimson life bar. */
+.topHud .meter:first-child .meterTrack{height:13px!important;position:relative!important;overflow:hidden!important;border:2px solid #b8954c!important;border-radius:2px!important;background:linear-gradient(180deg,#17130d,#080a0d)!important;box-shadow:inset 0 0 0 1px #3b2c16,0 0 5px #c59b4933!important;outline:1px solid #4d3a1b!important}
+.topHud .meter:first-child .meterTrack:before{content:"";position:absolute;inset:1px;border:1px solid #72572b;pointer-events:none;z-index:2}
+.topHud .meter:first-child .meterTrack:after{content:"";position:absolute;left:1px;right:1px;top:1px;height:2px;background:linear-gradient(90deg,transparent,#e6c779 18%,#8b682d 50%,#e6c779 82%,transparent);opacity:.8;pointer-events:none;z-index:3}
+.topHud #healthFill{height:100%!important;border-radius:0!important;background:linear-gradient(180deg,#f05b4d 0%,#a9181c 42%,#5b080d 100%)!important;box-shadow:inset 0 1px 2px #ffd4a866,0 0 7px #b51c22aa!important}
