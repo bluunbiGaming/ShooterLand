@@ -577,6 +577,17 @@ document.querySelector("#phoneButtonTop").addEventListener("click",()=>{document
 document.querySelector("#settingsButton").addEventListener("click",()=>{document.querySelector("#settingsPanel").hidden=!document.querySelector("#settingsPanel").hidden});
 document.querySelector("#settingsClose").addEventListener("click",()=>{document.querySelector("#settingsPanel").hidden=true});
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
+// Dedicated background track for the player mechanics test room. Start/resume only after a
+// real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
+const testRoomMusic=new Audio("./music/blunt-blank-9-lambs.mp3");
+testRoomMusic.loop=true;testRoomMusic.volume=.38;
+const musicToggle=document.querySelector("#musicToggle");
+let musicEnabled=musicToggle.checked;
+async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){}}
+window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
+window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
+window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
+musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(musicEnabled)startTestRoomMusic();else testRoomMusic.pause();});
 // Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="f"&&!machinePanel.classList.contains("open")){let nearest=null,dist=Infinity;for(const m of machineObjects){const p=m.position;const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<dist){dist=d;nearest=m}}if(nearest&&dist<9){const def=machineStations.find(s=>s.id===nearest.userData.stationId);if(def)openMachine(def)}}});
 
