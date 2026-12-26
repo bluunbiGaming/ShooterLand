@@ -437,11 +437,24 @@ const projectiles=[],fx=[];const clock=new THREE.Clock();let yaw=0,pitch=.02,cam
 const cameraOffset=new THREE.Vector3(),lookTarget=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),aimDir=new THREE.Vector3();
 function updateHud(){document.querySelector('#weaponName').textContent=weaponDefs[weaponIndex].name;document.querySelector('#ammo').textContent=(reloading?'RELOADING…':ammo+' / '+weaponDefs[weaponIndex].mag);document.querySelector('#health').textContent=health;document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#ammoFill').style.width=Math.max(0,ammo/weaponDefs[weaponIndex].mag*100)+'%';}
 updateHud();
+// Mobile Safari/Chrome only start Web Audio after a user gesture. Unlock once on the first tap
+// and resume after tab/app interruptions so weapon and reload effects don't silently disappear.
+function unlockGameAudio(){
+ try{
+  const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+  const ctx=window.gameAudioContext||(window.gameAudioContext=new Ctx());
+  if(ctx.state!=="running")ctx.resume().catch(()=>{});
+ }catch(e){}
+}
+window.addEventListener("pointerdown",unlockGameAudio,{passive:true});
+window.addEventListener("touchstart",unlockGameAudio,{passive:true});
+window.addEventListener("keydown",unlockGameAudio,{passive:true});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)unlockGameAudio()});
 function sound(kind,weapon=weaponDefs[weaponIndex]){
  if(!volumeOn)return;
  try{
   const ctx=window.gameAudioContext||(window.gameAudioContext=new (window.AudioContext||window.webkitAudioContext)());
-  if(ctx.state==='suspended')ctx.resume();const now=ctx.currentTime;
+  if(ctx.state!=='running')ctx.resume().catch(()=>{});const now=ctx.currentTime;
   // Ported BluunbiRoom's per-family firing and reload sound profiles, adapted to every Forge weapon.
   const type=weapon?.type||'automatic';
   const profiles={
