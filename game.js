@@ -576,6 +576,9 @@ document.querySelector("#machineTest").addEventListener("click",()=>{if(!selecte
 document.querySelector("#phoneButtonTop").addEventListener("click",()=>{document.querySelector("#phonePanel").hidden=!document.querySelector("#phonePanel").hidden});
 document.querySelector("#settingsButton").addEventListener("click",()=>{document.querySelector("#settingsPanel").hidden=!document.querySelector("#settingsPanel").hidden});
 document.querySelector("#settingsClose").addEventListener("click",()=>{document.querySelector("#settingsPanel").hidden=true});
+document.querySelector("#generalTab").addEventListener("click",()=>{document.querySelector("#generalSettings").hidden=false;document.querySelector("#musicSettings").hidden=true;document.querySelector("#generalTab").classList.add("active");document.querySelector("#musicTab").classList.remove("active");});
+document.querySelector("#musicTab").addEventListener("click",()=>{document.querySelector("#generalSettings").hidden=true;document.querySelector("#musicSettings").hidden=false;document.querySelector("#musicTab").classList.add("active");document.querySelector("#generalTab").classList.remove("active");});
+
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
 // Dedicated background track for the player mechanics test room. Start/resume only after a
 // real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
