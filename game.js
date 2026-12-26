@@ -585,17 +585,27 @@ const testRoomPlaylist=[
 "./music/BluntBlankSad.mp3"
 ];
 const testRoomMusic=new Audio();
-testRoomMusic.loop=false;testRoomMusic.volume=.12;
+testRoomMusic.loop=false;testRoomMusic.volume=.08;
 let musicTrackIndex=0;
 const musicToggle=document.querySelector("#musicToggle");
+const musicSelect=document.querySelector("#musicSelect");
+const musicVolumeSlider=document.querySelector("#musicVolume");
+const musicVolumeValue=document.querySelector("#musicVolumeValue");
 let musicEnabled=musicToggle.checked;
-function playNextTestRoomTrack(){if(!musicEnabled)return;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];musicTrackIndex=(musicTrackIndex+1)%testRoomPlaylist.length;testRoomMusic.play().catch(()=>{});}
+function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(musicSelect)musicSelect.value=String(musicTrackIndex);if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
+function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
-async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused&&!testRoomMusic.src)playNextTestRoomTrack();else if(testRoomMusic.paused)testRoomMusic.play();}catch(e){}}
+async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)testRoomMusic.play();}catch(e){}}
 window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
 musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(musicEnabled)startTestRoomMusic();else testRoomMusic.pause();});
+musicSelect.addEventListener("change",e=>playTestRoomTrack(Number(e.target.value),true));
+document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
+document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
+function setMusicVolume(){const v=Number(musicVolumeSlider.value);testRoomMusic.volume=v/100;musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
+musicVolumeSlider.value="8";setMusicVolume();
+musicVolumeSlider.addEventListener("input",setMusicVolume);
 // Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="f"&&!machinePanel.classList.contains("open")){let nearest=null,dist=Infinity;for(const m of machineObjects){const p=m.position;const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<dist){dist=d;nearest=m}}if(nearest&&dist<9){const def=machineStations.find(s=>s.id===nearest.userData.stationId);if(def)openMachine(def)}}});
 
