@@ -66,6 +66,17 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   eye(-.22,2.2,-.28);eye(.22,2.2,-.28);
   horn(-.26,2.48,.02,.62,.14,bone,-.22);horn(.26,2.48,.02,.62,.14,bone,.22);
   horn(-.48,2.23,-.05,.38,.1,armor,-.75);horn(.48,2.23,-.05,.38,.1,armor,.75);
+  // DRAGON REALISM PASS: layered scale plates, molten-orange chest glow, sharper facial silhouette.
+  const ember=new THREE.MeshStandardMaterial({color:0xff6a16,emissive:0xff3b08,emissiveIntensity:1.65,roughness:.42,metalness:.18});
+  const scalePlate=new THREE.MeshStandardMaterial({color:0x3b201b,roughness:.62,metalness:.28});
+  const ridge=new THREE.MeshStandardMaterial({color:0x241817,roughness:.55,metalness:.32});
+  // Segmented glowing belly plates give the dragon a layered, fiery armored chest.
+  for(let row=0;row<7;row++){const yy=1.05+row*.13,zz=.48-row*.105,w=.34-row*.018;p(new THREE.BoxGeometry(w,.105,.075),ember,0,yy,zz,1,.92,1);p(new THREE.SphereGeometry(.19-row*.012,12,8),scalePlate,0,yy+.055,zz+.09,1,.42,.62)}
+  // Rows of overlapping dark scales run over shoulders, flanks, and back.
+  for(let row=0;row<5;row++)for(let side of [-1,1]){const yy=1.82-row*.17,zz=.22+row*.11;p(new THREE.SphereGeometry(.17,10,7),scalePlate,side*(.38+row*.025),yy,zz,1.15,.7,.8);p(new THREE.ConeGeometry(.12,.25,6),ridge,side*(.48+row*.025),yy+.08,zz+.02,1,1,1).rotation.z=side*.55}
+  // Ember-lit throat and eyes make the face read clearly from the player's distance.
+  p(new THREE.SphereGeometry(.13,12,8),ember,0,1.98,-.49,1.25,.75,.8);
+  eye(-.22,2.2,-.28,ember);eye(.22,2.2,-.28,ember);
   // Long plated neck and belly armor lead into the head.
   for(let k=0;k<5;k++){p(new THREE.SphereGeometry(.24,12,8),armor,0,1.72+k*.12,-.18-k*.17,1,.85,.9);p(new THREE.BoxGeometry(.28,.09,.14),bone,0,1.62+k*.13,-.22-k*.17)}
   // Powerful hind/fore legs, clawed feet, and a segmented tapered tail.
