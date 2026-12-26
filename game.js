@@ -361,7 +361,7 @@ const powerDefs=[
 {id:"gift",label:"🎁",name:"RANDOM POWER",duration:60,color:0xff65c8,damage:1,speed:1,fire:false,god:false,insta:false,drone:false,slow:false},
 {id:"fire",label:"🔥",name:"FIRE BULLETS",duration:60,color:0xff6a19,damage:1.7,speed:1,fire:true,god:false,insta:false,drone:false,slow:false},
 {id:"eyes",label:"👀",name:"GOD MODE",duration:60,color:0x59d9ff,damage:1,speed:1,fire:false,god:true,insta:false,drone:false,slow:false},
-{id:"clown",label:"🤡",name:"SLOW CURSE",duration:30,color:0xff42b5,damage:1,speed:.32,fire:false,god:false,insta:false,drone:false,slow:true},
+{id:"clown",label:"🤡",name:"SLOW CURSE",duration:10,color:0xff42b5,damage:1,speed:.32,fire:false,god:false,insta:false,drone:false,slow:true},
 {id:"medic",label:"⛑️",name:"DRONE AIM ASSIST",duration:60,color:0x7bffb3,damage:1,speed:1,fire:false,god:false,insta:false,drone:true,slow:false}
 ];
 const powerPickupObjects=[];
