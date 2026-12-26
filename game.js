@@ -273,7 +273,7 @@ function teleportToStage(index){
 phoneMapList.innerHTML='<button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(b)teleportToStage(Number(b.dataset.stage));});
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
-const skin=mat(0xb68b6a),shirt=mat(0x08090b),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
+const skin=mat(0xb68b6a),shirt=mat(0xf2f2f0),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 /* SHOOTERLAND TEST ROOM POWER-UP LINEUP — staggered collectible tests. */
 const powerDefs=[
@@ -311,12 +311,12 @@ const badge=part(player,new THREE.CylinderGeometry(.205,.205,.035,32),mat(0xf2c2
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();leftLeg.position.set(-.15,.95,0);rightLeg.position.set(.15,.95,0);player.add(leftLeg,rightLeg);
 part(leftLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const leftBoot=new THREE.Group();leftBoot.position.set(0,-.58,0);leftLeg.add(leftBoot);part(leftBoot,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.07,.07]);part(leftBoot,new THREE.BoxGeometry(.195,.025,.24),mat(0x252d35,.6),[0,-.12,.075]);
 part(rightLeg,new THREE.CapsuleGeometry(.13,.57,4,8),pants,[0,-.3,0]);const rightBoot=new THREE.Group();rightBoot.position.set(0,-.58,0);rightLeg.add(rightBoot);part(rightBoot,new THREE.BoxGeometry(.19,.13,.3),boots,[0,-.07,.07]);part(rightBoot,new THREE.BoxGeometry(.195,.025,.24),mat(0x252d35,.6),[0,-.12,.075]);
-const shirtDetail=mat(0xd5dce1,.58),stitchMat=mat(0x9aa7b0,.72),beltMat=mat(0x242a30,.42,.18);part(player,new THREE.TorusGeometry(.115,.025,6,16),shirtDetail,[0,1.76,-.19]).rotation.x=Math.PI/2;part(player,new THREE.BoxGeometry(.66,.07,.12),beltMat,[0,.91,.015]);part(player,new THREE.BoxGeometry(.12,.09,.04),gold,[0,.91,-.07]);part(player,new THREE.BoxGeometry(.16,.035,.04),stitchMat,[-.23,1.42,-.25]);part(player,new THREE.BoxGeometry(.16,.035,.04),stitchMat,[.23,1.42,-.25]);const hoodieTrim=mat(0x08090b,.82);const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(-.36,1.72,0);rightArm.position.set(.36,1.72,0);player.add(leftArm,rightArm);
+const shirtDetail=mat(0xd5dce1,.58),stitchMat=mat(0x9aa7b0,.72),beltMat=mat(0x242a30,.42,.18);part(player,new THREE.TorusGeometry(.115,.025,6,16),shirtDetail,[0,1.76,-.19]).rotation.x=Math.PI/2;part(player,new THREE.BoxGeometry(.66,.07,.12),beltMat,[0,.91,.015]);part(player,new THREE.BoxGeometry(.12,.09,.04),gold,[0,.91,-.07]);part(player,new THREE.BoxGeometry(.16,.035,.04),stitchMat,[-.23,1.42,-.25]);part(player,new THREE.BoxGeometry(.16,.035,.04),stitchMat,[.23,1.42,-.25]);const hoodieTrim=mat(0xe8e8e5,.82);const leftArm=new THREE.Group(),rightArm=new THREE.Group();leftArm.position.set(-.36,1.72,0);rightArm.position.set(.36,1.72,0);player.add(leftArm,rightArm);
 part(leftArm,new THREE.CapsuleGeometry(.105,.48,5,10),shirt,[0,-.25,0]);part(leftArm,new THREE.SphereGeometry(.11,12,10),skin,[0,-.51,-.02]);part(leftArm,new THREE.CylinderGeometry(.108,.108,.065,12),hoodieTrim,[0,-.44,0]);
 part(rightArm,new THREE.CapsuleGeometry(.105,.48,5,10),shirt,[0,-.25,0]);part(rightArm,new THREE.SphereGeometry(.11,12,10),skin,[0,-.51,-.02]);part(rightArm,new THREE.CylinderGeometry(.108,.108,.065,12),hoodieTrim,[0,-.44,0]);
-// Black pullover hoodie details: raised hood, front pouch, and drawstrings.
-const hoodieSeam=mat(0x292d33,.88);
-// Fully enclosed black hoodie hood: opaque all-around shell hides the player's head from every camera angle.
+// White pullover hoodie details: raised hood, front pouch, and drawstrings.
+const hoodieSeam=mat(0xbfc3c7,.88);
+// Fully enclosed white hoodie hood: opaque all-around shell hides the player's head from every camera angle.
 const hood=part(player,new THREE.SphereGeometry(.345,24,18),hoodieTrim,[0,2.12,.015]);hood.scale.set(1.04,1.08,1.02);
 const hoodFaceShadow=part(player,new THREE.SphereGeometry(.285,20,16),mat(0x050608,.95),[0,2.105,-.035]);hoodFaceShadow.scale.set(.92,.98,.9);
 const hoodOpeningRim=part(player,new THREE.TorusGeometry(.285,.045,8,24),hoodieSeam,[0,2.12,-.205]);hoodOpeningRim.rotation.x=Math.PI/2;
