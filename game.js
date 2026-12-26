@@ -98,6 +98,79 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   if(type==="alien"){p(new THREE.SphereGeometry(.38,18,14),skin,0,2.18,-.08,1.1,1.3,.85);eye(-.18,2.22,-.3,glow);eye(.18,2.22,-.3,glow);for(let side of [-1,1])for(let k=0;k<3;k++)limb(side*(.25+k*.1),.9-k*.18,-.2-k*.2,.48,.055,skin,side*.65)}
   if(type==="human"){plate(.38,1.08,.18,.2,.42,.12,dark);plate(.38,1.1,.25,.1,.3,.08,metal);plate(.38,1.28,.25,.14,.08,.1,glow)}
  }
+ // REALISM DETAIL PASS: layered facial features, clothing construction, anatomy accents, and species-specific surface detail.
+ if(type!=="dragon"&&type!=="roach"){
+  const face=new THREE.MeshStandardMaterial({color:type==="alien"?0x75cfc0:type==="wolf"?0x514536:0xb58b70,roughness:.78});
+  const hair=new THREE.MeshStandardMaterial({color:type==="chef"?0x33251c:type==="witch"?0x17131e:type==="knight"?0x141a20:type==="alien"?0x477b83:0x29201a,roughness:.94});
+  const iris=new THREE.MeshStandardMaterial({color:type==="alien"?0x55fff0:type==="wolf"?0xffb92c:0x5277a6,roughness:.25,metalness:.05});
+  const pupil=new THREE.MeshStandardMaterial({color:0x080b10,roughness:.18});
+  const highlight=new THREE.MeshBasicMaterial({color:0xffffff});
+  // Eye sockets, layered irises, pupils, catchlights, brows, nose bridge and mouth add a readable face.
+  for(const side of [-1,1]){
+   p(new THREE.SphereGeometry(.095,16,12),white,side*.105,2.12,-.19,1.15,.78,.62);
+   p(new THREE.SphereGeometry(.052,14,10),iris,side*.105,2.12,-.235,1,.95,.7);
+   p(new THREE.SphereGeometry(.027,12,8),pupil,side*.105,2.12,-.27,1,1,.7);
+   p(new THREE.SphereGeometry(.012,8,6),highlight,side*.09,2.14,-.285);
+   limb(side*.105,2.22,-.15,.12,.035,hair,side*.15);
+   p(new THREE.SphereGeometry(.07,12,10),face,side*.265,2.05,0,1,.8,.7);
+  }
+  p(new THREE.ConeGeometry(.055,.14,8),face,0,2.06,-.25,1,1,1).rotation.x=Math.PI/2;
+  plate(0,1.98,-.245,.13,.025,.025,dark); // mouth
+  if(type!=="chef"&&type!=="knight"&&type!=="alien"&&type!=="wolf"){
+   p(new THREE.SphereGeometry(.25,18,12),hair,0,2.27,.02,1.05,.48,1.03);
+   p(new THREE.SphereGeometry(.12,12,10),hair,-.2,2.18,-.05,1,.8,1);
+   p(new THREE.SphereGeometry(.12,12,10),hair,.2,2.18,-.05,1,.8,1);
+  }
+  // Clothing seams, layered cuffs, belt, realistic palms/fingers and articulated footwear.
+  plate(0,1.05,.19,.48,.07,.09,dark);
+  for(const side of [-1,1]){
+   plate(side*.43,1.18,.02,.14,.13,.16,white);
+   p(new THREE.SphereGeometry(.09,12,10),skin,side*.45,.82,.03,1,.85,.8);
+   for(let finger=0;finger<4;finger++)limb(side*(.39+finger*.035),.76,.055,.12,.025,skin,side*.12);
+   p(new THREE.SphereGeometry(.14,14,10),dark,side*.16,.17,.08,1,.55,1.15);
+   plate(side*.16,.08,.1,.25,.12,.4,metal);
+   plate(side*.16,.47,.11,.24,.06,.1,armor);
+  }
+  if(type==="engineer"){
+   // Hard hat / safety helmet and protective goggles.
+   p(new THREE.SphereGeometry(.27,18,12),glow,0,2.31,0,1.1,.48,1.05);
+   plate(0,2.25,-.19,.4,.09,.08,metal);
+   plate(0,2.12,-.25,.36,.12,.05,glow);
+   plate(0,1.4,.2,.2,.24,.1,glow);
+  }
+  if(type==="knight"){
+   // Helmet visor, articulated armor plates and crest.
+   plate(0,2.13,-.24,.34,.14,.06,metal);
+   plate(0,2.25,-.23,.3,.045,.05,glow);
+   for(let side of [-1,1]){plate(side*.25,1.55,.22,.16,.38,.12,metal);plate(side*.16,.85,.08,.14,.3,.12,armor)}
+  }
+  if(type==="witch"){
+   // Distinct hair flowing from beneath the pointed hat.
+   for(let side of [-1,1])for(let strand=0;strand<3;strand++)limb(side*(.2+strand*.035),1.9-strand*.12,.05,.42,.045,hair,side*.12);
+  }
+  if(type==="wolf"){
+   // Muzzle, canine teeth, cheek fur and pointed ears.
+   p(new THREE.SphereGeometry(.16,14,10),skin,0,1.98,-.42,1.2,.75,1.25);
+   for(let side of [-1,1]){cone(side*.08,1.9,-.52,.12,.035,bone,Math.PI);cone(side*.2,2.36,.02,.34,.1,armor,side*.25)}
+  }
+ }
+ if(type==="dragon"){
+  // Scale-like overlapping armor rows, brighter belly plates, nostrils and individual claws.
+  const scaleMat=new THREE.MeshStandardMaterial({color:0x5b3024,roughness:.9});
+  const bellyMat=new THREE.MeshStandardMaterial({color:0xc18b58,roughness:.82});
+  for(let row=0;row<5;row++)for(let col=-3;col<=3;col++){
+   const sc=p(new THREE.SphereGeometry(.105,10,8),scaleMat,col*.16,1.35-row*.09,.2+row*.13,1,.55,.75);
+   sc.rotation.z=col*.08;
+  }
+  for(let row=0;row<6;row++)plate(0,.9+row*.1,.65-row*.11,.42-row*.035,.075,.08,bellyMat);
+  for(let side of [-1,1]){p(new THREE.SphereGeometry(.035,8,6),dark,side*.12,2.03,-.98);cone(side*.17,.13,.23,.18,.045,bone,Math.PI/2)}
+ }
+ if(type==="roach"){
+  // Segmented glossy shell, fine antenna tips and multiple jointed leg armor.
+  const shell=new THREE.MeshStandardMaterial({color:0x46331d,metalness:.32,roughness:.28});
+  for(let k=0;k<6;k++)p(new THREE.SphereGeometry(.22,14,10),shell,0,.78,.45+k*.18,1,.65,.8);
+  for(let side of [-1,1]){limb(side*.14,1.32,-.92,.65,.025,dark,side*.35);p(new THREE.SphereGeometry(.035,8,6),glow,side*.32,1.58,-1.1)}
+ }
  // More detailed floating nameplate and health bar remain compatible with existing combat code.
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?5.1:3.6,0);g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?4.65:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
