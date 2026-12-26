@@ -187,6 +187,38 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   for(let k=0;k<6;k++){const segmentMat=new THREE.MeshStandardMaterial({color:[0x482719,0x542c1b,0x3b1e12,0x5a3020,0x462417,0x351a10][k],metalness:.24,roughness:.36});p(new THREE.SphereGeometry(.22,14,10),segmentMat,0,.78,.45+k*.18,1,.65,.8);}
   const roachEye=new THREE.MeshStandardMaterial({color:0x1c0d08,roughness:.25});for(let side of [-1,1]){limb(side*.14,1.32,-.92,.65,.025,dark,side*.35);p(new THREE.SphereGeometry(.035,8,6),roachEye,side*.32,1.58,-1.1)}
  }
+ // DARK-FANTASY REALISM PASS: original Elden-Ring-inspired silhouette details (weathered steel, leather, layered armor, muted gold accents), not copied character designs.
+ const wornIron=new THREE.MeshStandardMaterial({color:0x343b43,metalness:.72,roughness:.58});
+ const blackenedSteel=new THREE.MeshStandardMaterial({color:0x171d25,metalness:.78,roughness:.46});
+ const oldGold=new THREE.MeshStandardMaterial({color:0x927444,metalness:.7,roughness:.5});
+ const leatherStrap=new THREE.MeshStandardMaterial({color:0x33251c,roughness:.96});
+ const runeGlow=new THREE.MeshStandardMaterial({color:0x8b4d31,emissive:0x40190c,emissiveIntensity:.28,roughness:.75});
+ if(type!=="dragon"&&type!=="roach"){
+  // Layered battered chest harness, asymmetrical pauldrons, forearm guards and shin plates add grounded fantasy armor.
+  plate(0,1.62,.205,.48,.42,.075,wornIron);
+  plate(0,1.72,.25,.34,.2,.045,blackenedSteel);
+  plate(0,1.42,.22,.11,.52,.055,leatherStrap).rotation.z=-.18;
+  plate(0,1.42,.225,.075,.52,.06,oldGold).rotation.z=-.18;
+  for(const side of [-1,1]){
+   p(new THREE.SphereGeometry(.19,12,9),wornIron,side*.37,1.67,.02,1.18,.72,1.12);
+   plate(side*.44,1.25,.08,.16,.24,.2,blackenedSteel);
+   plate(side*.16,.55,.08,.22,.26,.16,wornIron);
+   plate(side*.16,.33,.1,.2,.12,.16,oldGold);
+   for(let rivet=0;rivet<3;rivet++)p(new THREE.SphereGeometry(.025,8,6),oldGold,side*(.31+rivet*.045),1.64-rivet*.06,.11);
+  }
+  // Weathered cloak panels behind the shoulders and a small ember-colored crest on the chest.
+  const cloak=new THREE.Mesh(new THREE.BoxGeometry(.52,.72,.055),new THREE.MeshStandardMaterial({color:0x211a20,roughness:1,side:THREE.DoubleSide}));cloak.position.set(0,1.23,.28);cloak.rotation.x=-.16;g.add(cloak);
+  plate(0,1.74,.29,.095,.095,.045,runeGlow);
+ }else if(type==="dragon"){
+  // Old battle-worn dark-fantasy plates and ember rune accents layered over the dragon's existing scales.
+  for(let side of [-1,1]){plate(side*.48,1.45,.28,.24,.18,.12,wornIron);cone(side*.55,1.62,.25,.3,.09,oldGold,side*.25);}
+  for(let k=0;k<4;k++)plate(0,1.28-k*.09,.48+k*.12,.3-k*.04,.055,.07,blackenedSteel);
+  p(new THREE.SphereGeometry(.07,10,8),runeGlow,0,1.58,.47);
+ }else{
+  // Roach gets a battle-scarred segmented carapace and a subtle amber rune-like marking.
+  for(let k=0;k<4;k++)plate(0,.82,.48+k*.2,.38,.055,.08,blackenedSteel);
+  p(new THREE.SphereGeometry(.055,8,6),runeGlow,0,1.2,-.98);
+ }
  // More detailed floating nameplate and health bar remain compatible with existing combat code.
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?5.1:3.6,0);g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?4.65:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
