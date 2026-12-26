@@ -241,6 +241,7 @@ let powerPickupRespawnAt=0;
 function placePowerLineup(){powerPickupObjects.forEach((g,i)=>{g.position.set(player.position.x-22+i*7.25,.72,player.position.z-5.2);g.visible=true;});powerPickupRespawnAt=0;}
 function powerActive(id,now=performance.now()){return (powerState.untils[id]||0)>now;}
 function grantPower(def,now=performance.now()){powerState.untils[def.id]=Math.max(powerState.untils[def.id]||0,now+def.duration*1000);}
+function updatePowerState(now=performance.now()){powerState.damage=1;powerState.speed=1;powerState.fire=false;powerState.god=false;powerState.insta=false;powerState.drone=false;powerState.slow=false;for(const def of powerDefs){if(!powerActive(def.id,now))continue;powerState.damage*=def.damage||1;powerState.speed*=def.speed||1;powerState.fire=powerState.fire||!!def.fire;powerState.god=powerState.god||!!def.god;powerState.insta=powerState.insta||!!def.insta;powerState.drone=powerState.drone||!!def.drone;powerState.slow=powerState.slow||!!def.slow;}}
 function pickupPower(id,now){const def=powerDefs.find(d=>d.id===id);if(!def)return;if(id==="gift"){const pool=powerDefs.filter(d=>d.id!=="gift");grantPower(pool[Math.floor(Math.random()*pool.length)],now);}else grantPower(def,now);}
 function updatePowerHud(now){powerHud.innerHTML=powerDefs.filter(d=>powerActive(d.id,now)).map(d=>{const left=Math.ceil((powerState.untils[d.id]-now)/1000);return '<div class="powerStatus" title="'+d.name+'" style="--pc:#'+d.color.toString(16).padStart(6,"0")+'"><b>'+d.label+'</b><span>'+left+'s</span></div>'}).join("");}
 placePowerLineup();
