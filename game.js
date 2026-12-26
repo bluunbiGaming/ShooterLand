@@ -97,6 +97,15 @@ function spawnTestEnemy(name,type,color,x,z,boss){
   if(type==="knight"){plate(0,1.55,0,.62,.65,.45,armor);plate(0,2.12,0,.48,.48,.4,dark);p(new THREE.ConeGeometry(.25,.35,8),metal,0,2.48,0);plate(0,2.18,-.22,.08,.55,.05,metal);plate(-.58,1.3,0,.52,.78,.12,armor);plate(.62,1.2,-.15,.1,.95,.1,metal);plate(.62,1.72,-.15,.24,.12,.12,metal);plate(.62,.82,-.15,.08,.55,.1,metal)}
   if(type==="alien"){p(new THREE.SphereGeometry(.38,18,14),skin,0,2.18,-.08,1.1,1.3,.85);eye(-.18,2.22,-.3,glow);eye(.18,2.22,-.3,glow);for(let side of [-1,1])for(let k=0;k<3;k++)limb(side*(.25+k*.1),.9-k*.18,-.2-k*.2,.48,.055,skin,side*.65)}
   if(type==="human"){plate(.38,1.08,.18,.2,.42,.12,dark);plate(.38,1.1,.25,.1,.3,.08,metal);plate(.38,1.28,.25,.14,.08,.1,glow)}
+  if(name==="BLOOD CREW BOSS"||name==="CRIP CREW BOSS"){
+   // Street crew leaders wear clearly recognizable fitted baseball caps, color-coded red/blue.
+   const capColor=name==="BLOOD CREW BOSS"?0xc51f32:0x2458c7;
+   const cap=new THREE.MeshStandardMaterial({color:capColor,roughness:.78});
+   p(new THREE.CylinderGeometry(.255,.27,.12,20),cap,0,2.31,.015,1,1,.96);
+   p(new THREE.CylinderGeometry(.28,.28,.045,20),cap,0,2.25,.015,1,1,.96);
+   p(new THREE.BoxGeometry(.3,.035,.22),cap,0,2.23,-.22,1,.8,1);
+   p(new THREE.BoxGeometry(.26,.035,.11),cap,0,2.23,-.31,1,.8,1);
+  }
  }
  // REALISM DETAIL PASS: layered facial features, clothing construction, anatomy accents, and species-specific surface detail.
  if(type!=="dragon"&&type!=="roach"){
