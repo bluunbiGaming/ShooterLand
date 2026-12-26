@@ -107,3 +107,11 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 
 /* Remove the dark-blue panel/frame behind the weapon and ammo HUD; keep its text and layout visible. */
 #weaponHud{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+
+
+/* Mortal Kombat-style damage HUD: remove blue/gold framing from both meters, use a clean green health fill that shrinks with the existing health percentage updates. */
+.topHud .meterTrack{border:0!important;outline:0!important;border-radius:3px!important;background:#161b20aa!important;box-shadow:none!important;height:12px!important;overflow:hidden!important;position:relative!important}
+.topHud .meterTrack:before,.topHud .meterTrack:after{display:none!important;content:none!important}
+.topHud #healthFill{display:block!important;width:100%;height:100%!important;border:0!important;outline:0!important;border-radius:2px!important;background:linear-gradient(180deg,#65f58a 0%,#20c957 48%,#0b8b38 100%)!important;box-shadow:inset 0 1px 2px #d6ffe288,0 0 5px #20d65b55!important;transition:width .22s ease-out!important}
+.topHud #ammoFill{border:0!important;outline:0!important;border-radius:2px!important;box-shadow:none!important}
+#weaponHud{background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
