@@ -579,11 +579,19 @@ document.querySelector("#settingsClose").addEventListener("click",()=>{document.
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
 // Dedicated background track for the player mechanics test room. Start/resume only after a
 // real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
-const testRoomMusic=new Audio("./Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3");
-testRoomMusic.loop=true;testRoomMusic.volume=.12;
+const testRoomPlaylist=[
+"./music/Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3",
+"./music/Blunt%20Blank%20Snacks%20%26%20Unc%20Da%20Great%20-%20Whole%20Team.mp3",
+"./music/BluntBlankSad.mp3"
+];
+const testRoomMusic=new Audio();
+testRoomMusic.loop=false;testRoomMusic.volume=.12;
+let musicTrackIndex=0;
 const musicToggle=document.querySelector("#musicToggle");
 let musicEnabled=musicToggle.checked;
-async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){}}
+function playNextTestRoomTrack(){if(!musicEnabled)return;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];musicTrackIndex=(musicTrackIndex+1)%testRoomPlaylist.length;testRoomMusic.play().catch(()=>{});}
+testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
+async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused&&!testRoomMusic.src)playNextTestRoomTrack();else if(testRoomMusic.paused)testRoomMusic.play();}catch(e){}}
 window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
