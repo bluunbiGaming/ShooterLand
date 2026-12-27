@@ -127,3 +127,14 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #controls,#moveZone,#lookZone,#shoot,#dodgeL,#dodgeR,.actions button{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent}
 #moveZone,#lookZone,.actions{pointer-events:auto!important}
 .actions button{position:relative;z-index:3}
+
+
+/* ShooterLand HUD test update: compact translucent health/ammo panel, clearer thicker gold health bar with red fill. */
+.topHud{width:min(54vw,230px)!important;padding:5px 6px!important;gap:4px!important;background:#07111c88!important;border-color:#29495d88!important;border-radius:7px!important;backdrop-filter:blur(2px)!important;-webkit-backdrop-filter:blur(2px)!important}
+.topHud .statusMeters{gap:4px!important}
+.topHud .meterLabel{font-size:8px!important;letter-spacing:.5px!important;line-height:1.1!important;color:#f2f4f6!important}
+.topHud .meter:first-child .meterTrack{height:18px!important;border-width:3px!important;border-color:#d2aa54!important;outline:1px solid #735622!important;box-shadow:inset 0 0 0 1px #4c3515,0 0 6px #c59b4944!important}
+.topHud .meter:first-child .meterTrack:before{inset:1px!important;border-color:#94733a!important}
+.topHud #healthFill{background:linear-gradient(180deg,#ff6559 0%,#df202a 48%,#8f0715 100%)!important;box-shadow:inset 0 1px 2px #ffd4a866,0 0 7px #c51b2aaa!important}
+.topHud .meter:nth-child(2) .meterTrack{height:7px!important;opacity:.9!important}
+@media(max-width:420px){.topHud{width:min(54vw,218px)!important;padding:5px!important}.topHud .meter:first-child .meterTrack{height:18px!important}}
