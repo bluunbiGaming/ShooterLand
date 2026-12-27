@@ -771,7 +771,7 @@ async function loadMusicFolderPlaylist(){
 const testRoomMusic=new Audio();
 testRoomMusic.crossOrigin="anonymous";
 testRoomMusic.loop=false;
-let musicTrackIndex=0,musicTrackNames=["Blunt Blank - Empty D usse (Feat. Twizzy808s)","Blunt Blank Snacks & Unc Da Great - Whole Team","Blunt Blank Sad"];
+let musicTrackIndex=0;
 // Web Audio gain fixes HTMLMediaElement.volume, which mobile Safari may ignore.
 // Create the music Web Audio graph lazily. Some iOS browsers restrict or
 // reject AudioContext construction before a user gesture; that must never stop
