@@ -616,6 +616,7 @@ let musicEnabled=musicToggle.checked;
 function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(musicSelect)musicSelect.value=String(musicTrackIndex);if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
 function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
+loadMusicFolderPlaylist();
 async function startTestRoomMusic(){if(!musicEnabled)return;try{if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)testRoomMusic.play();}catch(e){}}
 window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
