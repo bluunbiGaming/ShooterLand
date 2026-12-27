@@ -156,11 +156,12 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 .topHud.reload-white .meter:first-child .meterTrack::before,
 .topHud.reload-white .meter:first-child .meterTrack::after{
  content:"";position:absolute;inset:-4px -5px;border-radius:999px;pointer-events:none;z-index:2;
- background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#fff8bd 18%,#ff9c25 25%,transparent 32% 42%,#fff 48%,#ffe36a 55%,#ff6a18 63%,transparent 70% 82%,#fff 88%,transparent 96% 100%);
- filter:blur(2px);opacity:.9;animation:ssjRingSpin 1.25s linear infinite;
+ background:repeating-linear-gradient(108deg,transparent 0 7px,#fff 8px 9px,transparent 10px 15px),repeating-linear-gradient(18deg,transparent 0 12px,#ffd66a 13px 14px,transparent 15px 21px);
+ -webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 1px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 1px));
+ filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 5px #ff9c25);opacity:.95;animation:healthElectricFlicker .13s steps(2,end) infinite alternate;
 }
-.topHud.reload-white .meter:first-child .meterTrack::after{inset:-2px -3px;filter:blur(1px);opacity:.82;animation-duration:1.8s;animation-direction:reverse}
-.topHud.reload-white #healthFill{filter:brightness(1.5) drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #ff9b27)!important}
+.topHud.reload-white .meter:first-child .meterTrack::after{inset:-2px -3px;opacity:.72;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px #ffb52c);animation-duration:.19s;animation-direction:alternate-reverse}
+.topHud.reload-white #healthFill{filter:brightness(1.42) drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #ff9b27)!important}
 
 /* 6th reload onward: green energy is limited to the two dodge buttons. */
 #dodgeL.reload-green,#dodgeR.reload-green{position:relative!important;isolation:isolate!important;border-radius:999px!important;overflow:visible!important;box-shadow:0 0 5px #31ff86!important;border-color:#4bff9b!important;animation:reloadGreenPulse .8s infinite alternate}
@@ -177,14 +178,15 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 /* 25th reload onward: stronger flames remain on the gold HEALTH bar, never the whole controls. */
 .topHud.reload-flame .meter:first-child .meterTrack::before,
 .topHud.reload-flame .meter:first-child .meterTrack::after{
- background:conic-gradient(from 0deg,#fff 0 7%,#ffe78b 12%,#ffb12e 20%,#ff4a16 29%,transparent 36% 43%,#fff 50%,#ffcf4d 59%,#ff4a16 69%,transparent 76% 84%,#fff 92%,#ff9b25 97%,transparent 100%);
- filter:blur(2px) drop-shadow(0 0 5px #ff6a18);opacity:1;animation-duration:.72s;
+ background:repeating-linear-gradient(108deg,transparent 0 6px,#fff 7px 8px,#ffb12e 9px 10px,transparent 11px 15px),repeating-linear-gradient(18deg,transparent 0 10px,#fff0a8 11px 12px,transparent 13px 18px);
+ filter:drop-shadow(0 0 4px #ff6a18) drop-shadow(0 0 7px #fff);opacity:1;animation-duration:.11s;
 }
 .topHud.reload-flame .meter:first-child .meterTrack{box-shadow:0 0 8px #fff,0 0 16px #ff9825,0 0 22px #ff3c16!important}
 @keyframes reloadWhitePulse{from{filter:brightness(1.2) drop-shadow(0 0 2px #fff)}to{filter:brightness(1.65) drop-shadow(0 0 5px #fff)}}
 @keyframes reloadGreenPulse{from{box-shadow:0 0 3px #31ff86!important}to{box-shadow:0 0 8px #31ff86!important}}
 @keyframes reloadJoystickPulse{from{box-shadow:0 0 4px #ff2424,0 0 8px #ff242433}to{box-shadow:0 0 9px #ff2424,0 0 17px #ff242477}}
 @keyframes ssjRingSpin{to{transform:rotate(360deg)}}
+@keyframes healthElectricFlicker{0%{opacity:.35;filter:drop-shadow(0 0 1px #fff)}45%{opacity:1;filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px #ffad27)}100%{opacity:.7;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #ff8c1b)}}
 
 /* Reload countdown restored as a 42px circular HUD control, matching Settings button size. */
 .topHud .statusMeters .meter:nth-child(2) #reloadPowerTimer{
@@ -192,7 +194,7 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
  display:grid;place-items:center;margin:4px 0 5px;
  border:2px solid #d9ad54;border-radius:50%;
  background:radial-gradient(circle at 35% 28%,#203c50 0%,#071827 72%);
- color:#ffe6a3;font:800 17px/1 Arial,sans-serif;letter-spacing:0;
+ color:#ffe6a3;font:800 12px/1 Arial,sans-serif;letter-spacing:0;
  text-align:center;opacity:.38;
  box-shadow:0 2px 8px #0008,inset 0 0 0 2px #ffffff12;
 }
