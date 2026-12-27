@@ -187,8 +187,9 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #controls.reload-flame .actions button::before{
  content:"";position:absolute;inset:-7px;border-radius:999px;pointer-events:none;z-index:-1;
  background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#ffed8a 18%,#ff8b22 25%,transparent 32% 43%,#fff 50%,#ffbf45 58%,#ff4b18 66%,transparent 74% 85%,#fff 92%,transparent 100%);
- filter:blur(4px);opacity:.95;animation:ssjRingSpin .9s linear infinite;
+ filter:blur(4px);opacity:.95;animation:ssjRingSpin .9s linear infinite;z-index:0;mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px));
 }
+#dodgeL.reload-green,#dodgeR.reload-green,#controls.reload-flame .actions button{isolation:isolate!important}
 #moveZone.reload-joystick{position:relative!important;isolation:isolate!important}
 #moveZone.reload-joystick::after{content:"";position:absolute;inset:-10px;border:3px solid transparent;border-radius:50%;pointer-events:none;z-index:0;background:linear-gradient(transparent,transparent) padding-box,conic-gradient(from 0deg,#fff 0 9%,#ffec80 15%,#ff851e 23%,transparent 32%,#fff 45%,#ffb72c 55%,#ff3d16 68%,transparent 78%,#fff 91%,#ffb72c) border-box;filter:drop-shadow(0 0 5px #ff7a18);animation:ssjRingSpin .8s linear infinite}
 #moveZone.reload-joystick #moveBase,#moveZone.reload-joystick #moveKnob{position:relative;z-index:1;border-color:#fff2a6!important;box-shadow:0 0 8px #fff,0 0 16px #ff9b22,0 0 24px #ff4518!important}
