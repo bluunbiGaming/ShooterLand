@@ -612,12 +612,28 @@ testRoomMusic.crossOrigin="anonymous";
 testRoomMusic.loop=false;
 let musicTrackIndex=0,musicTrackNames=["Blunt Blank - Empty D usse (Feat. Twizzy808s)","Blunt Blank Snacks & Unc Da Great - Whole Team","Blunt Blank Sad"];
 // Web Audio gain fixes HTMLMediaElement.volume, which mobile Safari may ignore.
-const musicAudioContext=new (window.AudioContext||window.webkitAudioContext)();
-const musicSourceNode=musicAudioContext.createMediaElementSource(testRoomMusic);
-const musicGainNode=musicAudioContext.createGain();
-musicGainNode.gain.value=.08;
-musicSourceNode.connect(musicGainNode);
-musicGainNode.connect(musicAudioContext.destination);
+// Create the music Web Audio graph lazily. Some iOS browsers restrict or
+// reject AudioContext construction before a user gesture; that must never stop
+// the 3D game module from reaching animate().
+let musicAudioContext=null,musicSourceNode=null,musicGainNode=null;
+function ensureMusicAudio(){
+ try{
+  if(musicAudioContext&&musicGainNode)return true;
+  const Ctx=window.AudioContext||window.webkitAudioContext;
+  if(!Ctx)return false;
+  musicAudioContext=new Ctx();
+  musicSourceNode=musicAudioContext.createMediaElementSource(testRoomMusic);
+  musicGainNode=musicAudioContext.createGain();
+  musicGainNode.gain.value=.08;
+  musicSourceNode.connect(musicGainNode);
+  musicGainNode.connect(musicAudioContext.destination);
+  return true;
+ }catch(error){
+  console.warn("Music audio is unavailable; continuing without blocking gameplay.",error);
+  musicAudioContext=null;musicSourceNode=null;musicGainNode=null;
+  return false;
+ }
+}
 const musicToggle=document.querySelector("#musicToggle");
 const nowPlaying=document.querySelector("#nowPlaying");
 const musicVolumeSlider=document.querySelector("#musicVolume");
@@ -627,7 +643,7 @@ function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomP
 function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
 loadMusicFolderPlaylist();
-async function startTestRoomMusic(){if(!musicEnabled)return;try{if(musicAudioContext.state==="suspended")await musicAudioContext.resume();if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){console.warn("Music playback could not start",e);}}
+async function startTestRoomMusic(){if(!musicEnabled||!ensureMusicAudio())return;try{if(musicAudioContext.state==="suspended")await musicAudioContext.resume();if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){console.warn("Music playback could not start",e);}}
 window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
@@ -635,7 +651,7 @@ musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(music
 
 document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
 document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
-function setMusicVolume(){const v=Number(musicVolumeSlider.value);musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
+function setMusicVolume(){const v=Number(musicVolumeSlider.value);if(ensureMusicAudio())musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
 musicVolumeSlider.value="8";setMusicVolume();
 musicVolumeSlider.addEventListener("input",setMusicVolume);
 // Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
