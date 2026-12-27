@@ -213,3 +213,6 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #moveZone #reloadPowerTimer.timer-active{opacity:1;color:#fff!important;text-shadow:0 0 5px #fff,0 0 10px #ff9a28!important;border-color:#ffe08a!important;background:radial-gradient(circle at 35% 28%,#75501a 0%,#201306 75%)!important;box-shadow:0 0 8px #fff7,0 0 16px #ff9b28,inset 0 0 8px #ffb52c66!important;animation:reloadCountdownPulse .65s ease-in-out infinite alternate}
 /* Center the weapon-switch arrows inside their blue button; remove the top-heavy glyph offset. */
 .actions .weaponToggle{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1!important;font-size:19px!important;}
+
+
+/* Playable warm-up room HUD stays clear of the health/ammo and mobile controls. */
