@@ -858,12 +858,12 @@ warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
 // Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
 const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x030509,roughness:.94,metalness:.02}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
 // One smaller Batman-style search spotlight, with a soft floor pool and visible light shaft.
-const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.72)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.34)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.12)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
+const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.38)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.20)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.07)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
 const warmSpotRigs=[];
 {
- const spot=new THREE.SpotLight(0xd9ecff,520,110,Math.PI/6,.88,1.35);spot.position.set(0,19,-8);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
+ const spot=new THREE.SpotLight(0xd9ecff,300,110,Math.PI/6,.88,1.35);spot.position.set(0,19,-8);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
  const target=new THREE.Object3D();target.position.set(0,0,0);warmupRoom.add(target);spot.target=target;
- const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
  const beam=new THREE.Mesh(new THREE.ConeGeometry(2.65,18,24,1,true),new THREE.MeshBasicMaterial({color:0xa9d5ff,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
  warmSpotRigs.push({spot,target,pool,beam,phase:0});
 }
@@ -911,7 +911,7 @@ function updateWarmupRoom(now){
   rig.target.position.set(sweepX,0,sweepZ);
   rig.spot.position.set(sweepX+Math.sin(now*.00038+rig.phase)*1.5,18,sweepZ-7.5);
   rig.pool.position.set(sweepX,.035,sweepZ);
-  rig.pool.material.opacity=.52+.16*Math.sin(now*.0011+rig.phase);
+  rig.pool.material.opacity=.18+.05*Math.sin(now*.0007+rig.phase);
   rig.beam.position.set((rig.spot.position.x+sweepX)*.5,9,(rig.spot.position.z+sweepZ)*.5);
   rig.beam.rotation.z=Math.atan2(rig.spot.position.x-sweepX,18);
   rig.beam.rotation.x=-Math.atan2(rig.spot.position.z-sweepZ,18);
