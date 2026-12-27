@@ -147,52 +147,43 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 .topHud .meter:nth-child(2) .meterTrack{height:4px!important}
 @media(max-width:420px){.topHud{width:min(34vw,135px)!important;padding:3px!important}.topHud .meter:first-child .meterTrack{height:12px!important}}
 
-/* Reload evolution electricity: stacked, subtle, gameplay-safe effects */
+/* Reload evolution: effects are restricted to the four assigned targets. */
 #reloadPowerTimer{font:6px/1 monospace;color:#b8e8ff;text-align:right;min-height:6px;opacity:.75}
 #reloadPowerTimer.timer-active{color:#fff;text-shadow:0 0 4px #fff}
-.topHud.reload-white #healthFill{filter:brightness(1.45) drop-shadow(0 0 3px #fff);animation:reloadWhitePulse .7s infinite alternate}
-.reload-green{box-shadow:0 0 5px #31ff86!important;border-color:#4bff9b!important;animation:reloadGreenPulse .8s infinite alternate}
-#moveZone.reload-red #moveBase,#moveZone.reload-red #moveKnob{box-shadow:0 0 7px #ff2424!important;border-color:#ff3535!important}
-#controls.reload-flame .actions button.reload-green{box-shadow:0 0 7px #ff2929!important}
+
+/* 2nd reload onward: electricity/flame stays on the gold HEALTH bar only. */
+.topHud.reload-white .meter:first-child .meterTrack{position:relative!important;isolation:isolate!important;overflow:visible!important;box-shadow:0 0 7px #fff8a8,0 0 13px #ff8b22!important}
+.topHud.reload-white .meter:first-child .meterTrack::before,
+.topHud.reload-white .meter:first-child .meterTrack::after{
+ content:"";position:absolute;inset:-4px -5px;border-radius:999px;pointer-events:none;z-index:2;
+ background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#fff8bd 18%,#ff9c25 25%,transparent 32% 42%,#fff 48%,#ffe36a 55%,#ff6a18 63%,transparent 70% 82%,#fff 88%,transparent 96% 100%);
+ filter:blur(2px);opacity:.9;animation:ssjRingSpin 1.25s linear infinite;
+}
+.topHud.reload-white .meter:first-child .meterTrack::after{inset:-2px -3px;filter:blur(1px);opacity:.82;animation-duration:1.8s;animation-direction:reverse}
+.topHud.reload-white #healthFill{filter:brightness(1.5) drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #ff9b27)!important}
+
+/* 6th reload onward: green energy is limited to the two dodge buttons. */
+#dodgeL.reload-green,#dodgeR.reload-green{position:relative!important;isolation:isolate!important;border-radius:999px!important;overflow:visible!important;box-shadow:0 0 5px #31ff86!important;border-color:#4bff9b!important;animation:reloadGreenPulse .8s infinite alternate}
+#dodgeL.reload-green::before,#dodgeR.reload-green::before{
+ content:"";position:absolute;inset:-7px;border-radius:999px;pointer-events:none;z-index:0;
+ background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#9dffc5 18%,#31ff86 25%,transparent 32% 43%,#fff 50%,#31ff86 58%,transparent 66% 85%,#fff 92%,transparent 100%);
+ filter:blur(4px);opacity:.95;animation:ssjRingSpin .9s linear infinite;
+ mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px));
+}
+
+/* 15th reload onward: only the movable joystick stick turns red. */
+#moveZone.reload-joystick #moveKnob{border-color:#ff4545!important;box-shadow:0 0 7px #ff2424,0 0 14px #ff242455!important;animation:reloadJoystickPulse .75s ease-in-out infinite alternate}
+
+/* 25th reload onward: stronger flames remain on the gold HEALTH bar, never the whole controls. */
+.topHud.reload-flame .meter:first-child .meterTrack::before,
+.topHud.reload-flame .meter:first-child .meterTrack::after{
+ background:conic-gradient(from 0deg,#fff 0 7%,#ffe78b 12%,#ffb12e 20%,#ff4a16 29%,transparent 36% 43%,#fff 50%,#ffcf4d 59%,#ff4a16 69%,transparent 76% 84%,#fff 92%,#ff9b25 97%,transparent 100%);
+ filter:blur(2px) drop-shadow(0 0 5px #ff6a18);opacity:1;animation-duration:.72s;
+}
+.topHud.reload-flame .meter:first-child .meterTrack{box-shadow:0 0 8px #fff,0 0 16px #ff9825,0 0 22px #ff3c16!important}
 @keyframes reloadWhitePulse{from{filter:brightness(1.2) drop-shadow(0 0 2px #fff)}to{filter:brightness(1.65) drop-shadow(0 0 5px #fff)}}
 @keyframes reloadGreenPulse{from{box-shadow:0 0 3px #31ff86!important}to{box-shadow:0 0 8px #31ff86!important}}
-
-/* Reload electricity correction: joystick turns red at reload 15; red flame accents begin at reload 25. */
-#moveZone.reload-joystick #moveBase,
-#moveZone.reload-joystick #moveKnob{border-color:#ff4545!important;box-shadow:0 0 7px #ff2424,0 0 14px #ff242455!important;animation:reloadJoystickPulse .75s ease-in-out infinite alternate;}
-#moveZone.reload-joystick::after{content:"";position:absolute;inset:12px;border:1px solid #ff3b3b99;border-radius:50%;box-shadow:0 0 9px #ff242455;pointer-events:none;}
-#controls.reload-flame .actions button{border-color:#ff5947!important;background:linear-gradient(180deg,#64231b,#281016)!important;box-shadow:0 0 7px #ff2929,0 0 13px #ff292944!important;animation:reloadFlamePulse .55s ease-in-out infinite alternate;}
-#controls.reload-flame #moveZone::after{content:"";position:absolute;inset:5px;border-radius:50%;border:2px solid #ff342b88;box-shadow:0 0 12px #ff302b66,inset 0 0 10px #ff302b44;pointer-events:none;animation:reloadFlamePulse .55s ease-in-out infinite alternate;}
 @keyframes reloadJoystickPulse{from{box-shadow:0 0 4px #ff2424,0 0 8px #ff242433}to{box-shadow:0 0 9px #ff2424,0 0 17px #ff242477}}
-@keyframes reloadFlamePulse{from{filter:brightness(1);box-shadow:0 0 5px #ff2929,0 0 9px #ff292933}to{filter:brightness(1.18);box-shadow:0 0 10px #ff2929,0 0 18px #ff292977}}
-
-
-/* SUPER SAIYAN FLAME AURA — circular energy rings around HUD bars and mobile controls. */
-.topHud .meter{position:relative!important;isolation:isolate!important;z-index:0!important}
-.topHud .meter>*{position:relative;z-index:1}
-.topHud.reload-white .meter:first-child::before,
-.topHud.reload-white .meter:first-child::after{
- content:"";position:absolute;inset:-4px -5px;border-radius:999px;pointer-events:none;z-index:0;
- background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#fff8bd 18%,#ff9c25 25%,transparent 32% 42%,#fff 48%,#ffe36a 55%,#ff6a18 63%,transparent 70% 82%,#fff 88%,transparent 96% 100%);
- filter:blur(3px);opacity:.9;animation:ssjRingSpin 1.25s linear infinite;
-}
-.topHud.reload-white .meter:first-child::after{inset:-2px -3px;filter:blur(1px);opacity:.82;animation-duration:1.8s;animation-direction:reverse}
-.topHud.reload-white .meter:first-child .meterTrack{position:relative!important;z-index:2!important;box-shadow:0 0 7px #fff8a8,0 0 13px #ff8b22!important}
-.topHud.reload-white #healthFill{filter:brightness(1.5) drop-shadow(0 0 5px #fff) drop-shadow(0 0 8px #ff9b27)!important}
-#dodgeL.reload-green,#dodgeR.reload-green{position:relative!important;isolation:isolate!important;border-radius:999px!important;overflow:visible!important}
-#dodgeL.reload-green::before,#dodgeR.reload-green::before,
-#controls.reload-flame .actions button::before{
- content:"";position:absolute;inset:-7px;border-radius:999px;pointer-events:none;z-index:-1;
- background:conic-gradient(from 0deg,transparent 0 8%,#fff 12%,#ffed8a 18%,#ff8b22 25%,transparent 32% 43%,#fff 50%,#ffbf45 58%,#ff4b18 66%,transparent 74% 85%,#fff 92%,transparent 100%);
- filter:blur(4px);opacity:.95;animation:ssjRingSpin .9s linear infinite;z-index:0;mask:radial-gradient(farthest-side,transparent calc(100% - 9px),#000 calc(100% - 5px));
-}
-#dodgeL.reload-green,#dodgeR.reload-green,#controls.reload-flame .actions button{isolation:isolate!important}
-#moveZone.reload-joystick{position:relative!important;isolation:isolate!important}
-#moveZone.reload-joystick::after{content:"";position:absolute;inset:-10px;border:3px solid transparent;border-radius:50%;pointer-events:none;z-index:0;background:linear-gradient(transparent,transparent) padding-box,conic-gradient(from 0deg,#fff 0 9%,#ffec80 15%,#ff851e 23%,transparent 32%,#fff 45%,#ffb72c 55%,#ff3d16 68%,transparent 78%,#fff 91%,#ffb72c) border-box;filter:drop-shadow(0 0 5px #ff7a18);animation:ssjRingSpin .8s linear infinite}
-#moveZone.reload-joystick #moveBase,#moveZone.reload-joystick #moveKnob{position:relative;z-index:1;border-color:#fff2a6!important;box-shadow:0 0 8px #fff,0 0 16px #ff9b22,0 0 24px #ff4518!important}
-#controls.reload-flame .actions button{border-color:#ffe28a!important;box-shadow:0 0 8px #fff,0 0 16px #ff9825,0 0 24px #ff3c16!important}
-#controls.reload-flame .actions button::before{inset:-9px;filter:blur(5px);animation-duration:.72s}
-#controls.reload-flame #moveZone::after{inset:-12px;border-width:4px;filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 13px #ff8a1b)}
 @keyframes ssjRingSpin{to{transform:rotate(360deg)}}
 
 /* Reload countdown restored as a 42px circular HUD control, matching Settings button size. */
