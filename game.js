@@ -812,14 +812,16 @@ warmSign.position.set(0,6.35,-9.63);warmupRoom.add(warmSign);
 function makeBluunbiWallSign(){
  const cv=document.createElement("canvas");cv.width=1600;cv.height=420;const cx=cv.getContext("2d");
  cx.clearRect(0,0,1600,420);cx.textAlign="center";cx.textBaseline="middle";
- cx.font="900 300px Arial Black, Arial, sans-serif";
- const word="BLUUNBI",colors=["#ff2b5f","#ff9d24","#ffe83b","#42ff76","#22dcff","#7865ff","#ff45d8"];
+ cx.font="900 300px Impact, 'Arial Black', fantasy, sans-serif";
+ const word="BLUUNBI",colors=["#a30018","#5d153d","#d02b24","#32113f","#7e1820","#20152f","#b51b36"];
  let widths=word.split("").map(ch=>cx.measureText(ch).width),total=widths.reduce((a,b)=>a+b,0),x=(1600-total)/2;
- cx.shadowColor="#31dfff";cx.shadowBlur=36;
- word.split("").forEach((ch,i)=>{cx.fillStyle=colors[i%colors.length];cx.strokeStyle="#071522";cx.lineWidth=18;cx.strokeText(ch,x+widths[i]/2,210);cx.fillText(ch,x+widths[i]/2,210);x+=widths[i]});
+ cx.shadowColor="#ff123c";cx.shadowBlur=42;
+ word.split("").forEach((ch,i)=>{cx.fillStyle=colors[i%colors.length];cx.strokeStyle="#08030b";cx.lineWidth=26;cx.strokeText(ch,x+widths[i]/2,210);cx.fillText(ch,x+widths[i]/2,210);cx.strokeStyle="#ff263b";cx.lineWidth=3;cx.strokeText(ch,x+widths[i]/2+3,207);x+=widths[i]});
+ // Dark, smoky maroon shadow and faint scratch marks for a mildly creepy neon-sign feel.
+ cx.globalAlpha=.3;cx.strokeStyle="#050207";cx.lineWidth=8;for(let k=0;k<15;k++){let sx=90+k*100;cx.beginPath();cx.moveTo(sx,25);cx.lineTo(sx-35,90+k%4*35);cx.lineTo(sx+10,160);cx.stroke();}cx.globalAlpha=1;
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
  const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,toneMapped:false});
- const sign=new THREE.Mesh(new THREE.PlaneGeometry(15.5,4.05),mat);return sign;
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(46.5,4.05),mat);return sign;
 }
 const bluunbiWallSigns=[];
 for(const [x,z,rot] of [[0,-9.73,0],[0,9.73,Math.PI],[-9.73,0,Math.PI/2],[9.73,0,-Math.PI/2]]){
@@ -828,6 +830,7 @@ for(const [x,z,rot] of [[0,-9.73,0],[0,9.73,Math.PI],[-9.73,0,Math.PI/2],[9.73,0
 warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
 const warmKey=new THREE.PointLight(0x55dfff,2.5,24);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
 for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x1bc8f5,1.5,14);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
+warmupRoom.scale.set(3,1,3); // Loading Room footprint is now three times larger in both directions.
 scene.add(warmupRoom);
 const warmupHud=document.createElement("div");warmupHud.id="warmupLoadingHud";
 warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">30</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING SHOOTING RANGE</div>';
