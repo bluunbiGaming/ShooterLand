@@ -774,32 +774,32 @@ const warmTrimMat=new THREE.MeshStandardMaterial({color:0x1b4053,emissive:0x0735
 const warmNeonMat=new THREE.MeshStandardMaterial({color:0x38d8f5,emissive:0x12a9df,emissiveIntensity:2.1,metalness:.3,roughness:.22});
 const warmGoldMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xa85c18,emissiveIntensity:1.25,metalness:.38,roughness:.3});
 function warmPart(geo,material,x,y,z,parent=warmupRoom){const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
-warmPart(new THREE.BoxGeometry(40,.28,40),warmFloorMat,0,-.16,0);
-warmPart(new THREE.BoxGeometry(40,.35,40),warmWallMat,0,8.1,0);
-warmPart(new THREE.BoxGeometry(40,8,.45),warmWallMat,0,3.85,-20);
-warmPart(new THREE.BoxGeometry(40,8,.45),warmWallMat,0,3.85,20);
-warmPart(new THREE.BoxGeometry(.45,8,40),warmWallMat,-20,3.85,0);
-warmPart(new THREE.BoxGeometry(.45,8,40),warmWallMat,20,3.85,0);
-for(let x=-18;x<=18;x+=2){warmPart(new THREE.BoxGeometry(.025,.018,39),warmTrimMat,x,.012,0); }
-for(let z=-18;z<=18;z+=2){warmPart(new THREE.BoxGeometry(39,.018,.025),warmTrimMat,0,.014,z);}
-for(const x of [-18.8,18.8])for(const z of [-18.8,18.8]){
+warmPart(new THREE.BoxGeometry(20,.28,20),warmFloorMat,0,-.16,0);
+// Open ceiling: intentionally no roof or overhead slab.
+warmPart(new THREE.BoxGeometry(20,8,.45),warmWallMat,0,3.85,-10);
+warmPart(new THREE.BoxGeometry(20,8,.45),warmWallMat,0,3.85,10);
+warmPart(new THREE.BoxGeometry(.45,8,20),warmWallMat,-10,3.85,0);
+warmPart(new THREE.BoxGeometry(.45,8,20),warmWallMat,10,3.85,0);
+for(let x=-9;x<=9;x+=1){warmPart(new THREE.BoxGeometry(.025,.018,19),warmTrimMat,x,.012,0); }
+for(let z=-9;z<=9;z+=1){warmPart(new THREE.BoxGeometry(19,.018,.025),warmTrimMat,0,.014,z);}
+for(const x of [-9.2,9.2])for(const z of [-9.2,9.2]){
  warmPart(new THREE.BoxGeometry(.32,7.7,.32),warmTrimMat,x,3.8,z);
  warmPart(new THREE.BoxGeometry(.58,.12,.58),warmNeonMat,x,7.55,z);
 }
-for(const z of [-16.8,16.8]){
- warmPart(new THREE.BoxGeometry(37,.12,.22),warmNeonMat,0,.08,z);
- warmPart(new THREE.BoxGeometry(37,.09,.18),warmGoldMat,0,7.72,z);
+for(const z of [-8.4,8.4]){
+ warmPart(new THREE.BoxGeometry(17,.12,.22),warmNeonMat,0,.08,z);
+ warmPart(new THREE.BoxGeometry(17,.09,.18),warmGoldMat,0,7.72,z);
 }
-for(const x of [-16.8,16.8]){
- warmPart(new THREE.BoxGeometry(.22,.12,37),warmNeonMat,x,.08,0);
- warmPart(new THREE.BoxGeometry(.18,.09,37),warmGoldMat,x,7.72,0);
+for(const x of [-8.4,8.4]){
+ warmPart(new THREE.BoxGeometry(.22,.12,17),warmNeonMat,x,.08,0);
+ warmPart(new THREE.BoxGeometry(.18,.09,17),warmGoldMat,x,7.72,0);
 }
 // Three glowing practice panels on the far wall are scenery only; no NPCs or enemies spawn here.
-for(const [x,colorMat] of [[-5.2,warmNeonMat],[0,warmGoldMat],[5.2,warmNeonMat]]){
- warmPart(new THREE.BoxGeometry(2.55,1.85,.22),warmTrimMat,x,3.1,-11.68);
- warmPart(new THREE.BoxGeometry(2.25,1.55,.12),colorMat,x,3.1,-11.52);
- warmPart(new THREE.BoxGeometry(.12,2.05,.16),warmGoldMat,x,3.1,-11.38);
- warmPart(new THREE.BoxGeometry(2.7,.1,.16),warmGoldMat,x,4.08,-11.38);
+for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]){
+ warmPart(new THREE.BoxGeometry(1.3,1.1,.22),warmTrimMat,x,3.1,-11.68);
+ warmPart(new THREE.BoxGeometry(1.1,.8,.12),colorMat,x,3.1,-11.52);
+ warmPart(new THREE.BoxGeometry(.08,1.25,.16),warmGoldMat,x,3.1,-11.38);
+ warmPart(new THREE.BoxGeometry(1.45,.08,.16),warmGoldMat,x,4.08,-11.38);
 }
 const warmSignCanvas=document.createElement("canvas");warmSignCanvas.width=1024;warmSignCanvas.height=180;
 const warmSignCtx=warmSignCanvas.getContext("2d");warmSignCtx.fillStyle="#07131e";warmSignCtx.fillRect(0,0,1024,180);
@@ -807,7 +807,24 @@ warmSignCtx.strokeStyle="#38d8f5";warmSignCtx.lineWidth=8;warmSignCtx.strokeRect
 warmSignCtx.fillStyle="#f3fbff";warmSignCtx.font="bold 66px Arial";warmSignCtx.textAlign="center";warmSignCtx.textBaseline="middle";warmSignCtx.fillText("WARM-UP ROOM",512,91);
 const warmSignTexture=new THREE.CanvasTexture(warmSignCanvas);warmSignTexture.colorSpace=THREE.SRGBColorSpace;
 const warmSign=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.48),new THREE.MeshBasicMaterial({map:warmSignTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
-warmSign.position.set(0,6.35,-19.63);warmupRoom.add(warmSign);
+warmSign.position.set(0,6.35,-9.63);warmupRoom.add(warmSign);
+// Huge multicolor BLUUNBI lettering centered on all four perimeter walls.
+function makeBluunbiWallSign(){
+ const cv=document.createElement("canvas");cv.width=1600;cv.height=420;const cx=cv.getContext("2d");
+ cx.clearRect(0,0,1600,420);cx.textAlign="center";cx.textBaseline="middle";
+ cx.font="900 300px Arial Black, Arial, sans-serif";
+ const word="BLUUNBI",colors=["#ff2b5f","#ff9d24","#ffe83b","#42ff76","#22dcff","#7865ff","#ff45d8"];
+ let widths=word.split("").map(ch=>cx.measureText(ch).width),total=widths.reduce((a,b)=>a+b,0),x=(1600-total)/2;
+ cx.shadowColor="#31dfff";cx.shadowBlur=36;
+ word.split("").forEach((ch,i)=>{cx.fillStyle=colors[i%colors.length];cx.strokeStyle="#071522";cx.lineWidth=18;cx.strokeText(ch,x+widths[i]/2,210);cx.fillText(ch,x+widths[i]/2,210);x+=widths[i]});
+ const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+ const mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,toneMapped:false});
+ const sign=new THREE.Mesh(new THREE.PlaneGeometry(15.5,4.05),mat);return sign;
+}
+const bluunbiWallSigns=[];
+for(const [x,z,rot] of [[0,-9.73,0],[0,9.73,Math.PI],[-9.73,0,Math.PI/2],[9.73,0,-Math.PI/2]]){
+ const sign=makeBluunbiWallSign();sign.position.set(x,4.25,z);sign.rotation.y=rot;warmupRoom.add(sign);bluunbiWallSigns.push(sign);
+}
 warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
 const warmKey=new THREE.PointLight(0x55dfff,2.5,24);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
 for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x1bc8f5,1.5,14);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
