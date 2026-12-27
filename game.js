@@ -536,7 +536,7 @@ function emitReloadFreezeParticles(now){
   for(let i=0;i<3;i++){
    const flake=new THREE.Mesh(new THREE.IcosahedronGeometry(.025+Math.random()*.018,0),new THREE.MeshBasicMaterial({color:i===0?0xffffff:0x8ceaff,transparent:true,opacity:.92}));
    flake.position.set(origin.x+(Math.random()-.5)*.65,origin.y+.35+Math.random()*.8,origin.z+(Math.random()-.5)*.45);
-   scene.add(flake);fx.push({obj:flake,life:.38+Math.random()*.22,velocity:new THREE.Vector3((Math.random()-.5)*.45,.45+Math.random()*.5,(Math.random()-.5)*.35});
+   scene.add(flake);fx.push({obj:flake,life:.38+Math.random()*.22,velocity:new THREE.Vector3((Math.random()-.5)*.45,.45+Math.random()*.5,(Math.random()-.5)*.35)});
   }
  });
 }
