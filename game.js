@@ -434,10 +434,35 @@ const weaponDefs=[
 ];
 let weaponIndex=0,ammo=weaponDefs[0].mag,reloading=false,reloadUntil=0,lastShot=0,lookSensitivity=1,health=100,fireHeld=false,moveX=0,moveY=0,lookX=0,lookY=0,lookPointer=null,movePointer=null,dodgeCooldown=0,dodgeTime=0,dodgeDir=0,moveSpeed=5.1,volumeOn=true,cameraKick=0;
 let reloadPowerCount=0,reloadShootDeadline=0,reloadPowerResetAt=0;const reloadPowerFx={health:false,dodge:false,yellow:false,joystick:false,redBody:false,redFlame:false};
+const reloadAuraBase=new WeakMap();
+function updateReloadBodyAura(){
+ const active=reloadPowerFx.yellow||reloadPowerFx.redBody;
+ const auraColor=reloadPowerFx.redBody?0xff3024:0xffe65a;
+ player.traverse(obj=>{
+  if(!obj.isMesh)return;
+  let ancestor=obj;
+  while(ancestor&&ancestor!==player){
+   if(ancestor===gunRoot||ancestor===backWeaponRig||ancestor===hipHolster)return;
+   ancestor=ancestor.parent;
+  }
+  if(!reloadAuraBase.has(obj)){
+   const originals=Array.isArray(obj.material)?obj.material:[obj.material];
+   const clones=originals.map(m=>m&&m.clone?m.clone():m);
+   obj.material=Array.isArray(obj.material)?clones:clones[0];
+   reloadAuraBase.set(obj,clones.map(m=>m&&m.emissive?{material:m,color:m.emissive.getHex(),intensity:m.emissiveIntensity}:null));
+  }
+  const saved=reloadAuraBase.get(obj);
+  saved.forEach(entry=>{
+   if(!entry||!entry.material.emissive)return;
+   if(active){entry.material.emissive.setHex(auraColor);entry.material.emissiveIntensity=reloadPowerFx.redBody?1.35:.9;}
+   else{entry.material.emissive.setHex(entry.color);entry.material.emissiveIntensity=entry.intensity;}
+  });
+ });
+}
 const projectiles=[],fx=[];const clock=new THREE.Clock();let yaw=0,pitch=.02,cameraMoveX=0,cameraMoveY=0,cameraPitch=0,walkPhase=0,movementBlend=0;
 const cameraOffset=new THREE.Vector3(),lookTarget=new THREE.Vector3(),forward=new THREE.Vector3(),right=new THREE.Vector3(),aimDir=new THREE.Vector3();
 function updateHud(){document.querySelector('#weaponName').textContent=weaponDefs[weaponIndex].name;document.querySelector('#ammo').textContent=(reloading?'RELOADING…':ammo+' / '+weaponDefs[weaponIndex].mag);document.querySelector('#health').textContent=health;document.querySelector('#healthFill').style.width=Math.max(0,health)+'%';document.querySelector('#ammoFill').style.width=Math.max(0,ammo/weaponDefs[weaponIndex].mag*100)+'%';}
-function updateReloadPowerFx(){const hud=document.querySelector('.topHud');hud?.classList.toggle('reload-white',reloadPowerFx.health);document.querySelector('#dodgeL')?.classList.toggle('reload-green',reloadPowerFx.dodge);document.querySelector('#dodgeR')?.classList.toggle('reload-green',reloadPowerFx.dodge);document.querySelector('#scene')?.classList.toggle('reload-yellow',reloadPowerFx.yellow);document.querySelector('#moveZone')?.classList.toggle('reload-joystick',reloadPowerFx.joystick);document.querySelector('#scene')?.classList.toggle('reload-red',reloadPowerFx.redBody);document.querySelector('#controls')?.classList.toggle('reload-flame',reloadPowerFx.redFlame);}
+function updateReloadPowerFx(){const hud=document.querySelector('.topHud');hud?.classList.toggle('reload-white',reloadPowerFx.health);document.querySelector('#dodgeL')?.classList.toggle('reload-green',reloadPowerFx.dodge);document.querySelector('#dodgeR')?.classList.toggle('reload-green',reloadPowerFx.dodge);document.querySelector('#moveZone')?.classList.toggle('reload-joystick',reloadPowerFx.joystick);document.querySelector('#controls')?.classList.toggle('reload-flame',reloadPowerFx.redFlame);updateReloadBodyAura();}
 function resetReloadPower(){reloadPowerCount=0;reloadShootDeadline=0;Object.keys(reloadPowerFx).forEach(k=>reloadPowerFx[k]=false);updateReloadPowerFx();updateReloadPowerTimer();}
 function updateReloadPowerTimer(){const el=document.querySelector('#reloadPowerTimer');if(!el)return;const now=performance.now();const active=reloadShootDeadline>now;const label=active?String(Math.max(1,Math.ceil((reloadShootDeadline-now)/1000))):' ';if(el.textContent!==label)el.textContent=label;el.classList.toggle('timer-active',active);}
 function registerReloadPower(){reloadPowerCount++;reloadShootDeadline=performance.now()+5000;reloadPowerFx.health=reloadPowerCount>=2;reloadPowerFx.dodge=reloadPowerCount>=6;reloadPowerFx.yellow=reloadPowerCount>=10;reloadPowerFx.joystick=reloadPowerCount>=15;reloadPowerFx.redBody=reloadPowerCount>=20;reloadPowerFx.redFlame=reloadPowerCount>=25;updateReloadPowerFx();updateReloadPowerTimer();if(reloadPowerCount>=30)resetReloadPower();}
