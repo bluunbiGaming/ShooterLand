@@ -801,36 +801,6 @@ for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]
  warmPart(new THREE.BoxGeometry(.08,1.25,.16),warmGoldMat,x,3.1,-11.38);
  warmPart(new THREE.BoxGeometry(1.45,.08,.16),warmGoldMat,x,4.08,-11.38);
 }
-// SHOOTING RANGE EXPANSION: long firing lanes, bullseye boards, distance markers, and a dodge-obstacle course.
-const rangeTargetMat=new THREE.MeshStandardMaterial({color:0xf2f4f7,roughness:.85});
-const rangeBlackMat=new THREE.MeshStandardMaterial({color:0x10151c,roughness:.72});
-const rangeRedMat=new THREE.MeshStandardMaterial({color:0xd92735,emissive:0x5b0610,emissiveIntensity:.22});
-const rangeGoldMat=new THREE.MeshStandardMaterial({color:0xffd45a,emissive:0x6a4100,emissiveIntensity:.28});
-const rangeBlueMat=new THREE.MeshStandardMaterial({color:0x38c9f3,emissive:0x07516e,emissiveIntensity:.55});
-function rangePiece(geo,mat,x,y,z){return warmPart(geo,mat,x,y,z);}
-for(const x of [-6.5,-3.25,0,3.25,6.5]){
- rangePiece(new THREE.BoxGeometry(.42,1.35,.16),rangeBlackMat,x,3.15,-8.65);
- rangePiece(new THREE.BoxGeometry(.34,1.25,.08),rangeTargetMat,x,3.15,-8.54);
- for(const [r,mat] of [[.48,rangeBlackMat],[.34,rangeRedMat],[.2,rangeGoldMat],[.09,rangeRedMat]]){
-  const ring=rangePiece(new THREE.CylinderGeometry(r,r,.035,32),mat,x,3.15,-8.47);ring.rotation.x=Math.PI/2;
- }
- rangePiece(new THREE.BoxGeometry(.08,1.7,.08),rangeBlueMat,x,2.15,-8.65);
- rangePiece(new THREE.BoxGeometry(.55,.08,.08),rangeBlueMat,x,2.3,-8.65);
-}
-for(const x of [-5,-1.7,1.7,5])rangePiece(new THREE.BoxGeometry(.045,.62,16),warmTrimMat,x,1.15,0);
-for(const z of [-7,-5,-3,0,3,5,7])rangePiece(new THREE.BoxGeometry(16,.025,.06),z===-7?rangeGoldMat:rangeBlueMat,0,.035,z);
-for(const [x,z,w,h] of [[-3,-2,1.1,.45],[2.8,-.8,1.2,.5],[-1.8,1.1,.9,.65],[3.4,2.6,.8,.55]]){
- rangePiece(new THREE.BoxGeometry(w,h,.28),rangeBlackMat,x,h/2,z);
- rangePiece(new THREE.BoxGeometry(w*.82,.045,.3),rangeGoldMat,x,h+.025,z);
-}
-for(const [x,z] of [[-4,0],[-2,2],[0,-1],[2,1],[4,-2]]){
- rangePiece(new THREE.CylinderGeometry(.11,.16,.95,12),rangeBlueMat,x,.48,z);
- rangePiece(new THREE.SphereGeometry(.16,12,8),rangeGoldMat,x,1,z);
-}
-for(const z of [-7.7,7.7])for(const x of [-6,0,6]){
- rangePiece(new THREE.BoxGeometry(1.1,.5,.12),rangeBlackMat,x,5.8,z);
- rangePiece(new THREE.BoxGeometry(.9,.08,.14),rangeGoldMat,x,5.85,z);
-}
 // All wall wording/signage removed from the Loading Room.
 // BLUUNBI wall lettering removed as requested.
 warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
@@ -841,7 +811,7 @@ warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
 const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:0}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
 scene.add(warmupRoom);
 const warmupHud=document.createElement("div");warmupHud.id="warmupLoadingHud";
-warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">30</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING SHOOTING RANGE</div>';
+warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">30</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING TEST ROOM</div>';
 document.body.appendChild(warmupHud);
 const warmupHudStyle=document.createElement("style");
 warmupHudStyle.textContent="#warmupLoadingHud{position:fixed;z-index:145;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(155px,36vw);padding:5px 8px 5px;border:1px solid #48d7f0aa;border-radius:12px;background:linear-gradient(145deg,#061522ed,#0a2638e8);box-shadow:0 0 18px #00bce955,inset 0 0 12px #2ac9f322;color:#f2fbff;text-align:center;font-family:Arial,sans-serif;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .35s ease,transform .35s ease}#warmupLoadingHud .warmup-title{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#8cecff}#warmupLoadingHud .warmup-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:1px 0 3px}#warmupLoadingHud #warmupCountdown{font-size:19px;line-height:1;font-weight:900;text-shadow:0 0 9px #42dfff}#warmupLoadingHud .warmup-count small{font-size:7px;letter-spacing:1.4px;color:#b9d9e5}#warmupLoadingHud .warmup-track{height:3px;border-radius:9px;background:#19384a;overflow:hidden}#warmupLoadingHud .warmup-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#25bfe8,#ffe09a);box-shadow:0 0 8px #25cfff;transition:width .15s linear}#warmupLoadingHud .warmup-status{margin-top:5px;font-size:7px;letter-spacing:1.1px;color:#9ab9c8}#warmupLoadingHud.warmup-done{opacity:0;transform:translate(-50%,-12px)}";
@@ -852,7 +822,7 @@ let warmupSceneReady=false;warmupCompilePromise.then(()=>{warmupSceneReady=true;
 warmupStartedAt=performance.now();
 player.position.set(0,0,0);
 yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
-stageHalfX=68;stageHalfZ=68; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
+stageHalfX=58;stageHalfZ=58; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
 camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);
 masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;
 stageGroups.forEach(g=>g.visible=false);
