@@ -320,7 +320,7 @@ function teleportToStage(index){
  stageHalfX=isMaster?440:(isRange?112:130);stageHalfZ=isMaster?330:(isRange?62:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
-phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
+phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;renderer.shadowMap.enabled=true;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0x101216,.78),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
@@ -828,8 +828,7 @@ warmPart(new THREE.BoxGeometry(20,8,.45),warmWallMat,0,3.85,-10);
 warmPart(new THREE.BoxGeometry(20,8,.45),warmWallMat,0,3.85,10);
 warmPart(new THREE.BoxGeometry(.45,8,20),warmWallMat,-10,3.85,0);
 warmPart(new THREE.BoxGeometry(.45,8,20),warmWallMat,10,3.85,0);
-for(let x=-9;x<=9;x+=1){warmPart(new THREE.BoxGeometry(.025,.018,19),warmTrimMat,x,.012,0); }
-for(let z=-9;z<=9;z+=1){warmPart(new THREE.BoxGeometry(19,.018,.025),warmTrimMat,0,.014,z);}
+// Keep floor markings subdued so the moving spotlights define the floor.
 for(const x of [-9.2,9.2])for(const z of [-9.2,9.2]){
  warmPart(new THREE.BoxGeometry(.32,7.7,.32),warmTrimMat,x,3.8,z);
  warmPart(new THREE.BoxGeometry(.58,.12,.58),warmNeonMat,x,7.55,z);
@@ -851,12 +850,25 @@ for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]
 }
 // All wall wording/signage removed from the Loading Room.
 // BLUUNBI wall lettering removed as requested.
-warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
-const warmKey=new THREE.PointLight(0x55dfff,2.5,24);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
-for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x1bc8f5,1.5,14);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
+// Dark cinematic fill lighting; moving spotlights provide the key light and character shadows.
+warmupRoom.add(new THREE.HemisphereLight(0x7b9ab8,0x020307,.22));
+const warmKey=new THREE.PointLight(0x25415d,.42,28);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
+for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x174a70,.42,16);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
 warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
-// Bright white Loading Room floor and a much wider safe walking area.
-const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:0}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
+// Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
+const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x030509,roughness:.94,metalness:.02}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
+// Three sweeping Batman-style spotlights, soft floor pools, and subtle visible light shafts.
+const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.72)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.34)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.12)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
+const warmSpotRigs=[];
+for(let i=0;i<3;i++){
+ const spot=new THREE.SpotLight(i===1?0xd9ecff:0x8dbde8,i===1?520:390,110,Math.PI/5.2,.88,1.35);spot.position.set((i-1)*5,19,-8);spot.castShadow=i===1;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
+ const target=new THREE.Object3D();target.position.set(0,0,0);warmupRoom.add(target);spot.target=target;
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(9.2,9.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:i===1?0xe4f2ff:0x91c9ff,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(3.35,18,24,1,true),new THREE.MeshBasicMaterial({color:i===1?0xa9d5ff:0x6aa9e8,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
+ warmSpotRigs.push({spot,target,pool,beam,phase:i*2.1,index:i});
+}
+// Keep the player mesh parts casting onto the black floor, including on mobile.
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 scene.add(warmupRoom);
 const warmupHud=document.createElement("div");warmupHud.id="warmupLoadingHud";
 warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">30</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING TEST ROOM</div>';
@@ -891,6 +903,18 @@ function updateWarmupRoom(now){
  if(!warmupActive)return;
  const elapsed=Math.max(0,now-warmupStartedAt);
  const remaining=Math.max(0,30-Math.floor(elapsed/1000));
+ // Slow overlapping sweeps keep the pools moving across the floor and carry the shadow with them.
+ for(const rig of warmSpotRigs){
+  const sweepX=player.position.x/9+Math.sin(now*.00024+rig.phase)*4.6;
+  const sweepZ=player.position.z/9+Math.cos(now*.00019+rig.phase*.8)*4.1;
+  rig.target.position.set(sweepX,0,sweepZ);
+  rig.spot.position.set(sweepX+(rig.index-1)*3.4,18,sweepZ-7.5);
+  rig.pool.position.set(sweepX,.035,sweepZ);
+  rig.pool.material.opacity=.52+.16*Math.sin(now*.0011+rig.phase);
+  rig.beam.position.set((rig.spot.position.x+sweepX)*.5,9,(rig.spot.position.z+sweepZ)*.5);
+  rig.beam.rotation.z=Math.atan2(rig.spot.position.x-sweepX,18);
+  rig.beam.rotation.x=-Math.atan2(rig.spot.position.z-sweepZ,18);
+ }
  if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
  const count=document.querySelector("#warmupCountdown");
  const progress=document.querySelector("#warmupProgress");
