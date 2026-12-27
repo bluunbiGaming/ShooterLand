@@ -308,7 +308,7 @@ function buildBossStage(cfg){
  scene.add(group);group.visible=false;return group;
 }
 bossStages.forEach(cfg=>stageGroups.push(buildBossStage(cfg)));
-let activeStage=-3,stageHalfX=5.5,stageHalfZ=4.5,warmupActive=true;
+let activeStage=-3,stageHalfX=5.5,stageHalfZ=4.5,warmupActive=true,warmupStartedAt=0;
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 function teleportToStage(index){
  if(warmupActive)return;
