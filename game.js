@@ -762,25 +762,25 @@ const warmTrimMat=new THREE.MeshStandardMaterial({color:0x1b4053,emissive:0x0735
 const warmNeonMat=new THREE.MeshStandardMaterial({color:0x38d8f5,emissive:0x12a9df,emissiveIntensity:2.1,metalness:.3,roughness:.22});
 const warmGoldMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xa85c18,emissiveIntensity:1.25,metalness:.38,roughness:.3});
 function warmPart(geo,material,x,y,z,parent=warmupRoom){const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
-warmPart(new THREE.BoxGeometry(24,.28,24),warmFloorMat,0,-.16,0);
-warmPart(new THREE.BoxGeometry(24,.35,24),warmWallMat,0,8.1,0);
-warmPart(new THREE.BoxGeometry(24,8,.45),warmWallMat,0,3.85,-12);
-warmPart(new THREE.BoxGeometry(24,8,.45),warmWallMat,0,3.85,12);
-warmPart(new THREE.BoxGeometry(.45,8,24),warmWallMat,-12,3.85,0);
-warmPart(new THREE.BoxGeometry(.45,8,24),warmWallMat,12,3.85,0);
-for(let x=-10;x<=10;x+=2){warmPart(new THREE.BoxGeometry(.025,.018,23),warmTrimMat,x,.012,0); }
-for(let z=-10;z<=10;z+=2){warmPart(new THREE.BoxGeometry(23,.018,.025),warmTrimMat,0,.014,z);}
-for(const x of [-10.8,10.8])for(const z of [-10.8,10.8]){
+warmPart(new THREE.BoxGeometry(40,.28,40),warmFloorMat,0,-.16,0);
+warmPart(new THREE.BoxGeometry(40,.35,40),warmWallMat,0,8.1,0);
+warmPart(new THREE.BoxGeometry(40,8,.45),warmWallMat,0,3.85,-20);
+warmPart(new THREE.BoxGeometry(40,8,.45),warmWallMat,0,3.85,20);
+warmPart(new THREE.BoxGeometry(.45,8,40),warmWallMat,-20,3.85,0);
+warmPart(new THREE.BoxGeometry(.45,8,40),warmWallMat,20,3.85,0);
+for(let x=-18;x<=18;x+=2){warmPart(new THREE.BoxGeometry(.025,.018,39),warmTrimMat,x,.012,0); }
+for(let z=-18;z<=18;z+=2){warmPart(new THREE.BoxGeometry(39,.018,.025),warmTrimMat,0,.014,z);}
+for(const x of [-18.8,18.8])for(const z of [-18.8,18.8]){
  warmPart(new THREE.BoxGeometry(.32,7.7,.32),warmTrimMat,x,3.8,z);
  warmPart(new THREE.BoxGeometry(.58,.12,.58),warmNeonMat,x,7.55,z);
 }
-for(const z of [-8.8,8.8]){
- warmPart(new THREE.BoxGeometry(21,.12,.22),warmNeonMat,0,.08,z);
- warmPart(new THREE.BoxGeometry(21,.09,.18),warmGoldMat,0,7.72,z);
+for(const z of [-16.8,16.8]){
+ warmPart(new THREE.BoxGeometry(37,.12,.22),warmNeonMat,0,.08,z);
+ warmPart(new THREE.BoxGeometry(37,.09,.18),warmGoldMat,0,7.72,z);
 }
-for(const x of [-8.8,8.8]){
- warmPart(new THREE.BoxGeometry(.22,.12,21),warmNeonMat,x,.08,0);
- warmPart(new THREE.BoxGeometry(.18,.09,21),warmGoldMat,x,7.72,0);
+for(const x of [-16.8,16.8]){
+ warmPart(new THREE.BoxGeometry(.22,.12,37),warmNeonMat,x,.08,0);
+ warmPart(new THREE.BoxGeometry(.18,.09,37),warmGoldMat,x,7.72,0);
 }
 // Three glowing practice panels on the far wall are scenery only; no NPCs or enemies spawn here.
 for(const [x,colorMat] of [[-5.2,warmNeonMat],[0,warmGoldMat],[5.2,warmNeonMat]]){
@@ -795,10 +795,10 @@ warmSignCtx.strokeStyle="#38d8f5";warmSignCtx.lineWidth=8;warmSignCtx.strokeRect
 warmSignCtx.fillStyle="#f3fbff";warmSignCtx.font="bold 66px Arial";warmSignCtx.textAlign="center";warmSignCtx.textBaseline="middle";warmSignCtx.fillText("WARM-UP ROOM",512,91);
 const warmSignTexture=new THREE.CanvasTexture(warmSignCanvas);warmSignTexture.colorSpace=THREE.SRGBColorSpace;
 const warmSign=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.48),new THREE.MeshBasicMaterial({map:warmSignTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false}));
-warmSign.position.set(0,6.35,-11.63);warmupRoom.add(warmSign);
+warmSign.position.set(0,6.35,-19.63);warmupRoom.add(warmSign);
 warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
 const warmKey=new THREE.PointLight(0x55dfff,2.5,24);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
-for(const x of [-8,0,8]){const lamp=new THREE.PointLight(0x1bc8f5,1.5,10);lamp.position.set(x,5.7,-6);warmupRoom.add(lamp);}
+for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x1bc8f5,1.5,14);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
 scene.add(warmupRoom);
 const warmupHud=document.createElement("div");warmupHud.id="warmupLoadingHud";
 warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">20</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING SHOOTING RANGE</div>';
@@ -812,8 +812,8 @@ let warmupSceneReady=false;warmupCompilePromise.then(()=>{warmupSceneReady=true;
 warmupStartedAt=performance.now();
 player.position.set(0,0,0);
 yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
-stageHalfX=5.5;stageHalfZ=4.5;
-camera.position.set(0,3.2,5.5);camera.lookAt(0,1.35,0);
+stageHalfX=18.5;stageHalfZ=18.5;
+camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);
 masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;
 stageGroups.forEach(g=>g.visible=false);
 machineObjects.forEach(m=>m.visible=false);
