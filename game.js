@@ -519,7 +519,8 @@ function buildWeaponModel(parent,index,scale=1){
 let activeTestWeapons=[0,1,2];function selectWeapon(i){i=(i+activeTestWeapons.length)%activeTestWeapons.length;weaponIndex=activeTestWeapons[i];const d=weaponDefs[weaponIndex];ammo=d.mag;reloading=false;gunRoot.clear();backWeaponRig.clear();hipHolster.clear();if(d.type==='pistol'){const holsterBody=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,.105),mat(0x11151a,.82));holsterBody.position.set(0,-.025,.025);hipHolster.add(holsterBody);const strap=new THREE.Mesh(new THREE.BoxGeometry(.19,.045,.12),mat(0x292d32,.7));strap.position.set(0,.075,.015);hipHolster.add(strap);}buildWeaponModel(gunRoot,weaponIndex,d.type==='bazooka'?.82:1);gunRoot.position.set(.22,1.56,-.38);for(let slot=0;slot<activeTestWeapons.length;slot++){ const j=activeTestWeapons[slot];if(j===weaponIndex)continue;const def=weaponDefs[j];const back=buildWeaponModel(backWeaponRig,j,def.type==='pistol'?.48:.78);/* RDR-style vertical back/hip carry: rotate the weapon's long axis upright, muzzle upward, with compact shoulder-to-hip placement. */back.rotation.set(Math.PI/2,Math.PI,0);if(def.id==='ak'||def.type==='automatic'){back.position.set(-.24,.02,.34);back.rotation.z=-.08;}else if(def.type==='pistol'){backWeaponRig.remove(back);const holstered=buildWeaponModel(hipHolster,j,.48);holstered.position.set(0,-.015,-.025);holstered.rotation.set(-.12,Math.PI/2,.08);}else{back.position.set(.24,.02,.34);back.rotation.z=.08;}}updateHud();document.querySelector('#weaponName').textContent=d.name.toUpperCase();}
 selectWeapon(0);
 function reload(){if(reloading||ammo===weaponDefs[weaponIndex].mag)return;reloading=true;reloadUntil=performance.now()+weaponDefs[weaponIndex].reload*1000/powerState.speed;dronePhotoFlash();sound('reloadStart',weaponDefs[weaponIndex]);updateHud()}
-function dodge(side){if(dodgeCooldown>0)return;dodgeDir=side;dodgeTime=.34;dodgeCooldown=.78;player.position.y=.06;
+function playDodgeWind(){try{const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;const ctx=window.gameAudioContext||(window.gameAudioContext=new Ctx());if(ctx.state!=="running")ctx.resume().catch(()=>{});const buffer=ctx.createBuffer(1,Math.floor(ctx.sampleRate*.24),ctx.sampleRate);const data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.7+Math.random()*.3);const source=ctx.createBufferSource();source.buffer=buffer;const filter=ctx.createBiquadFilter();filter.type="bandpass";filter.frequency.value=780;filter.Q.value=.55;const gain=ctx.createGain();gain.gain.setValueAtTime(.0001,ctx.currentTime);gain.gain.linearRampToValueAtTime(.075,ctx.currentTime+.035);gain.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.24);source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);source.start();source.stop(ctx.currentTime+.25);}catch(e){}}
+function dodge(side){if(dodgeCooldown>0)return;playDodgeWind();dodgeDir=side;dodgeTime=.34;dodgeCooldown=.78;player.position.y=.06;
  // Gold foot-level dodge sparks: a quick small burst at each sneaker on every successful dodge.
  for(const footX of [-.14,.14])for(let n=0;n<4;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.025+Math.random()*.018,7,6),new THREE.MeshBasicMaterial({color:n%2?0xffd34d:0xfff0a0,transparent:true,opacity:1}));spark.position.set(player.position.x+footX,player.position.y+.035,player.position.z+.12);scene.add(spark);fx.push({obj:spark,life:.22+Math.random()*.16,velocity:new THREE.Vector3((Math.random()-.5)*1.5,.35+Math.random()*1.2,(Math.random()-.5)*1.5),dodgeSpark:true})}
  // Cyan-white wind trails sweep opposite the dodge, matching BluunbiRoom's sidestep effect.
@@ -601,11 +602,7 @@ async function loadMusicFolderPlaylist(){
   const mp3s=files.filter(file=>file.type==="file"&&/\\.mp3$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!mp3s.length)return;
   testRoomPlaylist=mp3s.map(file=>file.download_url);
-  musicSelect.replaceChildren(...mp3s.map((file,index)=>{
-   const option=document.createElement("option");option.value=String(index);
-   option.textContent=file.name.replace(/\\.mp3$/i,"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
-   return option;
-  }));
+  musicTrackNames=mp3s.map(file=>file.name.replace(/\.mp3$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim());
   musicTrackIndex=Math.min(musicTrackIndex,testRoomPlaylist.length-1);
   playTestRoomTrack(musicTrackIndex,false);
  }catch(error){console.warn("Auto music folder scan failed; using built-in song list.",error);}
@@ -613,7 +610,7 @@ async function loadMusicFolderPlaylist(){
 const testRoomMusic=new Audio();
 testRoomMusic.crossOrigin="anonymous";
 testRoomMusic.loop=false;
-let musicTrackIndex=0;
+let musicTrackIndex=0,musicTrackNames=["Blunt Blank - Empty D usse (Feat. Twizzy808s)","Blunt Blank Snacks & Unc Da Great - Whole Team","Blunt Blank Sad"];
 // Web Audio gain fixes HTMLMediaElement.volume, which mobile Safari may ignore.
 const musicAudioContext=new (window.AudioContext||window.webkitAudioContext)();
 const musicSourceNode=musicAudioContext.createMediaElementSource(testRoomMusic);
@@ -622,11 +619,11 @@ musicGainNode.gain.value=.08;
 musicSourceNode.connect(musicGainNode);
 musicGainNode.connect(musicAudioContext.destination);
 const musicToggle=document.querySelector("#musicToggle");
-const musicSelect=document.querySelector("#musicSelect");
+const nowPlaying=document.querySelector("#nowPlaying");
 const musicVolumeSlider=document.querySelector("#musicVolume");
 const musicVolumeValue=document.querySelector("#musicVolumeValue");
 let musicEnabled=musicToggle.checked;
-function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(musicSelect)musicSelect.value=String(musicTrackIndex);if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
+function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(nowPlaying)nowPlaying.textContent="NOW PLAYING: "+(musicTrackNames[musicTrackIndex]||"ShooterLand Music");if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
 function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
 loadMusicFolderPlaylist();
@@ -635,7 +632,7 @@ window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true
 window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
 window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
 musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(musicEnabled)startTestRoomMusic();else testRoomMusic.pause();});
-musicSelect.addEventListener("change",e=>playTestRoomTrack(Number(e.target.value),true));
+
 document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
 document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
 function setMusicVolume(){const v=Number(musicVolumeSlider.value);musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
