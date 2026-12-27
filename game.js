@@ -801,6 +801,36 @@ for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]
  warmPart(new THREE.BoxGeometry(.08,1.25,.16),warmGoldMat,x,3.1,-11.38);
  warmPart(new THREE.BoxGeometry(1.45,.08,.16),warmGoldMat,x,4.08,-11.38);
 }
+// SHOOTING RANGE EXPANSION: long firing lanes, bullseye boards, distance markers, and a dodge-obstacle course.
+const rangeTargetMat=new THREE.MeshStandardMaterial({color:0xf2f4f7,roughness:.85});
+const rangeBlackMat=new THREE.MeshStandardMaterial({color:0x10151c,roughness:.72});
+const rangeRedMat=new THREE.MeshStandardMaterial({color:0xd92735,emissive:0x5b0610,emissiveIntensity:.22});
+const rangeGoldMat=new THREE.MeshStandardMaterial({color:0xffd45a,emissive:0x6a4100,emissiveIntensity:.28});
+const rangeBlueMat=new THREE.MeshStandardMaterial({color:0x38c9f3,emissive:0x07516e,emissiveIntensity:.55});
+function rangePiece(geo,mat,x,y,z){return warmPart(geo,mat,x,y,z);}
+for(const x of [-6.5,-3.25,0,3.25,6.5]){
+ rangePiece(new THREE.BoxGeometry(.42,1.35,.16),rangeBlackMat,x,3.15,-8.65);
+ rangePiece(new THREE.BoxGeometry(.34,1.25,.08),rangeTargetMat,x,3.15,-8.54);
+ for(const [r,mat] of [[.48,rangeBlackMat],[.34,rangeRedMat],[.2,rangeGoldMat],[.09,rangeRedMat]]){
+  const ring=rangePiece(new THREE.CylinderGeometry(r,r,.035,32),mat,x,3.15,-8.47);ring.rotation.x=Math.PI/2;
+ }
+ rangePiece(new THREE.BoxGeometry(.08,1.7,.08),rangeBlueMat,x,2.15,-8.65);
+ rangePiece(new THREE.BoxGeometry(.55,.08,.08),rangeBlueMat,x,2.3,-8.65);
+}
+for(const x of [-5,-1.7,1.7,5])rangePiece(new THREE.BoxGeometry(.045,.62,16),warmTrimMat,x,1.15,0);
+for(const z of [-7,-5,-3,0,3,5,7])rangePiece(new THREE.BoxGeometry(16,.025,.06),z===-7?rangeGoldMat:rangeBlueMat,0,.035,z);
+for(const [x,z,w,h] of [[-3,-2,1.1,.45],[2.8,-.8,1.2,.5],[-1.8,1.1,.9,.65],[3.4,2.6,.8,.55]]){
+ rangePiece(new THREE.BoxGeometry(w,h,.28),rangeBlackMat,x,h/2,z);
+ rangePiece(new THREE.BoxGeometry(w*.82,.045,.3),rangeGoldMat,x,h+.025,z);
+}
+for(const [x,z] of [[-4,0],[-2,2],[0,-1],[2,1],[4,-2]]){
+ rangePiece(new THREE.CylinderGeometry(.11,.16,.95,12),rangeBlueMat,x,.48,z);
+ rangePiece(new THREE.SphereGeometry(.16,12,8),rangeGoldMat,x,1,z);
+}
+for(const z of [-7.7,7.7])for(const x of [-6,0,6]){
+ rangePiece(new THREE.BoxGeometry(1.1,.5,.12),rangeBlackMat,x,5.8,z);
+ rangePiece(new THREE.BoxGeometry(.9,.08,.14),rangeGoldMat,x,5.85,z);
+}
 // All wall wording/signage removed from the Loading Room.
 // BLUUNBI wall lettering removed as requested.
 warmupRoom.add(new THREE.HemisphereLight(0xbbeeff,0x101b2a,1.25));
@@ -822,7 +852,7 @@ let warmupSceneReady=false;warmupCompilePromise.then(()=>{warmupSceneReady=true;
 warmupStartedAt=performance.now();
 player.position.set(0,0,0);
 yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
-stageHalfX=18.5;stageHalfZ=18.5;
+stageHalfX=68;stageHalfZ=68; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
 camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);
 masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;
 stageGroups.forEach(g=>g.visible=false);
