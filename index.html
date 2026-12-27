@@ -36,8 +36,7 @@
 (function(){
  const panel=document.getElementById('bootError'),out=document.getElementById('bootErrorText');
  function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
- window.addEventListener('error',function(e){show((e.message||'Script error')+'
-'+(e.filename||'')+':'+(e.lineno||''));});
+ window.addEventListener('error',function(e){show((e.message||'Script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
  window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
  const gameScript=document.querySelector('script[type="module"][src^="./game.js"]');
  if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
