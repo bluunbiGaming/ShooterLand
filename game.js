@@ -314,7 +314,7 @@ bossStages.forEach(cfg=>stageGroups.push(buildBossStage(cfg)));
 let activeStage=-3,stageHalfX=5.5,stageHalfZ=4.5,warmupActive=true,warmupStartedAt=0,groundLockUntil=0;
 const COMPANION_UNLOCK_SAVE="shooterland_boss_companion_unlocks_v1";
 let unlockedBossCompanions=new Set();try{unlockedBossCompanions=new Set(JSON.parse(localStorage.getItem(COMPANION_UNLOCK_SAVE)||"[]"));}catch(e){unlockedBossCompanions=new Set();}
-function companionUnlocked(index){return index>=0&&index<droneCatalog.length; // All companions stay selectable for free testing in the machine.
+function companionUnlocked(index){return index>=0&&index<droneCatalog.length;} // All companions stay selectable for free testing in the machine.
 function registerBossCompanionUnlock(enemy){const rosterIndex=enemy?.userData?.rosterIndex;if(activeStage<0||!enemy?.userData?.boss||bossStages[activeStage]?.roster!==rosterIndex)return;const companion=droneCatalog[activeStage+1];if(!companion||unlockedBossCompanions.has(companion.id))return;unlockedBossCompanions.add(companion.id);try{localStorage.setItem(COMPANION_UNLOCK_SAVE,JSON.stringify([...unlockedBossCompanions]));}catch(e){}if(hint)hint.textContent="BOSS DEFEATED! UNLOCKED COMPANION: "+companion.name+" · now available in the Drone Builder.";}
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 function teleportToStage(index){
