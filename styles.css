@@ -246,3 +246,9 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 /* Reload milestones 4, 14 and 23: small readable one-second words above the phone/drone icon. */
 #reloadPhoneWord{position:absolute;right:0;bottom:calc(100% + 5px);min-width:0;padding:3px 6px;border:1px solid #9feaff;border-radius:5px;background:#041522ed;color:#f4fdff;font:800 9px/1.15 Arial,sans-serif;letter-spacing:.65px;text-align:center;white-space:nowrap;text-shadow:0 0 4px #7deaff;box-shadow:0 0 7px #2ccfff77;opacity:0;visibility:hidden;transform:translateY(3px);pointer-events:none;transition:opacity .12s ease,transform .12s ease,visibility .12s ease;z-index:40}
 #reloadPhoneWord.visible{opacity:1;visibility:visible;transform:translateY(0)}
+
+#settingsPanel #musicVolume{height:36px!important;min-height:36px!important;padding:0!important;touch-action:none!important;cursor:pointer}
+#settingsPanel #musicVolume::-webkit-slider-thumb{width:30px;height:30px;-webkit-appearance:none;appearance:none;border-radius:50%;background:#e6bd60;border:2px solid #fff0bd;box-shadow:0 0 8px #e6bd6070}
+#settingsPanel #musicVolume::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#e6bd60;border:2px solid #fff0bd;box-shadow:0 0 8px #e6bd6070}
+#reloadMilestone{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 48px);transform:translateX(-50%);z-index:42;padding:4px 7px;border:1px solid #3c6578;border-radius:7px;background:#07111cbb;color:#bfefff;font:800 10px/1 Arial,sans-serif;letter-spacing:.3px;opacity:.72;pointer-events:none}
+#reloadMilestone.show{color:#ffe6a3;border-color:#d9ad54;box-shadow:0 0 8px #d9ad5440}
