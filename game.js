@@ -651,7 +651,7 @@ musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(music
 
 document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
 document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
-function setMusicVolume(){const v=Number(musicVolumeSlider.value);if(ensureMusicAudio())musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
+function setMusicVolume(){const v=Number(musicVolumeSlider.value);if(musicGainNode&&musicAudioContext)musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
 musicVolumeSlider.value="8";setMusicVolume();
 musicVolumeSlider.addEventListener("input",setMusicVolume);
 // Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
