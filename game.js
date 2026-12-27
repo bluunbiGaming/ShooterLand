@@ -845,7 +845,7 @@ function updateWarmupRoom(now){
  if(!warmupActive)return;
  const elapsed=Math.max(0,now-warmupStartedAt);
  const remaining=Math.max(0,30-Math.floor(elapsed/1000));
- if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
+ if(elapsed>=10000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-10000)/20000*6,0,6);}else if(elapsed<10000){setSkyBeam(false);player.position.y=0;}
  const count=document.querySelector("#warmupCountdown");
  const progress=document.querySelector("#warmupProgress");
  if(count&&count.textContent!==String(remaining))count.textContent=String(remaining);
