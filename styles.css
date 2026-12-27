@@ -194,7 +194,7 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
  display:grid;place-items:center;margin:4px 0 5px;
  border:2px solid #d9ad54;border-radius:50%;
  background:radial-gradient(circle at 35% 28%,#203c50 0%,#071827 72%);
- color:#ffe6a3;font:800 12px/1 Arial,sans-serif;letter-spacing:0;
+ color:#ffe6a3;font:800 9px/1 Arial,sans-serif;letter-spacing:0;
  text-align:center;opacity:.38;
  box-shadow:0 2px 8px #0008,inset 0 0 0 2px #ffffff12;
 }
@@ -209,7 +209,7 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 
 
 /* Countdown moved from the top HUD to the lower-right side of the left movement stick. */
-#moveZone #reloadPowerTimer{position:absolute!important;right:-44px!important;bottom:42px!important;z-index:8;width:42px!important;height:42px!important;min-height:42px!important;box-sizing:border-box;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:2px solid #d9ad54!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#203c50 0%,#071827 72%)!important;color:#ffe6a3!important;font:800 12px/1 Arial,sans-serif!important;letter-spacing:0!important;text-align:center!important;opacity:.38;box-shadow:0 2px 8px #0008,inset 0 0 0 2px #ffffff12!important;pointer-events:none!important}
+#moveZone #reloadPowerTimer{position:absolute!important;right:-32px!important;bottom:42px!important;z-index:8;width:34px!important;height:34px!important;min-height:34px!important;box-sizing:border-box;display:grid!important;place-items:center!important;margin:0!important;padding:0!important;border:2px solid #d9ad54!important;border-radius:50%!important;background:radial-gradient(circle at 35% 28%,#203c50 0%,#071827 72%)!important;color:#ffe6a3!important;font:800 12px/1 Arial,sans-serif!important;letter-spacing:0!important;text-align:center!important;opacity:.38;box-shadow:0 2px 8px #0008,inset 0 0 0 2px #ffffff12!important;pointer-events:none!important}
 #moveZone #reloadPowerTimer.timer-active{opacity:1;color:#fff!important;text-shadow:0 0 5px #fff,0 0 10px #ff9a28!important;border-color:#ffe08a!important;background:radial-gradient(circle at 35% 28%,#75501a 0%,#201306 75%)!important;box-shadow:0 0 8px #fff7,0 0 16px #ff9b28,inset 0 0 8px #ffb52c66!important;animation:reloadCountdownPulse .65s ease-in-out infinite alternate}
 /* Center the weapon-switch arrows inside their blue button; remove the top-heavy glyph offset. */
 .actions .weaponToggle{display:flex!important;align-items:center!important;justify-content:center!important;padding:0!important;line-height:1!important;font-size:19px!important;}
