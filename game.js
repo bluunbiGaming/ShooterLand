@@ -653,7 +653,7 @@ document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTr
 document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
 function setMusicVolume(){const v=Number(musicVolumeSlider.value);if(musicGainNode&&musicAudioContext)musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
 musicVolumeSlider.value="8";setMusicVolume();
-musicVolumeSlider.addEventListener("input",setMusicVolume);
+musicVolumeSlider.addEventListener("input",()=>{ensureMusicAudio();setMusicVolume();});
 // Phone button is reserved for map travel; machine menus open only by proximity / USE MACHINE.
 window.addEventListener("keydown",e=>{if(e.key.toLowerCase()==="f"&&!machinePanel.classList.contains("open")){let nearest=null,dist=Infinity;for(const m of machineObjects){const p=m.position;const d=Math.hypot(player.position.x-p.x,player.position.z-p.z);if(d<dist){dist=d;nearest=m}}if(nearest&&dist<9){const def=machineStations.find(s=>s.id===nearest.userData.stationId);if(def)openMachine(def)}}});
 
