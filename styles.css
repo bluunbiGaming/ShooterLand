@@ -122,3 +122,8 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 
 /* Simple now-playing label replaces the song picker; previous/next only. */
 #settingsPanel .nowPlaying{margin:10px 0 8px;padding:11px 9px;background:#101f2c;border:1px solid #456277;border-radius:8px;color:#ffe6a3;font-size:11px;font-weight:900;line-height:1.35;text-align:center;overflow-wrap:anywhere}#settingsPanel .musicButtons{margin-bottom:8px}
+
+/* MULTIACTION MOBILE COMBAT: allow separate simultaneous touch pointers for movement, camera look, held fire and dodge; prevent browser gesture cancellation/scroll stealing. */
+#controls,#moveZone,#lookZone,#shoot,#dodgeL,#dodgeR,.actions button{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent}
+#moveZone,#lookZone,.actions{pointer-events:auto!important}
+.actions button{position:relative;z-index:3}
