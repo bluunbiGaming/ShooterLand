@@ -857,15 +857,15 @@ for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x174a70,.42,16);lamp
 warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
 // Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
 const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x030509,roughness:.94,metalness:.02}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
-// Three sweeping Batman-style spotlights, soft floor pools, and subtle visible light shafts.
+// One smaller Batman-style search spotlight, with a soft floor pool and visible light shaft.
 const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.72)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.34)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.12)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
 const warmSpotRigs=[];
-for(let i=0;i<3;i++){
- const spot=new THREE.SpotLight(i===1?0xd9ecff:0x8dbde8,i===1?520:390,110,Math.PI/5.2,.88,1.35);spot.position.set((i-1)*5,19,-8);spot.castShadow=i===1;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
+{
+ const spot=new THREE.SpotLight(0xd9ecff,520,110,Math.PI/6,.88,1.35);spot.position.set(0,19,-8);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
  const target=new THREE.Object3D();target.position.set(0,0,0);warmupRoom.add(target);spot.target=target;
- const pool=new THREE.Mesh(new THREE.PlaneGeometry(9.2,9.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:i===1?0xe4f2ff:0x91c9ff,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
- const beam=new THREE.Mesh(new THREE.ConeGeometry(3.35,18,24,1,true),new THREE.MeshBasicMaterial({color:i===1?0xa9d5ff:0x6aa9e8,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
- warmSpotRigs.push({spot,target,pool,beam,phase:i*2.1,index:i});
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(2.65,18,24,1,true),new THREE.MeshBasicMaterial({color:0xa9d5ff,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
+ warmSpotRigs.push({spot,target,pool,beam,phase:0});
 }
 // Keep the player mesh parts casting onto the black floor, including on mobile.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -903,12 +903,13 @@ function updateWarmupRoom(now){
  if(!warmupActive)return;
  const elapsed=Math.max(0,now-warmupStartedAt);
  const remaining=Math.max(0,30-Math.floor(elapsed/1000));
- // Slow overlapping sweeps keep the pools moving across the floor and carry the shadow with them.
+ // Sweep in a searching pattern around the player, then smoothly keep the light centered near them.
  for(const rig of warmSpotRigs){
-  const sweepX=player.position.x/9+Math.sin(now*.00024+rig.phase)*4.6;
-  const sweepZ=player.position.z/9+Math.cos(now*.00019+rig.phase*.8)*4.1;
+  const searchRadius=3.1+1.15*Math.sin(now*.00022+rig.phase);
+  const sweepX=player.position.x/9+Math.sin(now*.00038+rig.phase)*searchRadius;
+  const sweepZ=player.position.z/9+Math.cos(now*.00029+rig.phase)*searchRadius*.72;
   rig.target.position.set(sweepX,0,sweepZ);
-  rig.spot.position.set(sweepX+(rig.index-1)*3.4,18,sweepZ-7.5);
+  rig.spot.position.set(sweepX+Math.sin(now*.00038+rig.phase)*1.5,18,sweepZ-7.5);
   rig.pool.position.set(sweepX,.035,sweepZ);
   rig.pool.material.opacity=.52+.16*Math.sin(now*.0011+rig.phase);
   rig.beam.position.set((rig.spot.position.x+sweepX)*.5,9,(rig.spot.position.z+sweepZ)*.5);
