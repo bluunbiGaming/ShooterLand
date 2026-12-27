@@ -139,6 +139,29 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
   p(new THREE.BoxGeometry(.2,.42,.12),dark,.38,1.08,.18);p(new THREE.BoxGeometry(.1,.3,.08),metal,.38,1.1,.25);p(new THREE.BoxGeometry(.14,.08,.12),glow,.38,1.28,.25);
 }
  }
+ // VISUAL ID PASS: every minion gets a distinct silhouette detail and accent, while preserving its faction/type.
+ if(!boss){
+  const minionNames=enemyRoster.flatMap(row=>row[3]);
+  const variant=Math.max(0,minionNames.indexOf(name))%5;
+  const accentColors=[0x43e6ff,0xff5a7d,0xa5ff42,0xffc34d,0xb68cff];
+  const accent=new THREE.MeshStandardMaterial({color:accentColors[variant],emissive:accentColors[variant],emissiveIntensity:.48,metalness:.35,roughness:.38});
+  if(variant===0){horn(-.42,2.18,.02,.55,.15,accent,-.45);horn(.42,2.18,.02,.55,.15,accent,.45);p(new THREE.BoxGeometry(.52,.16,.12),accent,0,1.72,.38);}
+  else if(variant===1){p(new THREE.BoxGeometry(.62,.62,.22),accent,-.58,1.45,.04);p(new THREE.BoxGeometry(.62,.62,.22),dark,-.58,1.45,-.09);p(new THREE.BoxGeometry(.18,.18,.18),accent,.38,1.72,.08);}
+  else if(variant===2){p(new THREE.SphereGeometry(.19,12,8),accent,0,2.48,.02);for(let side of [-1,1])horn(side*.34,2.2,.02,.42,.1,accent,side*.35);p(new THREE.BoxGeometry(.42,.1,.16),accent,0,1.08,.36);}
+  else if(variant===3){for(let side of [-1,1]){p(new THREE.ConeGeometry(.22,.58,8),accent,side*.48,1.78,.02,1,1,1).rotation.z=side*.5;limb(side*.55,1.22,.04,.4,.13,accent,side*.22);}p(new THREE.SphereGeometry(.13,12,8),accent,0,2.38,-.05);}
+  else {p(new THREE.BoxGeometry(.28,.72,.16),accent,0,1.42,.42);p(new THREE.SphereGeometry(.16,12,8),accent,-.42,1.85,.08);p(new THREE.SphereGeometry(.16,12,8),accent,.42,1.85,.08);for(let k=0;k<3;k++)horn((k-1)*.2,2.28,.04,.32,.08,accent,(k-1)*.4);}
+ }
+ // Boss identification marker: bright gold star floating clearly above the boss's head.
+ if(boss){
+  const badgeCanvas=document.createElement("canvas");badgeCanvas.width=256;badgeCanvas.height=256;
+  const bc=badgeCanvas.getContext("2d");bc.clearRect(0,0,256,256);bc.font="bold 210px Arial";bc.textAlign="center";bc.textBaseline="middle";
+  bc.shadowColor="#ffbf27";bc.shadowBlur=30;bc.fillStyle="#ffd34e";bc.strokeStyle="#fff3b0";bc.lineWidth=8;bc.strokeText("★",128,132);bc.fillText("★",128,132);
+  const badgeTex=new THREE.CanvasTexture(badgeCanvas);badgeTex.colorSpace=THREE.SRGBColorSpace;
+  const bossBadge=new THREE.Mesh(new THREE.PlaneGeometry(2.4,2.4),new THREE.MeshBasicMaterial({map:badgeTex,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+  bossBadge.position.set(0,13.65,0);bossBadge.rotation.y=Math.PI;g.add(bossBadge);
+  const badgeGlow=new THREE.Mesh(new THREE.TorusGeometry(.9,.055,8,32),new THREE.MeshBasicMaterial({color:0xffc52b}));
+  badgeGlow.position.set(0,13.65,0);g.add(badgeGlow);
+ }
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?15:3.6,0);tag.rotation.y=Math.PI;g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?14.1:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
 const rosterGroups=[];enemyRoster.forEach((f,i)=>{const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;f[3].forEach((n,j)=>{const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];group.push(minion)});rosterGroups.push(group);});
