@@ -733,23 +733,36 @@ document.querySelector("#generalTab").addEventListener("click",()=>{document.que
 document.querySelector("#musicTab").addEventListener("click",()=>{document.querySelector("#generalSettings").hidden=true;document.querySelector("#musicSettings").hidden=false;document.querySelector("#musicTab").classList.add("active");document.querySelector("#generalTab").classList.remove("active");});
 
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
-// Dedicated background track for the player mechanics test room. Start/resume only after a
-// real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
-let testRoomPlaylist=[
-"./music/Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3",
-"./music/Blunt%20Blank%20Snacks%20%26%20Unc%20Da%20Great%20-%20Whole%20Team.mp3",
-"./music/BluntBlankSad.mp3"
+// Music for the player mechanics test room. Start/resume only after a real user gesture
+// so mobile Safari permits playback. Keep music separate from SFX mute.
+const rootRepoTracks=[
+ ["Gang Gang Bitches","./Gang%20Gang%20Bitches.mp3"],
+ ["Money Yay","./MoneyYay%203.mp3"],
+ ["Promise (Trapp Beatz Mix)","./Promise_Trapp_Beatz_Mix_%202.mp3"],
+ ["Real Cash","./Real%20Cash%202.mp3"]
 ];
-// Read the public GitHub music/ folder at runtime so new MP3 uploads are listed automatically.
+let testRoomPlaylist=[
+ "./music/Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3",
+ "./music/Blunt%20Blank%20Snacks%20%26%20Unc%20Da%20Great%20-%20Whole%20Team.mp3",
+ "./music/BluntBlankSad.mp3",
+ ...rootRepoTracks.map(track=>track[1])
+];
+let musicTrackNames=[
+ "Blunt Blank - Empty D'usse (Feat. Twizzy808s)",
+ "Blunt Blank Snacks & Unc Da Great - Whole Team",
+ "Blunt Blank Sad",
+ ...rootRepoTracks.map(track=>track[0])
+];
+// Auto-read the music/ folder and keep the four existing root-level tracks in the playlist too.
 async function loadMusicFolderPlaylist(){
  try{
   const response=await fetch("https://api.github.com/repos/bluunbiGaming/ShooterLand/contents/music?ref=main",{cache:"no-store"});
   if(!response.ok)throw new Error("GitHub music folder listing unavailable");
   const files=await response.json();
-  const mp3s=files.filter(file=>file.type==="file"&&/\\.mp3$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  const mp3s=files.filter(file=>file.type==="file"&&/\.mp3$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name));
   if(!mp3s.length)return;
-  testRoomPlaylist=mp3s.map(file=>file.download_url);
-  musicTrackNames=mp3s.map(file=>file.name.replace(/\.mp3$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim());
+  testRoomPlaylist=[...mp3s.map(file=>file.download_url),...rootRepoTracks.map(track=>track[1])];
+  musicTrackNames=[...mp3s.map(file=>file.name.replace(/\.mp3$/i,"").replace(/[_-]+/g," ").replace(/\s+/g," ").trim()),...rootRepoTracks.map(track=>track[0])];
   musicTrackIndex=Math.min(musicTrackIndex,testRoomPlaylist.length-1);
   playTestRoomTrack(musicTrackIndex,false);
  }catch(error){console.warn("Auto music folder scan failed; using built-in song list.",error);}
