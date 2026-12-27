@@ -582,11 +582,29 @@ document.querySelector("#musicTab").addEventListener("click",()=>{document.query
 document.querySelector("#soundToggle").addEventListener("change",e=>{volumeOn=e.target.checked});
 // Dedicated background track for the player mechanics test room. Start/resume only after a
 // real user gesture so mobile Safari permits playback; music stays independent from SFX mute.
-const testRoomPlaylist=[
+let testRoomPlaylist=[
 "./music/Blunt%20Blank%20-%20Empty%20D'usse%20(Feat.%20Twizzy808s)_.mp3",
 "./music/Blunt%20Blank%20Snacks%20%26%20Unc%20Da%20Great%20-%20Whole%20Team.mp3",
 "./music/BluntBlankSad.mp3"
 ];
+// Read the public GitHub music/ folder at runtime so new MP3 uploads are listed automatically.
+async function loadMusicFolderPlaylist(){
+ try{
+  const response=await fetch("https://api.github.com/repos/bluunbiGaming/ShooterLand/contents/music?ref=main",{cache:"no-store"});
+  if(!response.ok)throw new Error("GitHub music folder listing unavailable");
+  const files=await response.json();
+  const mp3s=files.filter(file=>file.type==="file"&&/\\.mp3$/i.test(file.name)).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!mp3s.length)return;
+  testRoomPlaylist=mp3s.map(file=>file.download_url);
+  musicSelect.replaceChildren(...mp3s.map((file,index)=>{
+   const option=document.createElement("option");option.value=String(index);
+   option.textContent=file.name.replace(/\\.mp3$/i,"").replace(/[_-]+/g," ").replace(/\\s+/g," ").trim();
+   return option;
+  }));
+  musicTrackIndex=Math.min(musicTrackIndex,testRoomPlaylist.length-1);
+  playTestRoomTrack(musicTrackIndex,false);
+ }catch(error){console.warn("Auto music folder scan failed; using built-in song list.",error);}
+}
 const testRoomMusic=new Audio();
 testRoomMusic.loop=false;testRoomMusic.volume=.08;
 let musicTrackIndex=0;
