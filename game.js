@@ -187,21 +187,21 @@ function buildEnemyRosterModels(){
  enemyModelsBuilt=true;
  // Keep the loading room lightweight: construct the full boss/minion/165-troop lineup only when a combat map is entered.
  enemyRoster.forEach((f,i)=>{
-  const factionRowZ=-120+i*24,group=[spawnTestEnemy(f[0],f[1],f[2],-150,factionRowZ,true)];
+  const factionRowZ=-34+i*6.8,group=[spawnTestEnemy(f[0],f[1],f[2],-20.5,factionRowZ,true)];
   group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
   f[3].forEach((n,j)=>{
-   const minion=spawnTestEnemy(n,f[1],f[2],-124+j*14,factionRowZ,false,1+j*.65);
+   const minion=spawnTestEnemy(n,f[1],f[2],-14.5+j*2.4,factionRowZ,false,1+j*.65);const minionLabel=minion.getObjectByName("enemyNameLabel");if(minionLabel)minionLabel.position.y=3.6+(j%3)*1.4;
    minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
    minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
    minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
-   // Shooting Test Room inspection formation: 11 faction rows, with all 15 troops side-by-side in each row.
-   // Every faction/general/role gets its own position so the 165 models never stack on top of one another.
-   const generalSlot=j,armyStartX=-35+generalSlot*25,armyRowZ=factionRowZ;
+   // Compact inspection formation: five general columns, with Regular, Specialist, and Heavy troops in close, separate lanes.
+   // 2.4-unit column spacing, 1.7-unit role-lane spacing, and 6.8-unit faction rows keep the models shoulder-close without intersecting.
+   const generalSlot=j,armyStartX=-1.9+generalSlot*2.4,armyRowZ=factionRowZ;
    const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
    const army=roleSpecs.map((spec,roleIndex)=>{
-    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX,armyRowZ+(roleIndex-1)*4.2,false,spec.scale);
+    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX,armyRowZ+(roleIndex-1)*1.7,false,spec.scale);
     troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
-    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=true;troop.userData.bossCommander=f[0];
+    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel){nameLabel.visible=true;nameLabel.position.y=3.6+(j%3)*1.4+roleIndex*.42;}troop.userData.bossCommander=f[0];
     troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
     // Role-specific armor silhouettes while retaining the originating faction's base model and colors.
     const roleMat=new THREE.MeshStandardMaterial({color:spec.accent,metalness:roleIndex===1?.62:.42,roughness:roleIndex===2?.34:.58});
