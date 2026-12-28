@@ -277,48 +277,114 @@ const bossStages=[
  {name:"BLACK KNIGHT — OBSIDIAN CASTLE THRONE",boss:"BLACK KNIGHT",roster:10,theme:"castle",floor:0x20222a,wall:0x101117,accent:0xb9c3d4}
 ];
 
-// MASTER MAP: one continuous open world with connected themed districts.
-// The original Shooting Test Range remains a separate, protected developer room.
+// MASTER MAP — large connected campaign world. DEV-00 Shooting Test Room stays separate and protected.
 const masterMap=new THREE.Group();scene.add(masterMap);masterMap.visible=false;
-const worldGround=new THREE.Mesh(new THREE.PlaneGeometry(900,700),new THREE.MeshStandardMaterial({color:0x24382b,roughness:.96}));worldGround.rotation.x=-Math.PI/2;worldGround.position.y=-.08;worldGround.receiveShadow=true;masterMap.add(worldGround);
-const roadMat=new THREE.MeshStandardMaterial({color:0x242a30,roughness:.86}),roadLine=new THREE.MeshStandardMaterial({color:0xd5c58b,emissive:0x514326,emissiveIntensity:.18}),curbMat=new THREE.MeshStandardMaterial({color:0x8a9399,roughness:.8});
-function worldRoad(w,d,x,z){const r=new THREE.Mesh(new THREE.BoxGeometry(w,.12,d),roadMat);r.position.set(x,.015,z);r.receiveShadow=true;masterMap.add(r);if(d>w){for(let zz=-d/2+10;zz<d/2;zz+=18){const line=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,5),roadLine);line.position.set(x,.09,z+zz);masterMap.add(line)}}else{for(let xx=-w/2+10;xx<w/2;xx+=18){const line=new THREE.Mesh(new THREE.BoxGeometry(5,.02,.18),roadLine);line.position.set(x+xx,.09,z);masterMap.add(line)}}}
-worldRoad(820,22,0,0);worldRoad(22,680,0,0);worldRoad(760,18,0,-180);worldRoad(760,18,0,180);worldRoad(18,560,-260,0);worldRoad(18,560,260,0);
-function worldBox(geo,mat,x,y,z){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;masterMap.add(o);return o}
-function districtLabel(txt,x,z,color){const c=document.createElement("canvas");c.width=768;c.height=128;const q=c.getContext("2d");q.fillStyle="#07111ee8";q.fillRect(0,0,768,128);q.strokeStyle="#"+color.toString(16).padStart(6,"0");q.lineWidth=8;q.strokeRect(5,5,758,118);q.fillStyle="#fff";q.font="bold 42px Arial";q.textAlign="center";q.textBaseline="middle";q.fillText(txt,384,64);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(42,7),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide}));m.position.set(x,18,z);masterMap.add(m)}
+const worldGround=new THREE.Mesh(new THREE.PlaneGeometry(1800,1400),new THREE.MeshStandardMaterial({color:0x344532,roughness:.98}));worldGround.rotation.x=-Math.PI/2;worldGround.position.y=-.09;worldGround.receiveShadow=true;masterMap.add(worldGround);
+const roadMat=new THREE.MeshStandardMaterial({color:0x252b31,roughness:.9}),roadLine=new THREE.MeshStandardMaterial({color:0xd6c58c,emissive:0x514326,emissiveIntensity:.16}),curbMat=new THREE.MeshStandardMaterial({color:0x899197,roughness:.85});
+const worldMats={
+ stone:new THREE.MeshStandardMaterial({color:0x666d70,roughness:.9}),darkStone:new THREE.MeshStandardMaterial({color:0x303840,roughness:.92}),
+ glass:new THREE.MeshStandardMaterial({color:0x3d8397,metalness:.55,roughness:.24,emissive:0x102d38}),
+ metal:new THREE.MeshStandardMaterial({color:0x87949c,metalness:.72,roughness:.32}),wood:new THREE.MeshStandardMaterial({color:0x60442e,roughness:.95}),
+ leaf:new THREE.MeshStandardMaterial({color:0x245b35,roughness:1}),bark:new THREE.MeshStandardMaterial({color:0x493629,roughness:1}),
+ lava:new THREE.MeshStandardMaterial({color:0xff4b16,emissive:0x9b2107,emissiveIntensity:1.2,roughness:.4}),
+ crystal:new THREE.MeshStandardMaterial({color:0xb96aff,emissive:0x6321a5,emissiveIntensity:.7,metalness:.25,roughness:.25}),
+ gold:new THREE.MeshStandardMaterial({color:0xc6a75e,metalness:.62,roughness:.3}),
+ red:new THREE.MeshStandardMaterial({color:0x873743,roughness:.86}),blue:new THREE.MeshStandardMaterial({color:0x345c91,roughness:.86}),
+ green:new THREE.MeshStandardMaterial({color:0x435c2d,roughness:.9}),alien:new THREE.MeshStandardMaterial({color:0x31c9bb,emissive:0x12645c,emissiveIntensity:.65,metalness:.55,roughness:.28})
+};
+function worldBox(geo,mat,x,y,z,rx=0,ry=0,rz=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=true;o.receiveShadow=true;masterMap.add(o);return o}
+function worldRoad(w,d,x,z){const r=worldBox(new THREE.BoxGeometry(w,.14,d),roadMat,x,.015,z);if(d>w){for(let zz=-d/2+12;zz<d/2;zz+=22)worldBox(new THREE.BoxGeometry(.2,.025,6),roadLine,x,.095,z+zz)}else{for(let xx=-w/2+12;xx<w/2;xx+=22)worldBox(new THREE.BoxGeometry(6,.025,.2),roadLine,x+xx,.095,z)}return r}
+function districtLabel(txt,x,z,color){const c=document.createElement("canvas");c.width=900;c.height=140;const q=c.getContext("2d");q.fillStyle="#07111ef0";q.fillRect(0,0,900,140);q.strokeStyle="#"+color.toString(16).padStart(6,"0");q.lineWidth=8;q.strokeRect(5,5,890,130);q.fillStyle="#fff";q.font="bold 42px Arial";q.textAlign="center";q.textBaseline="middle";q.fillText(txt,450,70);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.Mesh(new THREE.PlaneGeometry(54,8.4),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.DoubleSide,depthWrite:false}));m.position.set(x,26,z);masterMap.add(m)}
+function worldTree(x,z,size=1){worldBox(new THREE.CylinderGeometry(.9*size,1.35*size,9*size,7),worldMats.bark,x,4.5*size,z);worldBox(new THREE.ConeGeometry(6.2*size,13*size,7),worldMats.leaf,x,13*size,z);worldBox(new THREE.ConeGeometry(4.7*size,10*size,7),worldMats.leaf,x,19*size,z)}
+function worldBuilding(x,z,w,d,h,mat=worldMats.stone,windows=true){worldBox(new THREE.BoxGeometry(w,h,d),mat,x,h/2,z);worldBox(new THREE.BoxGeometry(w+1,.8,d+1),worldMats.darkStone,x,h+.4,z);if(windows){for(let y=4;y<h-1;y+=5)for(let xx=-w/2+3;xx<w/2-1;xx+=6)worldBox(new THREE.BoxGeometry(2.2,2.1,.16),worldMats.glass,x+xx,y,z+d/2+.1)}}
+function worldArch(x,z,color=0xc2cbd0,w=20,h=17){const mat=new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.6});worldBox(new THREE.BoxGeometry(4,h,4),mat,x-w/2+2,h/2,z);worldBox(new THREE.BoxGeometry(4,h,4),mat,x+w/2-2,h/2,z);worldBox(new THREE.BoxGeometry(w,4,4),mat,x,h-2,z);worldBox(new THREE.BoxGeometry(w-5,1.2,.6),new THREE.MeshStandardMaterial({color:0x17212b,emissive:color,emissiveIntensity:.18}),x,h-4,z-2.2)}
+function worldPath(x1,z1,x2,z2,width=8,mat=roadMat){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);worldBox(new THREE.BoxGeometry(width,.1,len),mat,(x1+x2)/2,.04,(z1+z2)/2,0,Math.atan2(dx,dz),0)}
+// A central road hub links three east-west boulevards and three north-south routes.
+worldRoad(1740,24,0,0);worldRoad(1740,20,0,-470);worldRoad(1740,20,0,470);
+worldRoad(22,1320,0,0);worldRoad(18,1320,-420,0);worldRoad(18,1320,420,0);
+worldRoad(18,1320,-840,0);worldRoad(18,1320,840,0);
+const hubMat=new THREE.MeshStandardMaterial({color:0x1c2931,metalness:.35,roughness:.5});
+worldBox(new THREE.CylinderGeometry(40,44,.5,32),hubMat,0,.2,0);
+worldBox(new THREE.CylinderGeometry(26,26,.25,32),new THREE.MeshStandardMaterial({color:0x36a9c8,emissive:0x12566c,emissiveIntensity:.5}),0,.58,0);
+worldBox(new THREE.CylinderGeometry(2,2,18,12),new THREE.MeshStandardMaterial({color:0x91eaff,emissive:0x39bfe8,emissiveIntensity:1}),0,9.5,0);
+districtLabel("MASTER MAP · CENTRAL CROSSROADS",0,48,0x35c9e7);
 const districts=[
- {name:"CITY DISTRICT",x:-170,z:-100,c:0x42a5f5,theme:"city"},
- {name:"BLOOD RED BLOCK",x:170,z:-100,c:0xd74758,theme:"red"},
- {name:"CRIP BLUE BLOCK",x:-170,z:100,c:0x3979d8,theme:"blue"},
- {name:"FOREST & WOLF GROVE",x:170,z:100,c:0x4e9b55,theme:"forest"},
- {name:"CHEF'S KITCHEN QUARTER",x:-360,z:-100,c:0xffc66d,theme:"kitchen"},
- {name:"WITCH SANCTUM",x:360,z:-100,c:0xb46ae2,theme:"witch"},
- {name:"DRAGON CAVE RIDGE",x:-360,z:100,c:0xe66a36,theme:"cave"},
- {name:"ALIEN REACTOR ZONE",x:360,z:100,c:0x39d5cf,theme:"alien"},
- {name:"STUDIO SOUNDSTAGE",x:-170,z:-280,c:0x41b5ce,theme:"studio"},
- {name:"BLACK KNIGHT CASTLE",x:170,z:280,c:0xa9b5c7,theme:"castle"},
- {name:"GIANT ROACH NEST",x:170,z:-280,c:0x9bb34a,theme:"roach"},
- {name:"TYCOON BUSINESS PLAZA",x:-170,z:280,c:0xc7b56b,theme:"office"}
+ {id:"01",name:"METRO CITY",x:-600,z:-400,c:0x42a5f5,theme:"city"},
+ {id:"02",name:"CHEF'S KITCHEN KINGDOM",x:-200,z:-400,c:0xffc66d,theme:"kitchen"},
+ {id:"03",name:"MOONFANG FOREST",x:200,z:-400,c:0x65b56a,theme:"forest"},
+ {id:"04",name:"DRAGONFIRE MOUNTAINS",x:600,z:-400,c:0xe66a36,theme:"dragon"},
+ {id:"05",name:"WITCHWOOD HOLLOW",x:-600,z:0,c:0xb46ae2,theme:"witch"},
+ {id:"06",name:"TYCOON HEIGHTS",x:-200,z:0,c:0xc7b56b,theme:"office"},
+ {id:"07",name:"SOUNDWAVE DISTRICT",x:200,z:0,c:0x41b5ce,theme:"studio"},
+ {id:"08",name:"CRIP CITY · BLUE BLOCK",x:600,z:0,c:0x3979d8,theme:"blue"},
+ {id:"09",name:"BLOODSTONE DISTRICT",x:-600,z:400,c:0xd74758,theme:"red"},
+ {id:"10",name:"THE ROACH UNDERGROUND",x:-200,z:400,c:0x9bb34a,theme:"roach"},
+ {id:"11",name:"ALIEN RIFTLANDS",x:200,z:400,c:0x39d5cf,theme:"alien"},
+ {id:"12",name:"BLACK KNIGHT DOMINION",x:600,z:400,c:0xa9b5c7,theme:"castle"}
 ];
-const zoneMat={city:0x68727c,red:0x4b262c,blue:0x243b59,forest:0x214a2b,kitchen:0x6b6554,witch:0x352643,cave:0x514034,alien:0x214b4b,studio:0x263d49,castle:0x343b45,roach:0x3c4628,office:0x4b4e4f};
-districts.forEach((d,i)=>{
- const pad=new THREE.Mesh(new THREE.BoxGeometry(150,.18,130),new THREE.MeshStandardMaterial({color:zoneMat[d.theme],roughness:.94}));pad.position.set(d.x,.01,d.z);pad.receiveShadow=true;masterMap.add(pad);
- districtLabel(d.name,d.x,d.z-50,d.c);
- const accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.12,roughness:.65});
- for(let k=0;k<8;k++){
-  const x=d.x+(k%4-1.5)*30,z=d.z+(Math.floor(k/4)-.5)*54;
-  if(d.theme==="forest"){worldBox(new THREE.CylinderGeometry(1.5,2.3,14,7),new THREE.MeshStandardMaterial({color:0x493629}),x,7,z);worldBox(new THREE.ConeGeometry(9,18,7),new THREE.MeshStandardMaterial({color:0x1d6338}),x,19,z)}
-  else if(d.theme==="cave"){worldBox(new THREE.ConeGeometry(8,20,7),new THREE.MeshStandardMaterial({color:0x514034}),x,10,z)}
-  else if(d.theme==="witch"){worldBox(new THREE.ConeGeometry(6,18,6),new THREE.MeshStandardMaterial({color:0x251b31}),x,9,z);worldBox(new THREE.OctahedronGeometry(2.5),accent,x,5,z)}
-  else if(d.theme==="kitchen"){worldBox(new THREE.BoxGeometry(18,3,8),new THREE.MeshStandardMaterial({color:0xb5bdc4,metalness:.5,roughness:.4}),x,1.6,z)}
-  else if(d.theme==="alien"){worldBox(new THREE.CylinderGeometry(4,6,12,10),new THREE.MeshStandardMaterial({color:0x283f48,metalness:.65}),x,6,z);worldBox(new THREE.TorusGeometry(4,.35,8,16),accent,x,12,z)}
-  else if(d.theme==="castle"){worldBox(new THREE.BoxGeometry(9,20,9),new THREE.MeshStandardMaterial({color:0x555f6d}),x,10,z);worldBox(new THREE.ConeGeometry(6,10,5),new THREE.MeshStandardMaterial({color:0x202631}),x,25,z)}
-  else{const h=8+(k%3)*7;worldBox(new THREE.BoxGeometry(16,h,14),new THREE.MeshStandardMaterial({color:zoneMat[d.theme],roughness:.8}),x,h/2,z);for(let wy=3;wy<h;wy+=4)worldBox(new THREE.BoxGeometry(3,.7,.1),accent,x,wy,z+7.06)}
+const zoneColors={city:0x586a79,kitchen:0x77766d,forest:0x25452b,dragon:0x514037,witch:0x342543,office:0x4b535a,studio:0x263d49,blue:0x253b5d,red:0x4b262e,roach:0x3c4628,alien:0x214b4b,castle:0x343b45};
+districts.forEach((d,index)=>{
+ const x=d.x,z=d.z,accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.16,metalness:.25,roughness:.55});
+ // Raised, textured district footprint and a direct road spur to the connected street grid.
+ worldBox(new THREE.BoxGeometry(250,.28,220),new THREE.MeshStandardMaterial({color:zoneColors[d.theme],roughness:.96}),x,.02,z);
+ worldPath(x,z+112,x,z+165,10,roadMat);worldPath(x-125,z,x-165,z,8,roadMat);
+ for(const side of [-1,1]){worldBox(new THREE.BoxGeometry(2,.3,205),curbMat,x+side*126,.2,z);worldBox(new THREE.BoxGeometry(235,.3,2),curbMat,x,.2,z+side*111)}
+ worldArch(x,z+82,d.c,28,19);
+ districtLabel(d.id+" · "+d.name,x,z-96,d.c);
+ // A distinct landmark and surrounding usable-looking routes/structures for every biome.
+ if(d.theme==="city"){
+  worldRoad(190,16,x,z+35);for(let k=0;k<7;k++){const bx=x-88+(k%4)*58,bz=z-48+Math.floor(k/4)*70;worldBuilding(bx,bz,30,28,22+(k%3)*14,k%2?worldMats.stone:worldMats.darkStone,true);worldBox(new THREE.BoxGeometry(12,1,8),worldMats.gold,bx,2,bz+18)}
+  worldBox(new THREE.BoxGeometry(100,2,10),worldMats.metal,x,z*0+10,z-8);worldBox(new THREE.BoxGeometry(100,2,10),worldMats.metal,x,10,z-8);
+  worldBox(new THREE.BoxGeometry(5,20,5),worldMats.metal,x-46,0,z-8);worldBox(new THREE.BoxGeometry(5,20,5),worldMats.metal,x+46,0,z-8);
+ }else if(d.theme==="kitchen"){
+  worldBuilding(x,z-18,94,62,22,worldMats.metal,false);worldBox(new THREE.BoxGeometry(84,3,4),worldMats.darkStone,x,3,z+14);
+  for(let k=0;k<5;k++){const ox=x-38+k*19;worldBox(new THREE.BoxGeometry(13,13,3),worldMats.darkStone,ox,7,z+13);worldBox(new THREE.BoxGeometry(9,8,.5),new THREE.MeshStandardMaterial({color:0xff9b35,emissive:0xd34c0d,emissiveIntensity:.8}),ox,6,z+11.3);worldBox(new THREE.BoxGeometry(15,2,12),worldMats.metal,ox,1,z-56)}
+  for(let k=0;k<5;k++)worldBox(new THREE.CylinderGeometry(2,2,.5,12),worldMats.gold,x-40+k*20,.8,z+62);
+  worldBox(new THREE.BoxGeometry(16,12,12),worldMats.wood,x-100,6,z-60);worldBox(new THREE.BoxGeometry(16,12,12),worldMats.wood,x+100,6,z-60);
+ }else if(d.theme==="forest"){
+  for(let k=0;k<22;k++){const a=k*Math.PI*2/22,rad=78+(k%3)*9;worldTree(x+Math.cos(a)*rad,z+Math.sin(a)*rad,.8+(k%3)*.12)}
+  worldBox(new THREE.CylinderGeometry(7,9,24,9),worldMats.wood,x-48,12,z-42);worldBox(new THREE.ConeGeometry(11,12,8),worldMats.darkStone,x-48,30,z-42);
+  worldPath(x-48,z-42,x+8,z+12,6,new THREE.MeshStandardMaterial({color:0x776044}));
+  worldBox(new THREE.CylinderGeometry(20,20,.5,20),worldMats.gold,x+38,.35,z+35);
+ }else if(d.theme==="dragon"){
+  for(const k of [-1,0,1]){worldBox(new THREE.ConeGeometry(64,100,8),worldMats.darkStone,x+k*76,48,z-20+Math.abs(k)*20);worldBox(new THREE.ConeGeometry(42,70,8),worldMats.stone,x+k*76,36,z-20+Math.abs(k)*20)}
+  worldArch(x,z-5,0xff6427,46,30);worldBox(new THREE.BoxGeometry(16,.7,120),worldMats.lava,x-72,.3,z+10);worldBox(new THREE.BoxGeometry(16,.7,120),worldMats.lava,x+72,.3,z+10);
+  worldBox(new THREE.BoxGeometry(18,1,28),worldMats.stone,x,.6,z+68);
+ }else if(d.theme==="witch"){
+  worldBox(new THREE.CylinderGeometry(15,22,48,10),worldMats.darkStone,x,24,z-26);worldBox(new THREE.ConeGeometry(23,24,10),worldMats.crystal,x,60,z-26);
+  for(let k=0;k<11;k++){const a=k*Math.PI*2/11,xx=x+Math.cos(a)*65,zz=z+Math.sin(a)*65;worldBox(new THREE.OctahedronGeometry(5+(k%3)),worldMats.crystal,xx,5+(k%2)*3,zz)}
+  for(let k=0;k<5;k++)worldBox(new THREE.BoxGeometry(18,2,12),worldMats.stone,x-85+k*42,1,z+68);
+ }else if(d.theme==="office"){
+  worldBuilding(x,z-26,62,56,88,worldMats.glass,true);worldBuilding(x-78,z+26,34,36,35,worldMats.stone,true);worldBuilding(x+78,z+26,34,36,46,worldMats.darkStone,true);
+  worldBox(new THREE.BoxGeometry(42,1,30),worldMats.gold,x,89,z-26);worldBox(new THREE.CylinderGeometry(3,3,1,16),worldMats.red,x,90,z-26);
+  for(let k=0;k<4;k++)worldBox(new THREE.BoxGeometry(16,2,10),worldMats.gold,x-80+k*52,1,z+82);
+ }else if(d.theme==="studio"){
+  worldBuilding(x,z-30,108,54,22,worldMats.darkStone,false);for(let k=0;k<6;k++){const sx=x-48+k*19;worldBox(new THREE.BoxGeometry(12,18,5),worldMats.darkStone,sx,9,z+8);worldBox(new THREE.BoxGeometry(8,8,1),accent,sx,9,z+4.8)}
+  for(let k=0;k<4;k++){worldBox(new THREE.BoxGeometry(22,1,16),worldMats.metal,x-70+k*46,1,z+64);worldBox(new THREE.BoxGeometry(4,7,4),worldMats.darkStone,x-70+k*46,4,z+64)}
+ }else if(d.theme==="blue"||d.theme==="red"){
+  const faction=d.theme==="blue"?worldMats.blue:worldMats.red;
+  for(let k=0;k<6;k++){const bx=x-88+(k%3)*88,bz=z-48+Math.floor(k/3)*92;worldBuilding(bx,bz,38,36,24+(k%2)*10,faction,true);worldBox(new THREE.BoxGeometry(22,1,12),worldMats.metal,bx,1,bz+24)}
+  worldBox(new THREE.BoxGeometry(70,1,44),worldMats.darkStone,x,1,z+54);worldBox(new THREE.BoxGeometry(3,12,3),accent,x-28,6,z+54);worldBox(new THREE.BoxGeometry(3,12,3),accent,x+28,6,z+54);
+ }else if(d.theme==="roach"){
+  worldBox(new THREE.TorusGeometry(25,4,10,28),worldMats.metal,x,z*0+5,z-22,Math.PI/2);worldBox(new THREE.CylinderGeometry(24,24,1,24),worldMats.darkStone,x,.2,z-22);
+  for(let k=0;k<5;k++){worldBox(new THREE.CylinderGeometry(3,4,48,10),worldMats.darkStone,x-84+k*42,5,z+58,Math.PI/2,0,0);worldBox(new THREE.TorusGeometry(4,.8,8,16),worldMats.green,x-84+k*42,5,z+34,Math.PI/2)}
+  for(let k=0;k<8;k++)worldBox(new THREE.DodecahedronGeometry(5),worldMats.green,x-80+(k%4)*52,3,z-70+Math.floor(k/4)*25);
+ }else if(d.theme==="alien"){
+  worldBox(new THREE.CylinderGeometry(34,42,2,32),worldMats.darkStone,x,.9,z-18);worldBox(new THREE.TorusGeometry(27,2.4,10,36),worldMats.alien,x,18,z-18,Math.PI/2);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4,xx=x+Math.cos(a)*66,zz=z-18+Math.sin(a)*66;worldBox(new THREE.CylinderGeometry(4,7,24,8),worldMats.alien,xx,12,zz);worldBox(new THREE.SphereGeometry(3,10,8),accent,xx,26,zz)}
+  worldBox(new THREE.BoxGeometry(24,16,18),worldMats.darkStone,x+80,8,z+58);worldBox(new THREE.BoxGeometry(12,7,1),worldMats.alien,x+80,10,z+48);
+ }else if(d.theme==="castle"){
+  for(const side of [-1,1]){worldBox(new THREE.BoxGeometry(18,32,18),worldMats.darkStone,x+side*92,16,z-30);worldBox(new THREE.ConeGeometry(14,18,6),worldMats.stone,x+side*92,41,z-30);worldBox(new THREE.BoxGeometry(18,28,18),worldMats.stone,x+side*92,14,z+70)}
+  worldBox(new THREE.BoxGeometry(94,28,24),worldMats.darkStone,x,14,z-66);worldBox(new THREE.BoxGeometry(68,3,20),worldMats.gold,x,29,z-66);
+  worldBox(new THREE.BoxGeometry(58,40,48),worldMats.stone,x,20,z-5);worldBox(new THREE.ConeGeometry(38,25,4),worldMats.darkStone,x,52,z-5);
+  worldBox(new THREE.BoxGeometry(22,2,12),worldMats.gold,x,1,z+68);
  }
- const marker=new THREE.Mesh(new THREE.CylinderGeometry(3,4,.5,16),accent);marker.position.set(d.x,.3,d.z+35);masterMap.add(marker);
- const beam=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,14,8),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.35}));beam.position.set(d.x,7.3,d.z+35);masterMap.add(beam);
+ // Small themed lamps and route markers make each district readable from the roads.
+ for(const side of [-1,1]){worldBox(new THREE.CylinderGeometry(.7,.9,7,8),worldMats.metal,x+side*112,3.5,z+42);worldBox(new THREE.SphereGeometry(1.4,8,6),accent,x+side*112,7.5,z+42)}
+ const beacon=new THREE.PointLight(d.c,1.15,100);beacon.position.set(x,18,z);masterMap.add(beacon);
 });
-districtLabel("MASTER MAP · CONNECTED OPEN WORLD",0,315,0x35c9e7);
+districtLabel("SHOOTERLAND · 11 BOSS REALMS + METRO CITY",0,650,0x35c9e7);
+
 
 const stageGroups=[];
 const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:emissive?0.65:0});
@@ -407,7 +473,7 @@ function teleportToStage(index){
  activeStage=index;const isMaster=index===-2,isRange=index===-1;masterMap.visible=isMaster;arenaBase.visible=isRange;skyGroup.visible=true;stageGroups.forEach((g,i)=>g.visible=!isMaster&&i===index);machineObjects.forEach(m=>m.visible=isRange);
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isMaster&&i===bossStages[index].roster));if(!isMaster&&!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
- stageHalfX=isMaster?440:(isRange?112:130);stageHalfZ=isMaster?330:(isRange?62:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
+ stageHalfX=isMaster?880:(isRange?112:130);stageHalfZ=isMaster?680:(isRange?62:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=true;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
