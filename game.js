@@ -950,7 +950,7 @@ const warmKey=new THREE.PointLight(0x13263b,.12,20);warmKey.position.set(0,6,0);
 for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x10304a,.10,12);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
 warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
 // Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
-const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x030509,roughness:.94,metalness:.02}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
+const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x000000,roughness:.98,metalness:0}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
 // One smaller Batman-style search spotlight, with a soft floor pool and visible light shaft.
 const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.38)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.20)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.07)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
 const warmSpotRigs=[];
@@ -960,6 +960,23 @@ const warmSpotRigs=[];
  const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
  const beam=new THREE.Mesh(new THREE.ConeGeometry(2.65,18,24,1,true),new THREE.MeshBasicMaterial({color:0x187cff,transparent:true,opacity:.095,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
  warmSpotRigs.push({spot,target,pool,beam,phase:0});
+}
+// Second fixed spotlight from the opposite side: bright clean white, aimed into the loading room.
+{
+ const spot=new THREE.SpotLight(0xffffff,520,125,Math.PI/6,.88,1.35);spot.position.set(0,19,9);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
+ const target=new THREE.Object3D();target.position.set(0,0,0);warmupRoom.add(target);spot.target=target;
+ const whitePool=new THREE.Mesh(new THREE.PlaneGeometry(8.4,8.4),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xffffff,transparent:true,opacity:.23,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));whitePool.rotation.x=-Math.PI/2;whitePool.position.y=.04;warmupRoom.add(whitePool);
+ const whiteBeam=new THREE.Mesh(new THREE.ConeGeometry(2.9,18,24,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));whiteBeam.position.set(0,9,4.5);warmupRoom.add(whiteBeam);
+ warmSpotRigs.push({spot,target,pool:whitePool,beam:whiteBeam,phase:1});
+}
+const warmGoldSteps=[];let warmLastStepIndex=-1;
+function addWarmGoldStep(stepIndex){
+ const mark=new THREE.Group();const gold=new THREE.MeshBasicMaterial({color:0xffd33f,emissive:0xffb900,transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
+ const sole=new THREE.Mesh(new THREE.CircleGeometry(.16,18),gold);sole.scale.set(.72,1.65,1);sole.rotation.x=-Math.PI/2;sole.position.y=.035;mark.add(sole);
+ const toe=new THREE.Mesh(new THREE.CircleGeometry(.105,16),gold);toe.scale.set(1.15,1,1);toe.rotation.x=-Math.PI/2;toe.position.set(0,.036,-.19);mark.add(toe);
+ const side=(stepIndex%2===0?-.2:.2),facing=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+ mark.position.set(player.position.x+Math.cos(yaw)*side+facing.x*.18,.0,player.position.z-Math.sin(yaw)*side+facing.z*.18);mark.rotation.y=yaw;warmupRoom.add(mark);warmGoldSteps.push({mark,material:gold,life:1.15});
+ while(warmGoldSteps.length>12){const old=warmGoldSteps.shift();warmupRoom.remove(old.mark);old.material.dispose();}
 }
 // Keep the player mesh parts casting onto the black floor, including on mobile.
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1002,14 +1019,26 @@ function updateWarmupRoom(now){
   const searchRadius=3.1+1.15*Math.sin(now*.00022+rig.phase);
   const sweepX=player.position.x/9+Math.sin(now*.00038+rig.phase)*searchRadius;
   const sweepZ=player.position.z/9+Math.cos(now*.00029+rig.phase)*searchRadius*.72;
-  rig.target.position.set(sweepX,0,sweepZ);
-  rig.spot.position.set(sweepX+Math.sin(now*.00038+rig.phase)*1.5,18,sweepZ-7.5);
-  rig.pool.position.set(sweepX,.035,sweepZ);
-  rig.pool.material.opacity=.18+.05*Math.sin(now*.0007+rig.phase);
-  rig.beam.position.set((rig.spot.position.x+sweepX)*.5,9,(rig.spot.position.z+sweepZ)*.5);
-  rig.beam.rotation.z=Math.atan2(rig.spot.position.x-sweepX,18);
-  rig.beam.rotation.x=-Math.atan2(rig.spot.position.z-sweepZ,18);
+  if(rig.phase===1){
+   rig.target.position.set(player.position.x*.32,0,player.position.z*.32);
+   rig.spot.position.set(rig.target.position.x,19,rig.target.position.z+9);
+   rig.pool.position.set(rig.target.position.x,.04,rig.target.position.z);
+   rig.pool.material.opacity=.22+.025*Math.sin(now*.00065);
+   rig.beam.position.set(rig.target.position.x,9,rig.target.position.z+4.5);
+   rig.beam.rotation.z=0;rig.beam.rotation.x=-Math.atan2(9,18);
+  }else{
+   rig.target.position.set(sweepX,0,sweepZ);
+   rig.spot.position.set(sweepX+Math.sin(now*.00038+rig.phase)*1.5,18,sweepZ-7.5);
+   rig.pool.position.set(sweepX,.035,sweepZ);
+   rig.pool.material.opacity=.18+.05*Math.sin(now*.0007+rig.phase);
+   rig.beam.position.set((rig.spot.position.x+sweepX)*.5,9,(rig.spot.position.z+sweepZ)*.5);
+   rig.beam.rotation.z=Math.atan2(rig.spot.position.x-sweepX,18);
+   rig.beam.rotation.x=-Math.atan2(rig.spot.position.z-sweepZ,18);
+  }
  }
+ const stepNow=Math.floor(walkPhase/Math.PI);
+ if(Math.abs(moveX)+Math.abs(moveY)>.025&&stepNow!==warmLastStepIndex){warmLastStepIndex=stepNow;addWarmGoldStep(stepNow);}
+ for(let i=warmGoldSteps.length-1;i>=0;i--){const step=warmGoldSteps[i];step.life-=Math.min(.035,Math.max(.001,(now-warmupStartedAt)*.000001));step.material.opacity=Math.max(0,step.life/1.15);if(step.life<=0){warmupRoom.remove(step.mark);step.material.dispose();warmGoldSteps.splice(i,1);}}
  if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
  const percent=document.querySelector("#warmupPercent");
  const progress=document.querySelector("#warmupProgress");
