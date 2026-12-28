@@ -139,17 +139,29 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
   p(new THREE.BoxGeometry(.2,.42,.12),dark,.38,1.08,.18);p(new THREE.BoxGeometry(.1,.3,.08),metal,.38,1.1,.25);p(new THREE.BoxGeometry(.14,.08,.12),glow,.38,1.28,.25);
 }
  }
- // VISUAL ID PASS: every minion gets a distinct silhouette detail and accent, while preserving its faction/type.
+ // MINION GENERAL VISUAL PASS: no colored ear ornaments; give each general its own readable silhouette.
  if(!boss){
-  const minionNames=enemyRoster.flatMap(row=>row[3]);
-  const variant=Math.max(0,minionNames.indexOf(name))%5;
-  const accentColors=[0x43e6ff,0xff5a7d,0xa5ff42,0xffc34d,0xb68cff];
-  const accent=new THREE.MeshStandardMaterial({color:accentColors[variant],emissive:accentColors[variant],emissiveIntensity:.48,metalness:.35,roughness:.38});
-  if(variant===0){horn(-.42,2.18,.02,.55,.15,accent,-.45);horn(.42,2.18,.02,.55,.15,accent,.45);p(new THREE.BoxGeometry(.52,.16,.12),accent,0,1.72,.38);}
-  else if(variant===1){p(new THREE.BoxGeometry(.62,.62,.22),accent,-.58,1.45,.04);p(new THREE.BoxGeometry(.62,.62,.22),dark,-.58,1.45,-.09);p(new THREE.BoxGeometry(.18,.18,.18),accent,.38,1.72,.08);}
-  else if(variant===2){p(new THREE.SphereGeometry(.19,12,8),accent,0,2.48,.02);for(let side of [-1,1])horn(side*.34,2.2,.02,.42,.1,accent,side*.35);p(new THREE.BoxGeometry(.42,.1,.16),accent,0,1.08,.36);}
-  else if(variant===3){for(let side of [-1,1]){p(new THREE.ConeGeometry(.22,.58,8),accent,side*.48,1.78,.02,1,1,1).rotation.z=side*.5;limb(side*.55,1.22,.04,.4,.13,accent,side*.22);}p(new THREE.SphereGeometry(.13,12,8),accent,0,2.38,-.05);}
-  else {p(new THREE.BoxGeometry(.28,.72,.16),accent,0,1.42,.42);p(new THREE.SphereGeometry(.16,12,8),accent,-.42,1.85,.08);p(new THREE.SphereGeometry(.16,12,8),accent,.42,1.85,.08);for(let k=0;k<3;k++)horn((k-1)*.2,2.28,.04,.32,.08,accent,(k-1)*.4);}
+  const rosterIndex=Math.max(0,enemyRoster.flatMap(row=>row[3]).indexOf(name));
+  const factionIndex=Math.floor(rosterIndex/5),generalIndex=rosterIndex%5;
+  const detailMats=[
+   new THREE.MeshStandardMaterial({color:0x293847,metalness:.65,roughness:.3}),
+   new THREE.MeshStandardMaterial({color:0x5b3427,metalness:.25,roughness:.7}),
+   new THREE.MeshStandardMaterial({color:0x344b36,metalness:.35,roughness:.65}),
+   new THREE.MeshStandardMaterial({color:0x4c315d,metalness:.5,roughness:.35}),
+   new THREE.MeshStandardMaterial({color:0x7a6a43,metalness:.55,roughness:.4})
+  ];
+  const detail=detailMats[generalIndex];
+  // Five distinct general silhouettes per boss faction: shoulder mantle, shield, chest rig, cloak, or heavy plating.
+  if(generalIndex===0){p(new THREE.BoxGeometry(.72,.22,.42),detail,0,1.78,.02);p(new THREE.BoxGeometry(.22,.42,.16),metal,-.42,1.4,.05);p(new THREE.BoxGeometry(.22,.42,.16),metal,.42,1.4,.05);}
+  else if(generalIndex===1){p(new THREE.BoxGeometry(.58,.72,.18),detail,-.48,1.42,.08);p(new THREE.BoxGeometry(.16,.16,.14),glow,.38,1.8,.08);p(new THREE.BoxGeometry(.42,.12,.22),detail,0,2.28,.03);}
+  else if(generalIndex===2){p(new THREE.SphereGeometry(.28,12,8),detail,0,2.35,.02,1.2,.6,1.1);p(new THREE.BoxGeometry(.48,.16,.24),detail,0,1.05,.3);p(new THREE.BoxGeometry(.18,.52,.12),metal,.5,1.25,.05);}
+  else if(generalIndex===3){p(new THREE.BoxGeometry(.3,.82,.18),detail,0,1.38,.42);p(new THREE.SphereGeometry(.18,12,8),detail,-.42,1.86,.08);p(new THREE.SphereGeometry(.18,12,8),detail,.42,1.86,.08);p(new THREE.BoxGeometry(.48,.18,.2),metal,0,1.75,.22);}
+  else {p(new THREE.BoxGeometry(.7,.3,.3),detail,0,1.82,.05);p(new THREE.BoxGeometry(.22,.7,.2),detail,-.48,1.32,.08);p(new THREE.BoxGeometry(.22,.7,.2),detail,.48,1.32,.08);p(new THREE.CylinderGeometry(.13,.18,.22,8),metal,0,2.4,.02);}
+  // Faction-specific general insignia goes on chest/shoulder only, never as colored ear pieces.
+  const insigniaColors=[0x9b263d,0x2358bc,0x8b9298,0x8c38ba,0xc44a22,0x62513b,0x247d9d,0xb98d47,0x557d26,0x299d9d,0x222b38];
+  const insignia=new THREE.MeshStandardMaterial({color:insigniaColors[factionIndex%insigniaColors.length],metalness:.35,roughness:.5});
+  p(new THREE.BoxGeometry(.2,.2,.08),insignia,.22,1.62,.46);
+  g.userData.isMinionGeneral=true;g.userData.factionIndex=factionIndex;g.userData.generalIndex=generalIndex;
  }
  // Boss identification marker: bright gold star floating clearly above the boss's head.
  if(boss){
@@ -164,7 +176,26 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
  }
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.position.set(0,boss?15:3.6,0);tag.rotation.y=Math.PI;g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?14.1:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
-const rosterGroups=[];enemyRoster.forEach((f,i)=>{const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;f[3].forEach((n,j)=>{const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];group.push(minion)});rosterGroups.push(group);});
+// Boss > faction generals (the existing minions) > each general's own named army.
+const generalArmyNames=enemyRoster.map((f,i)=>f[3].map((generalName,j)=>({
+ bossName:f[0],generalName,
+ armyName:generalName+" ARMY",
+ troops:[generalName+" TROOPER",generalName+" SPECIALIST",generalName+" HEAVY"],
+ factionIndex:i,generalIndex:j
+})));
+const rosterGroups=[];
+enemyRoster.forEach((f,i)=>{
+ const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];
+ group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
+ f[3].forEach((n,j)=>{
+  const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);
+  minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
+  minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
+  minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];
+  group.push(minion);
+ });
+ rosterGroups.push(group);
+});
 
 // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
 const machineStations=[
