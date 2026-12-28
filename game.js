@@ -932,14 +932,7 @@ for(const x of [-9.2,9.2])for(const z of [-9.2,9.2]){
  warmPart(new THREE.BoxGeometry(.32,7.7,.32),warmTrimMat,x,3.8,z);
  warmPart(new THREE.BoxGeometry(.58,.12,.58),warmNeonMat,x,7.55,z);
 }
-for(const z of [-8.4,8.4]){
- warmPart(new THREE.BoxGeometry(17,.12,.22),warmNeonMat,0,.08,z);
-
-}
-for(const x of [-8.4,8.4]){
- warmPart(new THREE.BoxGeometry(.22,.12,17),warmNeonMat,x,.08,0);
-
-}
+// Bright white floor-outline strips removed; keep the dark floor clean.
 // Three glowing practice panels on the far wall are scenery only; no NPCs or enemies spawn here.
 for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]){
  warmPart(new THREE.BoxGeometry(1.3,1.1,.22),warmTrimMat,x,3.1,-11.68);
@@ -970,10 +963,10 @@ const warmSpotRigs=[];
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 scene.add(warmupRoom);
 const warmupHud=document.createElement("div");warmupHud.id="warmupLoadingHud";
-warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupCountdown">30</span><small>SECONDS</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING TEST ROOM</div>';
+warmupHud.innerHTML='<div class="warmup-title">LOADING ROOM</div><div class="warmup-count"><span id="warmupPercent">0%</span><small>LOADING</small></div><div class="warmup-track"><i id="warmupProgress"></i></div><div class="warmup-status">PREPARING TEST ROOM</div>';
 document.body.appendChild(warmupHud);
 const warmupHudStyle=document.createElement("style");
-warmupHudStyle.textContent="#warmupLoadingHud{position:fixed;z-index:145;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(155px,36vw);padding:5px 8px 5px;border:1px solid #48d7f0aa;border-radius:12px;background:linear-gradient(145deg,#061522ed,#0a2638e8);box-shadow:0 0 18px #00bce955,inset 0 0 12px #2ac9f322;color:#f2fbff;text-align:center;font-family:Arial,sans-serif;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .35s ease,transform .35s ease}#warmupLoadingHud .warmup-title{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#8cecff}#warmupLoadingHud .warmup-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:1px 0 3px}#warmupLoadingHud #warmupCountdown{font-size:19px;line-height:1;font-weight:900;text-shadow:0 0 9px #42dfff}#warmupLoadingHud .warmup-count small{font-size:7px;letter-spacing:1.4px;color:#b9d9e5}#warmupLoadingHud .warmup-track{height:3px;border-radius:9px;background:#19384a;overflow:hidden}#warmupLoadingHud .warmup-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#25bfe8,#ffe09a);box-shadow:0 0 8px #25cfff;transition:width .15s linear}#warmupLoadingHud .warmup-status{margin-top:5px;font-size:7px;letter-spacing:1.1px;color:#9ab9c8}#warmupLoadingHud.warmup-done{opacity:0;transform:translate(-50%,-12px)}";
+warmupHudStyle.textContent="#warmupLoadingHud{position:fixed;z-index:145;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(155px,36vw);padding:5px 8px 5px;border:1px solid #48d7f0aa;border-radius:12px;background:linear-gradient(145deg,#061522ed,#0a2638e8);box-shadow:0 0 18px #00bce955,inset 0 0 12px #2ac9f322;color:#f2fbff;text-align:center;font-family:Arial,sans-serif;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .35s ease,transform .35s ease}#warmupLoadingHud .warmup-title{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#8cecff}#warmupLoadingHud .warmup-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:1px 0 3px}#warmupLoadingHud #warmupPercent{font-size:19px;line-height:1;font-weight:900;text-shadow:0 0 9px #42dfff}#warmupLoadingHud .warmup-count small{font-size:7px;letter-spacing:1.4px;color:#b9d9e5}#warmupLoadingHud .warmup-track{height:3px;border-radius:9px;background:#19384a;overflow:hidden}#warmupLoadingHud .warmup-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#25bfe8,#ffe09a);box-shadow:0 0 8px #25cfff;transition:width .15s linear}#warmupLoadingHud .warmup-status{margin-top:5px;font-size:7px;letter-spacing:1.1px;color:#9ab9c8}#warmupLoadingHud.warmup-done{opacity:0;transform:translate(-50%,-12px)}";
 document.head.appendChild(warmupHudStyle);
 // Compile the complete arena once in the background, then display only the small warm-up room.
 const warmupCompilePromise=typeof renderer.compileAsync==="function"?renderer.compileAsync(scene,camera).then(()=>true).catch(()=>true):Promise.resolve(true);
@@ -1016,10 +1009,11 @@ function updateWarmupRoom(now){
   rig.beam.rotation.x=-Math.atan2(rig.spot.position.z-sweepZ,18);
  }
  if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
- const count=document.querySelector("#warmupCountdown");
+ const percent=document.querySelector("#warmupPercent");
  const progress=document.querySelector("#warmupProgress");
- if(count&&count.textContent!==String(remaining))count.textContent=String(remaining);
- if(progress)progress.style.width=Math.min(100,elapsed/30000*100)+"%";
+ const loaded=Math.min(100,Math.floor(elapsed/30000*100));
+ if(percent&&percent.textContent!==loaded+"%")percent.textContent=loaded+"%";
+ if(progress)progress.style.width=loaded+"%";
  if(elapsed>=30000&&warmupSceneReady)finishWarmupRoom();
  else if(elapsed>=30000){const status=warmupHud.querySelector(".warmup-status");if(status)status.textContent="FINISHING ARENA SETUP…";}
 }
