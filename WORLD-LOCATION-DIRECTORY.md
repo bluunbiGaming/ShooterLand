@@ -97,10 +97,13 @@ These regions are planned as one continuous explorable world. Names and sublocat
 - 12D — Throne Room
 - 12E — Black Knight Boss Arena
 
+## Build Status — 2026-12-28
+The Master Map now has an in-game visual world build with a central crossroads, connected road network, and themed landmark layouts for Metro City plus all 11 boss regions. The protected DEV-00 Shooting Test Grounds and the separate boss arenas remain in place. This is the first visual world pass; mission progression, fully walkable building interiors, solid wall/prop collision, and enemy faction AI still require separate implementation and playtesting.
+
 ## Navigation / Naming Rules
 - Use IDs plus names in development requests, e.g. **02C — Chef's Pantry** or **03B — Moonlit Clearing**.
 - Every named location must be registered here before it is added or moved in-game.
 - Each biome connects through roads, trails, bridges, tunnels, or terrain transitions; avoid isolated map instances for normal exploration.
 - Preserve existing boss arenas, minions, machines, props, and playable spots by mapping them to a location ID rather than deleting them.
 - Dev Room DEV-00 stays separate from the connected world and is the first place to test builds and recover from issues.
-- This directory is the location naming blueprint; it does not claim the connected biome world is already built in-game.
+- This directory is the stable location index for the connected world; see Build Status above for what is currently implemented versus planned.
