@@ -229,7 +229,7 @@ function buildEnemyRosterModels(){
    const army=roleSpecs.map((spec,roleIndex)=>{
     const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX,armyRowZ+(roleIndex-1)*soldierLaneSpacing,false,spec.scale);
     troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
-    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel){nameLabel.visible=true;nameLabel.position.y=3.6+(j%3)*1.4+roleIndex*.42;}troop.userData.bossCommander=f[0];
+    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel){nameLabel.visible=true;nameLabel.position.y=3.6+(j%3)*1.4+roleIndex*1.4;}troop.userData.bossCommander=f[0];
     troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
     // Role-specific armor silhouettes while retaining the originating faction's base model and colors.
     const roleMat=new THREE.MeshStandardMaterial({color:spec.accent,metalness:roleIndex===1?.62:.42,roughness:roleIndex===2?.34:.58});
