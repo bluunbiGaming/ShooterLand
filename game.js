@@ -182,21 +182,39 @@ const rosterGroups=[],armyLineupGroups=[];let enemyModelsBuilt=false;
 function allEnemyGroups(){return rosterGroups.concat(armyLineupGroups);}
 function triggerEnemyHitReaction(enemy,now=performance.now()){if(enemy?.userData)enemy.userData.hitReactionUntil=now+180;}
 function setEnemyRespawn(enemy,now){if(enemy?.userData)enemy.userData.respawnAt=activeStage===-1?now+5000:0;}
+function enemyFootprintWidth(type,scale){
+ if(type==="dragon")return 3.9*scale;
+ if(type==="roach")return 2.1*scale;
+ if(type==="knight"||type==="wolf"||type==="witch"||type==="alien")return 1.6*scale;
+ return 1.45*scale;
+}
 function buildEnemyRosterModels(){
  if(enemyModelsBuilt)return;
  enemyModelsBuilt=true;
- // Keep the loading room lightweight: construct the full boss/minion/165-troop lineup only when a combat map is entered.
+ // Build only on entry to a combat map; each faction gets a conservative footprint so large scaled models never intersect.
+ let factionCursor=-65;
  enemyRoster.forEach((f,i)=>{
-  const factionRowZ=-34+i*6.8,group=[spawnTestEnemy(f[0],f[1],f[2],-20.5,factionRowZ,true)];
+  const factionDepth=f[1]==="dragon"?24.5:f[1]==="roach"?14.5:6.5;
+  const factionRowZ=factionCursor+factionDepth/2;
+  factionCursor+=factionDepth+3.2;
+  const bossX=-35,bossWidth=enemyFootprintWidth(f[1],4.5);
+  const minionScales=f[3].map((_,j)=>1+j*.65);
+  const minionWidths=minionScales.map(scale=>enemyFootprintWidth(f[1],scale));
+  const minionXs=[];let nextMinionLeft=bossX+bossWidth/2+.65;
+  minionWidths.forEach(width=>{const x=nextMinionLeft+width/2;minionXs.push(x);nextMinionLeft=x+width/2+.65;});
+  const soldierBaseX=nextMinionLeft+.75;
+  const group=[spawnTestEnemy(f[0],f[1],f[2],bossX,factionRowZ,true)];
   group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
   f[3].forEach((n,j)=>{
-   const minion=spawnTestEnemy(n,f[1],f[2],-14.5+j*2.4,factionRowZ,false,1+j*.65);const minionLabel=minion.getObjectByName("enemyNameLabel");if(minionLabel)minionLabel.position.y=3.6+(j%3)*1.4;
+   const minionScale=minionScales[j];
+   const minion=spawnTestEnemy(n,f[1],f[2],minionXs[j],factionRowZ,false,minionScale);
+   const minionLabel=minion.getObjectByName("enemyNameLabel");if(minionLabel)minionLabel.position.y=Math.max(3.6,2.7*minionScale)+(j%3)*1.4;
    minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
    minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
    minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
    // Compact inspection formation: five general columns, with Regular, Specialist, and Heavy troops in close, separate lanes.
-   // 2.4-unit column spacing, 1.7-unit role-lane spacing, and 6.8-unit faction rows keep the models shoulder-close without intersecting.
-   const generalSlot=j,armyStartX=-1.9+generalSlot*2.4,armyRowZ=factionRowZ;
+   // Every column uses 2.4-unit spacing; class lanes are 1.7 units apart. Large bosses/minions get extra footprint-based clearance.
+   const generalSlot=j,armyStartX=soldierBaseX+generalSlot*2.4,armyRowZ=factionRowZ;
    const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
    const army=roleSpecs.map((spec,roleIndex)=>{
     const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX,armyRowZ+(roleIndex-1)*1.7,false,spec.scale);
