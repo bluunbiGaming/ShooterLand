@@ -21,13 +21,13 @@ const moonGlow=new THREE.Mesh(new THREE.SphereGeometry(14,24,16),new THREE.MeshB
 const moonLight=new THREE.DirectionalLight(0x9bbcff,.38);moonLight.position.set(-58,105,-175);skyGroup.add(moonLight);
 const white=new THREE.MeshStandardMaterial({color:0x0b151f,roughness:.82,metalness:.12});
 const arenaBase=new THREE.Group();scene.add(arenaBase);
-const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,140),new THREE.MeshStandardMaterial({color:0x101923,roughness:.48,metalness:.22}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;arenaBase.add(floor);const floorLine=new THREE.MeshStandardMaterial({color:0x273846,roughness:.7,metalness:.15});for(let x=-110;x<=110;x+=10){const l=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,130),floorLine);l.position.set(x,.012,0);arenaBase.add(l)}for(let z=-60;z<=60;z+=10){const l=new THREE.Mesh(new THREE.BoxGeometry(230,.012,.025),floorLine);l.position.set(0,.013,z);arenaBase.add(l)}const edgeMat=new THREE.MeshStandardMaterial({color:0x2c5366,emissive:0x0a3042,emissiveIntensity:.5,metalness:.6,roughness:.3});for(const z of [-62,62]){const edge=new THREE.Mesh(new THREE.BoxGeometry(230,.12,.22),edgeMat);edge.position.set(0,.08,z);arenaBase.add(edge)}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(340,320),new THREE.MeshStandardMaterial({color:0x101923,roughness:.48,metalness:.22}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;arenaBase.add(floor);const floorLine=new THREE.MeshStandardMaterial({color:0x273846,roughness:.7,metalness:.15});for(let x=-160;x<=160;x+=10){const l=new THREE.Mesh(new THREE.BoxGeometry(.025,.012,310),floorLine);l.position.set(x,.012,0);arenaBase.add(l)}for(let z=-150;z<=150;z+=10){const l=new THREE.Mesh(new THREE.BoxGeometry(330,.012,.025),floorLine);l.position.set(0,.013,z);arenaBase.add(l)}const edgeMat=new THREE.MeshStandardMaterial({color:0x2c5366,emissive:0x0a3042,emissiveIntensity:.5,metalness:.6,roughness:.3});for(const z of [-62,62]){const edge=new THREE.Mesh(new THREE.BoxGeometry(330,.12,.22),edgeMat);edge.position.set(0,.08,z);arenaBase.add(edge)}
 const wallMat=new THREE.MeshStandardMaterial({color:0x101d29,roughness:.88,metalness:.16});
 function wall(w,h,d,x,y,z){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),wallMat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=true;arenaBase.add(m)}
-wall(240,16,.5,0,8,-70);wall(240,16,.5,0,8,70);wall(.5,16,140,-120,8,0);wall(.5,16,140,120,8,0);// Open roof for sky visibility; perimeter walls stay in place.
-const grid=new THREE.GridHelper(240,120,0x173b4b,0x102532);grid.position.y=.012;arenaBase.add(grid);
+wall(340,16,.5,0,8,-160);wall(340,16,.5,0,8,160);wall(.5,16,320,-170,8,0);wall(.5,16,320,170,8,0);// Open roof for sky visibility; perimeter walls stay in place.
+const grid=new THREE.GridHelper(340,170,0x173b4b,0x102532);grid.position.y=.012;arenaBase.add(grid);
 const cyanLine=new THREE.MeshStandardMaterial({color:0x25b9d4,emissive:0x087d9b,emissiveIntensity:1.1,metalness:.25});
-for(const z of [-60,-45,-30,-15,0,15,30,45,60]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(236,.045,.12),cyanLine);stripe.position.set(0,.04,z);arenaBase.add(stripe)}
+for(const z of [-150,-112.5,-75,-37.5,0,37.5,75,112.5,150]){const stripe=new THREE.Mesh(new THREE.BoxGeometry(336,.045,.12),cyanLine);stripe.position.set(0,.04,z);arenaBase.add(stripe)}
 
 for(const x of [-12,0,12]){const lamp=new THREE.PointLight(0x40c9ee,2.2,20);lamp.position.set(x,9,0);arenaBase.add(lamp);}
 
@@ -184,21 +184,21 @@ function buildEnemyRosterModels(){
  enemyModelsBuilt=true;
  // Keep the loading room lightweight: construct the full boss/minion/165-troop lineup only when a combat map is entered.
  enemyRoster.forEach((f,i)=>{
-  const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];
+  const factionRowZ=-120+i*24,group=[spawnTestEnemy(f[0],f[1],f[2],-150,factionRowZ,true)];
   group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
   f[3].forEach((n,j)=>{
-   const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);
+   const minion=spawnTestEnemy(n,f[1],f[2],-124+j*14,factionRowZ,false,1+j*.65);
    minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
    minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
    minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
    // Shooting Test Room inspection formation: 11 faction rows, with all 15 troops side-by-side in each row.
    // Every faction/general/role gets its own position so the 165 models never stack on top of one another.
-   const generalSlot=j,armyStartX=-68+generalSlot*3*9.2,armyRowZ=-50+i*10;
+   const generalSlot=j,armyStartX=-35+generalSlot*25,armyRowZ=factionRowZ;
    const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
    const army=roleSpecs.map((spec,roleIndex)=>{
-    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX+roleIndex*9.2,armyRowZ,false,spec.scale);
+    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX,armyRowZ+(roleIndex-1)*4.2,false,spec.scale);
     troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
-    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=false;troop.userData.bossCommander=f[0];
+    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=true;troop.userData.bossCommander=f[0];
     troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
     // Role-specific armor silhouettes while retaining the originating faction's base model and colors.
     const roleMat=new THREE.MeshStandardMaterial({color:spec.accent,metalness:roleIndex===1?.62:.42,roughness:roleIndex===2?.34:.58});
@@ -227,7 +227,7 @@ const machineStations=[
 ];
 const machineObjects=[];
 machineStations.forEach((station,i)=>{
- const x=-52+i*13,z=-51,c=station.color;
+ const x=(i-4)*25,z=-145,c=station.color;
  const rig=new THREE.Group();rig.position.set(x,0,z);rig.userData={machineStation:true,stationId:station.id,stationName:station.name,stationDescription:station.desc};scene.add(rig);
  const frame=new THREE.MeshStandardMaterial({color:0x172632,metalness:.82,roughness:.25});
  const trim=new THREE.MeshStandardMaterial({color:0xc6a45f,metalness:.86,roughness:.2});
@@ -251,7 +251,7 @@ machineStations.forEach((station,i)=>{
 // Sneaker Machine beside the shooting-test spawn.
 const footwearStation={id:"footwear",name:"SNEAKER MACHINE",desc:"Upgradeable footwear with unique movement abilities",color:0x6eeaff};
 machineStations.push(footwearStation);
-const sneakerRig=new THREE.Group();sneakerRig.position.set(5.4,0,1.2);sneakerRig.userData={machineStation:true,stationId:footwearStation.id,stationName:footwearStation.name,stationDescription:footwearStation.desc};scene.add(sneakerRig);
+const sneakerRig=new THREE.Group();sneakerRig.position.set(125,0,-145);machineObjects.push(sneakerRig);sneakerRig.userData={machineStation:true,stationId:footwearStation.id,stationName:footwearStation.name,stationDescription:footwearStation.desc};scene.add(sneakerRig);
 const sneakerFrame=new THREE.MeshStandardMaterial({color:0x122331,metalness:.82,roughness:.24});
 const sneakerTrim=new THREE.MeshStandardMaterial({color:0xb8d6e5,metalness:.8,roughness:.2});
 const sneakerGlow=new THREE.MeshStandardMaterial({color:0x43d9ff,emissive:0x087ca8,emissiveIntensity:1.5,metalness:.3,roughness:.2});
@@ -480,7 +480,7 @@ function teleportToStage(index){
  activeStage=index;const isMaster=index===-2,isRange=index===-1;masterMap.visible=isMaster;arenaBase.visible=isRange;skyGroup.visible=true;stageGroups.forEach((g,i)=>g.visible=!isMaster&&i===index);machineObjects.forEach(m=>m.visible=isRange);
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isMaster&&i===bossStages[index].roster));if(!isMaster&&!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
- stageHalfX=isMaster?880:(isRange?112:130);stageHalfZ=isMaster?680:(isRange?62:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
+ stageHalfX=isMaster?880:(isRange?160:130);stageHalfZ=isMaster?680:(isRange?150:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=true;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;arenaBase.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
@@ -516,7 +516,7 @@ const powerStyle=document.createElement("style");powerStyle.textContent="#poweru
 function createPowerPickup(def,index){const g=new THREE.Group();const material=new THREE.MeshStandardMaterial({color:def.color,emissive:def.color,emissiveIntensity:1.8,metalness:.4,roughness:.2});const core=new THREE.Mesh(def.id==="2x"||def.id==="skull"?new THREE.BoxGeometry(.86,.86,.86):new THREE.OctahedronGeometry(.68),material);g.add(core);const halo=new THREE.Mesh(new THREE.TorusGeometry(.92,.055,8,32),new THREE.MeshBasicMaterial({color:def.color,transparent:true,opacity:.9}));halo.rotation.x=Math.PI/2;g.add(halo);const canvas=document.createElement("canvas");canvas.width=256;canvas.height=128;const ctx=canvas.getContext("2d");ctx.font="bold 92px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.shadowColor="#"+def.color.toString(16).padStart(6,"0");ctx.shadowBlur=24;ctx.fillText(def.label,128,64);const tex=new THREE.CanvasTexture(canvas);const label=new THREE.Mesh(new THREE.PlaneGeometry(1.95,.98),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));label.position.y=1.28;g.add(label);const light=new THREE.PointLight(def.color,2.1,6);light.position.y=.6;g.add(light);g.userData={powerId:def.id,index,core,halo};scene.add(g);powerPickupObjects.push(g);}
 powerDefs.forEach(createPowerPickup);
 let powerPickupRespawnAt=0;
-function placePowerLineup(){powerPickupObjects.forEach((g,i)=>{g.position.set(player.position.x-22+i*7.25,.72,player.position.z-5.2);g.visible=true;});powerPickupRespawnAt=0;}
+function placePowerLineup(){powerPickupObjects.forEach((g,i)=>{g.position.set(-35+i*10,.72,145);g.visible=true;});powerPickupRespawnAt=0;}
 function powerActive(id,now=performance.now()){return (powerState.untils[id]||0)>now;}
 function grantPower(def,now=performance.now()){powerState.untils[def.id]=Math.max(powerState.untils[def.id]||0,now+def.duration*1000);}
 function updatePowerState(now=performance.now()){powerState.damage=1;powerState.speed=1;powerState.fire=false;powerState.god=false;powerState.insta=false;powerState.drone=false;powerState.slow=false;for(const def of powerDefs){if(!powerActive(def.id,now))continue;powerState.damage*=def.damage||1;powerState.speed*=def.speed||1;powerState.fire=powerState.fire||!!def.fire;powerState.god=powerState.god||!!def.god;powerState.insta=powerState.insta||!!def.insta;powerState.drone=powerState.drone||!!def.drone;powerState.slow=powerState.slow||!!def.slow;}}
