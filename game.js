@@ -212,7 +212,7 @@ function buildEnemyRosterModels(){
   const bossX=-35,bossWidth=enemyFootprintWidth(f[1],4.5);
   const minionXs=[];let nextMinionLeft=bossX+bossWidth/2+.65;
   minionWidths.forEach(width=>{const x=nextMinionLeft+width/2;minionXs.push(x);nextMinionLeft=x+width/2+.65;});
-  const soldierBaseX=nextMinionLeft+.75;
+  const soldierWidth=enemyFootprintWidth(f[1],1.18),soldierBaseX=nextMinionLeft+soldierWidth/2;
   const group=[spawnTestEnemy(f[0],f[1],f[2],bossX,factionRowZ,true)];
   group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
   f[3].forEach((n,j)=>{
