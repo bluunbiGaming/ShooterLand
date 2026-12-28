@@ -188,7 +188,7 @@ enemyRoster.forEach((f,i)=>{
   minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
   minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
   // Army stands on the opposite half of the shooting test room. Each General has three role rows.
-  const generalSlot=i*5+j,armyX=-108+generalSlot*4;
+  const generalSlot=j,armyX=-48+generalSlot*22; // Keep each faction army inside its own Boss map footprint (x=-48..40).
   const roleSpecs=[{role:"REGULAR TROOP",z:13,scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",z:25,scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",z:37,scale:1.18,health:125,accent:0x39434f}];
   const army=roleSpecs.map((spec,roleIndex)=>{
    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyX,spec.z,false,spec.scale);
@@ -404,7 +404,7 @@ const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.que
 function teleportToStage(index){
  if(warmupActive)return;
  activeStage=index;const isMaster=index===-2,isRange=index===-1;masterMap.visible=isMaster;arenaBase.visible=isRange;skyGroup.visible=true;stageGroups.forEach((g,i)=>g.visible=!isMaster&&i===index);machineObjects.forEach(m=>m.visible=isRange);
- armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange));
+ const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=index>=0&&e.userData.rosterIndex===factionRoster));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isMaster&&i===bossStages[index].roster));if(!isMaster&&!isRange&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
  stageHalfX=isMaster?440:(isRange?112:130);stageHalfZ=isMaster?330:(isRange?62:80);player.position.set(0,0,isMaster?20:(isRange?0:34));player.position.y=0;player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isMaster){hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · CONNECTED OPEN WORLD";}else if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
