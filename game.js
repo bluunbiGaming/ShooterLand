@@ -376,7 +376,7 @@ const playerSpotCore=new THREE.Mesh(new THREE.ConeGeometry(2.3,40,24,1,true),new
 playerSpotCore.position.y=20;playerSpotCore.renderOrder=3;playerSpotCore.visible=false;scene.add(playerSpotCore);
 const playerSpotPool=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),new THREE.MeshBasicMaterial({color:0x2e8cff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));
 playerSpotPool.rotation.x=-Math.PI/2;playerSpotPool.position.y=.035;playerSpotPool.visible=false;scene.add(playerSpotPool);
-const playerSpotLight=new THREE.SpotLight(0x258bff,110,70,.23,.72,1.25;playerSpotLight.position.set(0,40,0);playerSpotLight.target=player;playerSpotLight.castShadow=false;playerSpotLight.visible=false;scene.add(playerSpotLight);
+const playerSpotLight=new THREE.SpotLight(0x258bff,110,70,.23,.72,1.25);playerSpotLight.position.set(0,40,0);playerSpotLight.target=player;playerSpotLight.castShadow=false;playerSpotLight.visible=false;scene.add(playerSpotLight);
 let ufoEscapeActive=false,ufoEscapeStartedAt=0;
 function setSkyBeam(active){playerSpotBeam.visible=active;playerSpotCore.visible=active;playerSpotPool.visible=active;playerSpotLight.visible=active;}
 
