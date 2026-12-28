@@ -523,6 +523,7 @@ function registerBossCompanionUnlock(enemy){const rosterIndex=enemy?.userData?.r
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 function teleportToStage(index){
  if(warmupActive)return;
+ warmupRoom.visible=false;
  buildEnemyRosterModels();
  activeStage=index;const isMaster=index===-2,isRange=index===-1,isEnemyTest=index===-4;masterMap.visible=isMaster;arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=!isMaster&&i===index);machineObjects.forEach(m=>m.visible=isRange);
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
