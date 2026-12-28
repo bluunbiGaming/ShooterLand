@@ -52,3 +52,12 @@ The files as they existed immediately before this README refresh are preserved i
 The world directory records the current visual world pass and separately identifies systems that still require implementation or playtesting, including mission progression, fully walkable building interiors, solid wall/prop collision, and enemy faction AI. Treat the directory's build-status notes as the source of truth for what is implemented versus planned; do not assume every listed sublocation or gameplay system is complete.
 
 ShooterLand is its own project. Keep it separate from the BluunbiRoom repository and other game repositories unless an explicit cross-project change is requested.
+
+
+## Enemy Testing Room
+- New phone destination: bright white room with the same 340 × 320 arena footprint as the Shooting Test Room.
+- Center machine opens a faction selection and wave test panel on arrival.
+- Wave sizes: 10, 20, 100, 200, 300, or 500 cloned faction models; clones reuse source geometry/materials to reduce duplicate GPU memory.
+- Behavior options: stand still, chase/run toward player, or attack player in the testing room. Attack mode has a 100-point test-only health counter and resets the player position when depleted.
+- Enemy test wave is isolated to this room and clears when the room is left or Clear Enemies is pressed. Existing game enemies/maps are preserved.
+- High-count 200/300/500 waves are stress tests and may be heavy on mobile GPU/CPU; real iPhone performance still needs testing.
