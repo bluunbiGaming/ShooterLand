@@ -522,7 +522,7 @@ function grantPower(def,now=performance.now()){powerState.untils[def.id]=Math.ma
 function updatePowerState(now=performance.now()){powerState.damage=1;powerState.speed=1;powerState.fire=false;powerState.god=false;powerState.insta=false;powerState.drone=false;powerState.slow=false;for(const def of powerDefs){if(!powerActive(def.id,now))continue;powerState.damage*=def.damage||1;powerState.speed*=def.speed||1;powerState.fire=powerState.fire||!!def.fire;powerState.god=powerState.god||!!def.god;powerState.insta=powerState.insta||!!def.insta;powerState.drone=powerState.drone||!!def.drone;powerState.slow=powerState.slow||!!def.slow;}}
 function pickupPower(id,now){const def=powerDefs.find(d=>d.id===id);if(!def)return;if(id==="ufo"){ufoEscapeActive=true;ufoEscapeStartedAt=now;setSkyBeam(true);return;}if(id==="gift"){const pool=powerDefs.filter(d=>d.id!=="gift"&&d.id!=="ufo");grantPower(pool[Math.floor(Math.random()*pool.length)],now);}else grantPower(def,now);}
 function updatePowerHud(now){powerHud.innerHTML=powerDefs.filter(d=>powerActive(d.id,now)).map(d=>{const left=Math.ceil((powerState.untils[d.id]-now)/1000);return '<div class="powerStatus" title="'+d.name+'" style="--pc:#'+d.color.toString(16).padStart(6,"0")+'"><b>'+d.label+'</b><span>'+left+'s</span></div>'}).join("");}
-placePowerLineup();
+powerPickupObjects.forEach(g=>g.visible=false);
 function part(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const body=part(player,new THREE.CapsuleGeometry(.36,.72,5,10),shirt,[0,1.35,0]);body.scale.set(1,.88,.72);
 part(player,new THREE.SphereGeometry(.26,16,12),skin,[0,2.12,0]);
