@@ -1,0 +1,1 @@
+Recovery snapshot made 2026-12-28 immediately before Enemy Testing Room addition. Preserves current ShooterLand files.
