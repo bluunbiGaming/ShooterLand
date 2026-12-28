@@ -588,14 +588,35 @@ function emitReloadFreezeParticles(now){
 }
 function triggerReloadSkyLightning(now){
  if(reloadPowerCount<26||now<nextReloadSkyLightningAt)return;
- nextReloadSkyLightningAt=now+3200+Math.random()*2600;
- const x=camera.position.x+(Math.random()-.5)*100,z=camera.position.z-58-Math.random()*28;
- let y=camera.position.y+48+Math.random()*10;
+ nextReloadSkyLightningAt=now+1900+Math.random()*900;
+ const x=player.position.x+(Math.random()-.5)*48,z=player.position.z-38-Math.random()*20;
+ let y=camera.position.y+58+Math.random()*16;
  const points=[new THREE.Vector3(x,y,z)];
- for(let i=0;i<6;i++){y-=5.5;points.push(new THREE.Vector3(x+(Math.random()-.5)*8,y,z+(Math.random()-.5)*3));}
- const bolt=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:0xd9f7ff,transparent:true,opacity:1}));
- scene.add(bolt);fx.push({obj:bolt,life:.2});
- const flash=new THREE.PointLight(0x9bdfff,5.5,95);flash.position.set(x,camera.position.y+23,z);scene.add(flash);fx.push({obj:flash,life:.14});
+ for(let i=0;i<10;i++){y-=5.4;points.push(new THREE.Vector3(x+(Math.random()-.5)*13,y,z+(Math.random()-.5)*5));}
+ // Triple-layer electric sky bolt: bright white core, cyan glow and blue outer flash.
+ const boltPoints=points.map(p=>p.clone());
+ const outer=new THREE.Line(new THREE.BufferGeometry().setFromPoints(boltPoints),new THREE.LineBasicMaterial({color:0x258cff,transparent:true,opacity:1}));
+ const glow=new THREE.Line(new THREE.BufferGeometry().setFromPoints(boltPoints),new THREE.LineBasicMaterial({color:0x63d9ff,transparent:true,opacity:1}));
+ const core=new THREE.Line(new THREE.BufferGeometry().setFromPoints(boltPoints),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:1}));
+ for(const obj of [outer,glow,core]){scene.add(obj);fx.push({obj,life:.34});}
+ const flash=new THREE.PointLight(0xbceeff,24,190);flash.position.set(x,camera.position.y+25,z);scene.add(flash);fx.push({obj:flash,life:.28});
+ // Reload 26 lightning chains to and instantly kills enemies within close range of the player.
+ const strikeRadius=17;
+ for(const group of rosterGroups)for(const enemy of group){
+  const u=enemy.userData;if(!u.alive||!enemy.visible)continue;
+  const distance=Math.hypot(player.position.x-enemy.position.x,player.position.z-enemy.position.z);
+  if(distance>strikeRadius)continue;
+  const target=new THREE.Vector3(enemy.position.x,u.boss?6.2:2.1,enemy.position.z);
+  const chainPoints=[new THREE.Vector3(x,y,z),target.clone()];
+  for(let k=1;k<5;k++){const t=k/5;chainPoints.splice(k,0,new THREE.Vector3(x+(target.x-x)*t+(Math.random()-.5)*3,y+(target.y-y)*t+(Math.random()-.5)*5,z+(target.z-z)*t+(Math.random()-.5)*3));}
+  const chain=new THREE.Line(new THREE.BufferGeometry().setFromPoints(chainPoints),new THREE.LineBasicMaterial({color:0xe7fbff,transparent:true,opacity:1}));
+  scene.add(chain);fx.push({obj:chain,life:.3});
+  const impact=new THREE.Mesh(new THREE.SphereGeometry(u.boss?1.35:.75,12,8),new THREE.MeshBasicMaterial({color:0x9ceaff,transparent:true,opacity:.95}));
+  impact.position.copy(target);scene.add(impact);fx.push({obj:impact,life:.24,velocity:new THREE.Vector3(0,1.5,0)});
+  showEnemyKillPoints(enemy);showMiddleMinionExplosion(enemy);registerBossCompanionUnlock(enemy);sound('enemyKill',weaponDefs[weaponIndex]);
+  u.health=0;u.alive=false;u.deathStartedAt=now;u.disappearAt=now+1350;u.respawnAt=now+5000;u.deathTiltX=Math.PI/2;u.deathTiltZ=.08;u.healthBarGroup.visible=false;
+  const tag=enemy.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==="PlaneGeometry");if(tag)tag.visible=false;
+ }
 }
 
 const fireFootsteps=[];let lastFireStepIndex=0;
