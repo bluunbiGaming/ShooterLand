@@ -258,6 +258,8 @@ const machineStations=[
 ];
 const machineObjects=[];
 machineStations.forEach((station,i)=>{
+ // Enemy Spawner has its own room-only custom rig below; do not build a generic dev-room copy.
+ if(station.id==="enemySpawner")return;
  const x=(i-4)*25,z=-145,c=station.color;
  const rig=new THREE.Group();rig.position.set(x,0,z);rig.userData={machineStation:true,stationId:station.id,stationName:station.name,stationDescription:station.desc};scene.add(rig);
  const frame=new THREE.MeshStandardMaterial({color:0x172632,metalness:.82,roughness:.25});
