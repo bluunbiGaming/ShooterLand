@@ -1111,8 +1111,8 @@ useMachineBtn.addEventListener("click",()=>{if(nearbyMachine)openMachine(nearbyM
 
 // SHOOTERLAND WARM-UP LOADING ROOM — playable 20-second spawn before the shooting test range.
 const warmupRoom=new THREE.Group();warmupRoom.name="ShooterLand Warm-up Loading Room";
-const warmFloorMat=new THREE.MeshStandardMaterial({color:0x111e2b,roughness:.42,metalness:.5});
-const warmWallMat=new THREE.MeshStandardMaterial({color:0x101a28,roughness:.62,metalness:.38});
+const warmFloorMat=new THREE.MeshStandardMaterial({color:0x536273,roughness:.62,metalness:.12});
+const warmWallMat=new THREE.MeshStandardMaterial({color:0x718092,roughness:.72,metalness:.08});
 const warmTrimMat=new THREE.MeshStandardMaterial({color:0x1b4053,emissive:0x07354b,emissiveIntensity:.22,metalness:.68,roughness:.28});
 const warmNeonMat=new THREE.MeshStandardMaterial({color:0x38d8f5,emissive:0x12a9df,emissiveIntensity:.62,metalness:.3,roughness:.22});
 const warmGoldMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xa85c18,emissiveIntensity:.48,metalness:.38,roughness:.3});
@@ -1139,12 +1139,12 @@ for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]
 // All wall wording/signage removed from the Loading Room.
 // BLUUNBI wall lettering removed as requested.
 // Dark cinematic fill lighting; moving spotlights provide the key light and character shadows.
-warmupRoom.add(new THREE.HemisphereLight(0x3a5068,0x010204,.065));
-const warmKey=new THREE.PointLight(0x13263b,.12,20);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
-for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x10304a,.10,12);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
+warmupRoom.add(new THREE.HemisphereLight(0xd9edff,0x526273,1.35));warmupRoom.add(new THREE.AmbientLight(0xffffff,.85));
+const warmKey=new THREE.PointLight(0xddeeff,1.8,95);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
+for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0xc5e5ff,1.25,90);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
 warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
-// Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
-const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x000000,roughness:.98,metalness:0}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
+// Mobile-safe visible floor: basic shading prevents a near-black loading room on weak phone GPUs.
+const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshBasicMaterial({color:0x354454,side:THREE.DoubleSide}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
 // One smaller Batman-style search spotlight, with a soft floor pool and visible light shaft.
 const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.38)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.20)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.07)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
 const warmSpotRigs=[];
