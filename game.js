@@ -370,13 +370,13 @@ const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness}
 const skin=mat(0xb68b6a),shirt=mat(0x101216,.78),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
 const player=new THREE.Group();player.position.set(0,0,0);scene.add(player);
 // PLAYER SKY SPOTLIGHT: visible overhead beam and a ground pool that track the player.
-const playerSpotBeam=new THREE.Mesh(new THREE.ConeGeometry(5.2,40,32,1,true),new THREE.MeshBasicMaterial({color:0xc9eaff,transparent:true,opacity:.105,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+const playerSpotBeam=new THREE.Mesh(new THREE.ConeGeometry(5.2,40,32,1,true),new THREE.MeshBasicMaterial({color:0x1688ff,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
 playerSpotBeam.position.y=20;playerSpotBeam.renderOrder=2;playerSpotBeam.visible=false;scene.add(playerSpotBeam);
-const playerSpotCore=new THREE.Mesh(new THREE.ConeGeometry(2.3,40,24,1,true),new THREE.MeshBasicMaterial({color:0xe7f5ff,transparent:true,opacity:.055,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
+const playerSpotCore=new THREE.Mesh(new THREE.ConeGeometry(2.3,40,24,1,true),new THREE.MeshBasicMaterial({color:0x4aa5ff,transparent:true,opacity:.085,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));
 playerSpotCore.position.y=20;playerSpotCore.renderOrder=3;playerSpotCore.visible=false;scene.add(playerSpotCore);
-const playerSpotPool=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),new THREE.MeshBasicMaterial({color:0xd8edff,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}));
+const playerSpotPool=new THREE.Mesh(new THREE.CircleGeometry(2.6,40),new THREE.MeshBasicMaterial({color:0x2e8cff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));
 playerSpotPool.rotation.x=-Math.PI/2;playerSpotPool.position.y=.035;playerSpotPool.visible=false;scene.add(playerSpotPool);
-const playerSpotLight=new THREE.SpotLight(0xcfeaff,95,62,.23,.72,1.25);playerSpotLight.position.set(0,40,0);playerSpotLight.target=player;playerSpotLight.castShadow=false;playerSpotLight.visible=false;scene.add(playerSpotLight);
+const playerSpotLight=new THREE.SpotLight(0x258bff,110,70,.23,.72,1.25;playerSpotLight.position.set(0,40,0);playerSpotLight.target=player;playerSpotLight.castShadow=false;playerSpotLight.visible=false;scene.add(playerSpotLight);
 let ufoEscapeActive=false,ufoEscapeStartedAt=0;
 function setSkyBeam(active){playerSpotBeam.visible=active;playerSpotCore.visible=active;playerSpotPool.visible=active;playerSpotLight.visible=active;}
 
@@ -485,7 +485,7 @@ for(let i=1;i<droneCatalog.length;i++)addDroneShape(i,droneCatalog[i].shape,dron
 droneExtras.forEach((obj)=>{obj.visible=false});
 const gunRoot=new THREE.Group();gunRoot.position.set(.22,1.56,-.38);player.add(gunRoot);
 // Temporary loading-room gun flashlight, hidden once the player leaves.
-const gunFlashlight=new THREE.Group();gunFlashlight.name='Loading Room Temporary Gun Flashlight';const flashHousing=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.22,10),new THREE.MeshStandardMaterial({color:0x202a32,metalness:.8,roughness:.28}));flashHousing.rotation.x=Math.PI/2;flashHousing.position.set(.02,.04,-.43);gunFlashlight.add(flashHousing);const flashLens=new THREE.Mesh(new THREE.CircleGeometry(.042,12),new THREE.MeshBasicMaterial({color:0xeaf7ff}));flashLens.position.set(.02,.04,-.55);gunFlashlight.add(flashLens);const gunFlashBeam=new THREE.SpotLight(0xeaf4ff,18,32,Math.PI/8,.65,1.2);gunFlashBeam.position.set(.02,.04,-.56);gunFlashBeam.target.position.set(.02,.02,-12);gunFlashlight.add(gunFlashBeam,gunFlashBeam.target);gunFlashlight.visible=warmupActive;gunRoot.add(gunFlashlight);
+const gunFlashlight=new THREE.Group();gunFlashlight.name='Loading Room Temporary Gun Flashlight';const flashHousing=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,.22,10),new THREE.MeshStandardMaterial({color:0x202a32,metalness:.8,roughness:.28}));flashHousing.rotation.x=Math.PI/2;flashHousing.position.set(.02,.04,-.43);gunFlashlight.add(flashHousing);const flashLens=new THREE.Mesh(new THREE.CircleGeometry(.042,12),new THREE.MeshBasicMaterial({color:0xeaf7ff}));flashLens.position.set(.02,.04,-.55);gunFlashlight.add(flashLens);const gunFlashBeam=new THREE.SpotLight(0xeaf4ff,48,70,Math.PI/10,.82,1.55);gunFlashBeam.position.set(.02,.04,-.56);gunFlashBeam.target.position.set(.02,.02,-12);gunFlashlight.add(gunFlashBeam,gunFlashBeam.target);gunFlashlight.visible=warmupActive;gunRoot.add(gunFlashlight);
 const backWeaponRig=new THREE.Group();backWeaponRig.position.set(0,1.42,.19);player.add(backWeaponRig);
 // Close-fitting molded hip holster, anchored to the player's right waist (not floating behind the body).
 const hipHolster=new THREE.Group();hipHolster.position.set(.285,.82,.075);hipHolster.rotation.y=-.22;player.add(hipHolster);
@@ -919,9 +919,9 @@ useMachineBtn.addEventListener("click",()=>{if(nearbyMachine)openMachine(nearbyM
 const warmupRoom=new THREE.Group();warmupRoom.name="ShooterLand Warm-up Loading Room";
 const warmFloorMat=new THREE.MeshStandardMaterial({color:0x111e2b,roughness:.42,metalness:.5});
 const warmWallMat=new THREE.MeshStandardMaterial({color:0x101a28,roughness:.62,metalness:.38});
-const warmTrimMat=new THREE.MeshStandardMaterial({color:0x1b4053,emissive:0x07354b,emissiveIntensity:.75,metalness:.68,roughness:.28});
-const warmNeonMat=new THREE.MeshStandardMaterial({color:0x38d8f5,emissive:0x12a9df,emissiveIntensity:2.1,metalness:.3,roughness:.22});
-const warmGoldMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xa85c18,emissiveIntensity:1.25,metalness:.38,roughness:.3});
+const warmTrimMat=new THREE.MeshStandardMaterial({color:0x1b4053,emissive:0x07354b,emissiveIntensity:.22,metalness:.68,roughness:.28});
+const warmNeonMat=new THREE.MeshStandardMaterial({color:0x38d8f5,emissive:0x12a9df,emissiveIntensity:.62,metalness:.3,roughness:.22});
+const warmGoldMat=new THREE.MeshStandardMaterial({color:0xffc96b,emissive:0xa85c18,emissiveIntensity:.48,metalness:.38,roughness:.3});
 function warmPart(geo,material,x,y,z,parent=warmupRoom){const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;}
 warmPart(new THREE.BoxGeometry(20,.28,20),warmFloorMat,0,-.16,0);
 // Open ceiling: intentionally no roof or overhead slab.
@@ -945,9 +945,9 @@ for(const [x,colorMat] of [[-2.6,warmNeonMat],[0,warmGoldMat],[2.6,warmNeonMat]]
 // All wall wording/signage removed from the Loading Room.
 // BLUUNBI wall lettering removed as requested.
 // Dark cinematic fill lighting; moving spotlights provide the key light and character shadows.
-warmupRoom.add(new THREE.HemisphereLight(0x7b9ab8,0x020307,.22));
-const warmKey=new THREE.PointLight(0x25415d,.42,28);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
-for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x174a70,.42,16);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
+warmupRoom.add(new THREE.HemisphereLight(0x3a5068,0x010204,.065));
+const warmKey=new THREE.PointLight(0x13263b,.12,20);warmKey.position.set(0,6,0);warmupRoom.add(warmKey);
+for(const x of [-14,0,14]){const lamp=new THREE.PointLight(0x10304a,.10,12);lamp.position.set(x,5.7,-10);warmupRoom.add(lamp);}
 warmupRoom.scale.set(9,1,9); // Keep enlarged room visual scale.
 // Deep black, matte floor: low glare makes the moving light pools and character shadow stand out.
 const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x030509,roughness:.94,metalness:.02}));warmFloor.rotation.x=-Math.PI/2;warmFloor.position.y=.015;warmFloor.receiveShadow=true;warmupRoom.add(warmFloor);
@@ -955,10 +955,10 @@ const warmFloor=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStan
 const warmSpotTextureCanvas=document.createElement("canvas");warmSpotTextureCanvas.width=256;warmSpotTextureCanvas.height=256;const warmSpotCtx=warmSpotTextureCanvas.getContext("2d");const warmSpotGradient=warmSpotCtx.createRadialGradient(128,128,8,128,128,126);warmSpotGradient.addColorStop(0,"rgba(220,240,255,.38)");warmSpotGradient.addColorStop(.28,"rgba(120,180,230,.20)");warmSpotGradient.addColorStop(.68,"rgba(55,115,170,.07)");warmSpotGradient.addColorStop(1,"rgba(20,50,90,0)");warmSpotCtx.fillStyle=warmSpotGradient;warmSpotCtx.fillRect(0,0,256,256);const warmSpotTexture=new THREE.CanvasTexture(warmSpotTextureCanvas);
 const warmSpotRigs=[];
 {
- const spot=new THREE.SpotLight(0xd9ecff,300,110,Math.PI/6,.88,1.35);spot.position.set(0,19,-8);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
+ const spot=new THREE.SpotLight(0xd9ecff,360,125,Math.PI/7,.9,1.45);spot.position.set(0,19,-8);spot.castShadow=true;spot.shadow.mapSize.set(mobilePerformanceMode?512:1024,mobilePerformanceMode?512:1024);spot.shadow.camera.near=.5;spot.shadow.camera.far=55;spot.shadow.bias=-.00035;spot.shadow.normalBias=.025;warmupRoom.add(spot);
  const target=new THREE.Object3D();target.position.set(0,0,0);warmupRoom.add(target);spot.target=target;
- const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.24,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
- const beam=new THREE.Mesh(new THREE.ConeGeometry(2.65,18,24,1,true),new THREE.MeshBasicMaterial({color:0xa9d5ff,transparent:true,opacity:.055,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
+ const pool=new THREE.Mesh(new THREE.PlaneGeometry(7.2,7.2),new THREE.MeshBasicMaterial({map:warmSpotTexture,color:0xe4f2ff,transparent:true,opacity:.17,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false,side:THREE.DoubleSide}));pool.rotation.x=-Math.PI/2;pool.position.y=.035;warmupRoom.add(pool);
+ const beam=new THREE.Mesh(new THREE.ConeGeometry(2.65,18,24,1,true),new THREE.MeshBasicMaterial({color:0x187cff,transparent:true,opacity:.095,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));beam.position.y=9;warmupRoom.add(beam);
  warmSpotRigs.push({spot,target,pool,beam,phase:0});
 }
 // Keep the player mesh parts casting onto the black floor, including on mobile.
