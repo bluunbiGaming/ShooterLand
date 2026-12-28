@@ -975,7 +975,7 @@ function addWarmGoldStep(stepIndex){
  const sole=new THREE.Mesh(new THREE.CircleGeometry(.16,18),gold);sole.scale.set(.72,1.65,1);sole.rotation.x=-Math.PI/2;sole.position.y=.035;mark.add(sole);
  const toe=new THREE.Mesh(new THREE.CircleGeometry(.105,16),gold);toe.scale.set(1.15,1,1);toe.rotation.x=-Math.PI/2;toe.position.set(0,.036,-.19);mark.add(toe);
  const side=(stepIndex%2===0?-.2:.2),facing=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
- mark.position.set(player.position.x+Math.cos(yaw)*side+facing.x*.18,.0,player.position.z-Math.sin(yaw)*side+facing.z*.18);mark.rotation.y=yaw;warmupRoom.add(mark);warmGoldSteps.push({mark,material:gold,life:1.15});
+ mark.position.set(player.position.x+Math.cos(yaw)*side+facing.x*.18,.0,player.position.z-Math.sin(yaw)*side+facing.z*.18);mark.rotation.y=yaw;warmupRoom.add(mark);warmGoldSteps.push({mark,material:gold,bornAt:performance.now()});
  while(warmGoldSteps.length>12){const old=warmGoldSteps.shift();warmupRoom.remove(old.mark);old.material.dispose();}
 }
 // Keep the player mesh parts casting onto the black floor, including on mobile.
@@ -1038,7 +1038,7 @@ function updateWarmupRoom(now){
  }
  const stepNow=Math.floor(walkPhase/Math.PI);
  if(Math.abs(moveX)+Math.abs(moveY)>.025&&stepNow!==warmLastStepIndex){warmLastStepIndex=stepNow;addWarmGoldStep(stepNow);}
- for(let i=warmGoldSteps.length-1;i>=0;i--){const step=warmGoldSteps[i];step.life-=Math.min(.035,Math.max(.001,(now-warmupStartedAt)*.000001));step.material.opacity=Math.max(0,step.life/1.15);if(step.life<=0){warmupRoom.remove(step.mark);step.material.dispose();warmGoldSteps.splice(i,1);}}
+ for(let i=warmGoldSteps.length-1;i>=0;i--){const step=warmGoldSteps[i];const life=1.15-(now-step.bornAt)/1000;step.material.opacity=Math.max(0,life/1.15);if(life<=0){warmupRoom.remove(step.mark);step.material.dispose();warmGoldSteps.splice(i,1);}}
  if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
  const percent=document.querySelector("#warmupPercent");
  const progress=document.querySelector("#warmupProgress");
