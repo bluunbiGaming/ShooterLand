@@ -187,11 +187,12 @@ enemyRoster.forEach((f,i)=>{
   minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
   minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
   minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
-  // Army stands on the opposite half of the shooting test room. Each General has three role rows.
-  const generalSlot=j,armyX=-48+generalSlot*22; // Keep each faction army inside its own Boss map footprint (x=-48..40).
-  const roleSpecs=[{role:"REGULAR TROOP",z:13,scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",z:25,scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",z:37,scale:1.18,health:125,accent:0x39434f}];
+  // Shooting Test Room inspection formation: 11 faction rows, with all 15 troops side-by-side in each row.
+  // Every faction/general/role gets its own position so the 165 models never stack on top of one another.
+  const generalSlot=j,armyStartX=-68+generalSlot*3*9.2,armyRowZ=-50+i*10;
+  const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
   const army=roleSpecs.map((spec,roleIndex)=>{
-   const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyX,spec.z,false,spec.scale);
+   const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX+roleIndex*9.2,armyRowZ,false,spec.scale);
    troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=false;troop.userData.bossCommander=f[0];
    troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
