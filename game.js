@@ -628,9 +628,10 @@ let reloadPhoneWordTimer=0;function showReloadPhoneWord(word){const label=docume
 function updateReloadPowerTimer(){const el=document.querySelector('#reloadPowerTimer');if(!el)return;const now=performance.now();const active=reloadShootDeadline>now;const label=active?String(Math.max(1,Math.ceil((reloadShootDeadline-now)/1000))):' ';if(el.textContent!==label)el.textContent=label;el.classList.toggle('timer-active',active);}
 function updateReloadAbilityMarks(){const tray=document.querySelector('#reloadAbilityMarks');if(!tray)return;tray.textContent=reloadPowerCount+'x';tray.className='reload-achievement'+(reloadPowerCount>=11?' reload-counter-green':'')+(reloadPowerCount>=24&&reloadPowerCount<30?' reload-counter-red':'')+(reloadPowerCount>0?' reached':'');tray.title='Reload ability reached '+reloadPowerCount+'x';tray.setAttribute('aria-label',tray.title);}
 function emitReloadFloorWind(){
-  // Brief floor-level wind/mist on every reload; after 15x it becomes a wider, brighter power-up gust.
+  // Ground wind/mist color bands: 1-12 white, 13-25 green, 26-30 red.
   const powered=reloadPowerCount>15,life=powered?.48:.28,radius=powered?2.05:.95,count=powered?18:8;
-  const mistMat=new THREE.MeshBasicMaterial({color:powered?0x9cefff:0x9bbccc,transparent:true,opacity:powered?.32:.2,depthWrite:false,blending:THREE.AdditiveBlending});
+  const mistColor=reloadPowerCount>=26?0xff3434:reloadPowerCount>=13?0x42ff79:0xffffff;
+  const mistMat=new THREE.MeshBasicMaterial({color:mistColor,transparent:true,opacity:powered?.38:.26,depthWrite:false,blending:THREE.AdditiveBlending});
   for(let i=0;i<count;i++){
     const angle=Math.random()*Math.PI*2,dist=Math.random()*radius;
     const puff=new THREE.Mesh(new THREE.SphereGeometry(powered?.22:.13,7,5),mistMat.clone());
@@ -639,7 +640,7 @@ function emitReloadFloorWind(){
     fx.push({obj:puff,life:life*(.72+Math.random()*.5),velocity:new THREE.Vector3(Math.cos(angle)*(powered?2.6:1.15),powered?.32:.12,Math.sin(angle)*(powered?2.6:1.15))});
   }
   const gust=new THREE.Group();gust.position.set(player.position.x,.07,player.position.z);gust.rotation.y=yaw;scene.add(gust);
-  const streakMat=new THREE.LineBasicMaterial({color:powered?0xc7faff:0x9bbccc,transparent:true,opacity:powered?.88:.48,blending:THREE.AdditiveBlending});
+  const streakMat=new THREE.LineBasicMaterial({color:mistColor,transparent:true,opacity:powered?.95:.58,blending:THREE.AdditiveBlending});
   for(let i=0;i<(powered?14:6);i++){const a=Math.random()*Math.PI*2,r=Math.random()*(powered?1.45:.65),start=new THREE.Vector3(Math.cos(a)*r,Math.random()*.1,Math.sin(a)*r),end=start.clone().add(new THREE.Vector3(Math.cos(a)*(powered?1.15:.48),.03,Math.sin(a)*(powered?1.15:.48)));gust.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([start,end]),streakMat.clone()));}
   fx.push({obj:gust,life,wind:true,side:powered?1:.5});
 }
