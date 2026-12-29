@@ -307,3 +307,15 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 #moveZone #companionLaunch{font-size:18px!important;border-color:#ff9b43!important;background:radial-gradient(circle at 35% 28%,#78391b 0%,#1d0b08 78%)!important;color:#fff3c8!important;text-shadow:0 0 5px #ff9b43,0 0 11px #ff4c18!important;box-shadow:0 0 6px #ff7a2a66,inset 0 0 0 2px #ffffff12!important}
 #moveZone #companionLaunch:active:not(:disabled){transform:translateX(-50%) scale(.92)!important;box-shadow:0 0 14px #ff9b43,0 0 24px #ff4c18!important}
 #moveZone #companionLaunch.companion-cooldown,#moveZone #companionLaunch:disabled{border-color:#46515c!important;background:radial-gradient(circle at 35% 28%,#27313a 0%,#080d12 78%)!important;color:#78838e!important;text-shadow:none!important;filter:saturate(.35);opacity:.78!important;cursor:default!important}
+
+
+/* Loading-room temporary Reload Level 29 look: every button glows only while the intro/loading room is active. */
+body.loading-level29 button:not(:disabled){border-color:#fff0a0!important;color:#fff9df!important;text-shadow:0 0 5px #fff,0 0 10px #ffd45a!important;box-shadow:0 0 7px #ffe36a,0 0 15px #ffb52c,0 0 24px #4adfff88,inset 0 0 8px #fff4a044!important;animation:loading29ButtonPulse .72s ease-in-out infinite alternate!important;}
+body.loading-level29 button:disabled{border-color:#7b8996!important;box-shadow:0 0 5px #9ab9d455!important;}
+@keyframes loading29ButtonPulse{from{filter:brightness(1);box-shadow:0 0 5px #ffe36a,0 0 10px #ffb52c,inset 0 0 5px #fff4a044}to{filter:brightness(1.38);box-shadow:0 0 10px #fff0a0,0 0 21px #ffb52c,0 0 28px #4adfffaa,inset 0 0 10px #fff4a088}}
+
+/* Forward dash: compact neon-up arrow centered above the dodge pair in a pyramid layout. */
+.actions #forwardDash{position:absolute!important;left:50%!important;bottom:58px!important;transform:translateX(-50%)!important;z-index:5!important;width:30px!important;height:26px!important;min-width:30px!important;min-height:26px!important;padding:0!important;border:1px solid #8ff5ff!important;border-radius:8px!important;background:linear-gradient(145deg,#32dfff,#07517b 65%,#061a30)!important;color:#f4ffff!important;font:900 20px/1 Arial,sans-serif!important;letter-spacing:0!important;text-shadow:0 0 5px #fff,0 0 10px #4df4ff!important;box-shadow:0 0 7px #28dfff,0 0 15px #139dff88,inset 0 0 8px #b5ffff55!important;touch-action:manipulation!important}
+.actions #forwardDash::after{content:"";position:absolute;inset:-5px;border:1px solid #55eaff;border-radius:11px;opacity:.65;filter:drop-shadow(0 0 5px #38eaff);pointer-events:none}
+.actions #forwardDash.dash-active{transform:translateX(-50%) scale(.9)!important;background:linear-gradient(145deg,#fff,#62efff 45%,#0577bb)!important;box-shadow:0 0 12px #fff,0 0 24px #38eaff,0 0 36px #168cff!important}
+@media(max-width:650px){.actions #forwardDash{bottom:58px!important;width:30px!important;height:26px!important;min-width:30px!important;min-height:26px!important}}
