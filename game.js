@@ -580,13 +580,13 @@ const planetBand=new THREE.Mesh(new THREE.TorusGeometry(48,1.8,8,96),new THREE.M
 const nebula=new THREE.Mesh(new THREE.SphereGeometry(190,20,16),new THREE.MeshBasicMaterial({color:0x071328,side:THREE.BackSide,fog:false}));nebula.renderOrder=-3;spaceRealmGroup.add(nebula);
 for(let i=0;i<85;i++){const r=3+Math.random()*9,rock=new THREE.Mesh(new THREE.IcosahedronGeometry(r,1),new THREE.MeshStandardMaterial({color:0x27384a,roughness:.95}));rock.position.set((Math.random()-.5)*430,(Math.random()-.5)*210-15,(Math.random()-.5)*430);rock.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);spaceRealmGroup.add(rock);}
 spaceRealmGroup.visible=false;
-const jetpackGroup=new THREE.Group();jetpackGroup.name="Futuristic Jetpack";player.add(jetpackGroup);jetpackGroup.position.set(0,1.28,.34);
+const jetpackGroup=new THREE.Group();jetpackGroup.name="Futuristic Jetpack";jetpackGroup.visible=false;player.add(jetpackGroup);jetpackGroup.position.set(0,1.28,.34);
 const jetpackShell=new THREE.Mesh(new THREE.BoxGeometry(.52,.72,.28),new THREE.MeshStandardMaterial({color:0x162d45,metalness:.82,roughness:.25}));jetpackGroup.add(jetpackShell);
 for(const side of [-1,1]){const pod=new THREE.Mesh(new THREE.CylinderGeometry(.13,.18,.62,12),new THREE.MeshStandardMaterial({color:0x2a526e,metalness:.7,roughness:.24}));pod.position.set(side*.28,-.08,.02);pod.rotation.x=Math.PI/2;jetpackGroup.add(pod);const glow=new THREE.Mesh(new THREE.CylinderGeometry(.09,.14,.48,12),new THREE.MeshBasicMaterial({color:0x27dfff,transparent:true,opacity:.85}));glow.position.set(side*.28,-.47,.02);glow.rotation.x=Math.PI/2;jetpackGroup.add(glow);const flame=new THREE.Mesh(new THREE.ConeGeometry(.13,.65,12),new THREE.MeshBasicMaterial({color:0x47bfff,transparent:true,opacity:.72,blending:THREE.AdditiveBlending}));flame.position.set(side*.28,-.83,.02);flame.rotation.x=Math.PI;flame.visible=false;jetpackGroup.add(flame);}
 let jetpackFlight=false;
 const flightButton=document.querySelector("#flightButton");
-function setJetpackFlight(on){jetpackFlight=!!on;flightButton.classList.toggle("flight-active",jetpackFlight);flightButton.textContent=jetpackFlight?"JETPACK ON":"JETPACK OFF";jetpackGroup.children.forEach(o=>{if(o.geometry?.type==="ConeGeometry")o.visible=jetpackFlight;});}
-flightButton.addEventListener("click",()=>{if(activeStage===-5)setJetpackFlight(!jetpackFlight);else hint.textContent="JETPACK FLIGHT IS AVAILABLE IN SPACE REALM";});
+function setJetpackFlight(on){const spaceOnly=activeStage===-5;jetpackFlight=spaceOnly&&!!on;jetpackGroup.visible=spaceOnly;flightButton.hidden=!spaceOnly;flightButton.classList.toggle("space-realm-active",spaceOnly);flightButton.classList.toggle("flight-active",jetpackFlight);flightButton.textContent=jetpackFlight?"JETPACK ON":"JETPACK OFF";jetpackGroup.children.forEach(o=>{if(o.geometry?.type==="ConeGeometry")o.visible=jetpackFlight;});}
+flightButton.addEventListener("click",()=>{if(activeStage===-5)setJetpackFlight(!jetpackFlight);});
 
 
 // PLAYER SKY SPOTLIGHT: visible overhead beam and a ground pool that track the player.
