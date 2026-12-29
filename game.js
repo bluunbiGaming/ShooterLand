@@ -281,6 +281,28 @@ machineStations.forEach((station,i)=>{
  machineObjects.push(rig);
 });
 
+
+// Three reference characters displayed in front of the testing-room machines.
+const testingRoomCharacterRefs=[
+ {file:"4F274E52-2F95-4337-932B-A76DFD735BF6.png",x:-25,label:"CHARACTER 1"},
+ {file:"55964944-9FD1-4A97-A6DC-CCC5FD0DFBEB.png",x:0,label:"CHARACTER 2"},
+ {file:"D10F09F7-3898-4ED9-8B2B-031C7C3F67BA.png",x:25,label:"CHARACTER 3"}
+];
+const testingRoomCharacterDisplays=[];
+const testingRoomCharacterLoader=new THREE.TextureLoader();
+testingRoomCharacterRefs.forEach((ref,i)=>{
+ const display=new THREE.Group();display.position.set(ref.x,0,-132);scene.add(display);
+ const tex=testingRoomCharacterLoader.load("https://raw.githubusercontent.com/bluunbiGaming/ShooterLand/main/"+ref.file);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ const portrait=new THREE.Mesh(new THREE.PlaneGeometry(5.2,7.1),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false}));
+ portrait.position.set(0,3.65,0);display.add(portrait);
+ const baseMat=new THREE.MeshStandardMaterial({color:0x172632,metalness:.7,roughness:.28});
+ const base=new THREE.Mesh(new THREE.BoxGeometry(2.7,.22,1.15),baseMat);base.position.set(0,.12,.2);display.add(base);
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.35,.045,8,32),new THREE.MeshBasicMaterial({color:[0x57d9f5,0xffc36b,0xe88cff][i],transparent:true,opacity:.85}));
+ ring.rotation.x=Math.PI/2;ring.position.set(0,.25,.2);display.add(ring);
+ testingRoomCharacterDisplays.push(display);
+});
+
 // Sneaker Machine beside the shooting-test spawn.
 const footwearStation={id:"footwear",name:"SNEAKER MACHINE",desc:"Upgradeable footwear with unique movement abilities",color:0x6eeaff};
 machineStations.push(footwearStation);
