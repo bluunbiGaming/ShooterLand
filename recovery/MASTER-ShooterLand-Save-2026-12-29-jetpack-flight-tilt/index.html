@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07111c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>ShooterLand — Player Mechanics Test</title>
+<link rel="stylesheet" href="./styles.css?v=20261228-compact-controls1">
+</head>
+<body>
+<div id="scene"></div>
+<div id="hud">
+ <div class="topHud"><div class="hudLeft"><div class="statusMeters"><div class="meter"><div class="meterLabel"><span>HEALTH</span><b id="health">100</b></div><div class="meterTrack"><i id="healthFill" class="healthFill"></i></div></div><div class="meter"><div class="meterLabel"><span id="weaponName">UZI (MINI UZI)</span><b id="ammo">32 / 32</b></div><div class="meterTrack"><i id="ammoFill" class="ammoFill"></i></div></div></div></div><div class="hudRight"><button id="phoneButton" type="button" aria-label="Open player phone">📞<span>PHONE</span></button></div></div>
+ <div id="comboMultiplier" aria-live="polite" aria-atomic="true"></div>
+ <div id="hint" hidden></div>
+ <div class="topUtilityButtons"><div id="reloadPhoneWord" aria-live="polite"></div><button id="phoneButtonTop" aria-label="Open phone">📞</button><button id="settingsButton" aria-label="Open settings">⚙️</button><div id="reloadAbilityMarks" aria-label="Reload ability milestones" title="Reload ability milestones"></div></div>
+ <div id="settingsPanel" hidden><strong>GAME SETTINGS</strong><div class="settingsTabs"><button id="generalTab" class="settingsTab active" type="button">GENERAL</button><button id="musicTab" class="settingsTab" type="button">MUSIC</button></div><div id="generalSettings"><p>Graphics are set to HIGH by default.</p><label><input id="soundToggle" type="checkbox" checked> Game sound effects</label></div><div id="musicSettings" hidden><label><input id="musicToggle" type="checkbox" checked> Music ON</label><div id="nowPlaying" class="nowPlaying" aria-live="polite">NOW PLAYING: Loading song…</div><div class="musicButtons"><button id="musicPrev" type="button">◀ PREVIOUS</button><button id="musicNext" type="button">NEXT ▶</button></div><label for="musicVolume">MUSIC VOLUME <span id="musicVolumeValue">8%</span></label><input id="musicVolume" type="range" min="0" max="100" step="1" value="8"></div><button id="settingsClose">CLOSE</button></div>
+ <div id="controls">
+  <div id="moveZone"><button id="companionLaunch" type="button" aria-label="Player explosion blast; 3 minute cooldown" title="Player explosion blast · 3 minute cooldown">💥</button><button id="duplicateGunButton" type="button" aria-label="Duplicate current gun for 10 seconds" title="Duplicate current gun for 10 seconds (5 minute cooldown)">2</button><div id="moveBase"><div id="moveKnob"></div></div><div id="reloadPowerTimer" aria-live="off"></div><small>MOVE</small></div>
+  <div id="lookZone" aria-label="Camera look area"></div>
+  <div class="actions">
+   <button id="switch" class="weaponToggle" aria-label="Switch weapon" title="Switch weapon">⇅</button>
+   <button id="dodgeL">◀ DODGE</button><button id="shoot" class="fire">SHOOT</button><button id="dodgeR">DODGE ▶</button><button id="forwardDash" type="button" aria-label="Forward dash" title="Quick forward dash">⬆</button><button id="flightButton" type="button" aria-label="Toggle jetpack flight" title="Toggle free-flight jetpack">JETPACK</button>
+  </div>
+ </div>
+ <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE · MAP TRAVEL</strong><p>Explore the connected Master Map or enter a boss arena. Shooter’s Training Grounds stays separate as your protected developer test room.</p><div id="phoneMapList"></div><button id="phoneClose">CLOSE</button></div>
+</div>
+<style>
+#bootError{display:none;position:fixed;inset:0;z-index:99999;background:#07111b;color:#fff;padding:24px 18px;font:14px/1.5 Arial,sans-serif;overflow:auto}
+#bootError h2{color:#35c9e7;margin:0 0 10px;font-size:20px}
+#bootError code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101f2c;padding:12px;border-radius:8px;margin-top:12px}
+</style>
+<div id="bootError"><h2>SHOOTERLAND — GAME LOAD ERROR</h2><p>The game failed to start. This screen is showing the error instead of leaving a blank white page.</p><code id="bootErrorText">Waiting for error details…</code><p>Try refreshing once. If this message stays, send me the error text above.</p></div>
+<script>
+(function(){
+ const panel=document.getElementById('bootError'),out=document.getElementById('bootErrorText');
+ function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
+ window.addEventListener('error',function(e){show((e.message||'Script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
+ window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
+ const gameScript=document.querySelector('script[type="module"][src^="./game.js"]');
+ if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
+ setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
+})();
+</script>
+<script type="module" src="./game.js?v=20261228-shared-kill-effects-cache1"></script>
+</body>
+</html>
