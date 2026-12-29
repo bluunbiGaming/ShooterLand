@@ -320,3 +320,9 @@ body.loading-level29 button:disabled{border-color:#7b8996!important;box-shadow:0
 .actions #forwardDash::after{content:"";position:absolute;inset:-4px;border:1px solid #55eaff;border-radius:9px;opacity:.65;filter:drop-shadow(0 0 5px #38eaff);pointer-events:none}
 .actions #forwardDash.dash-active{transform:translateX(-50%) scale(.9)!important;background:linear-gradient(145deg,#fff,#62efff 45%,#0577bb)!important;box-shadow:0 0 12px #fff,0 0 24px #38eaff,0 0 36px #168cff!important}
 @media(max-width:650px){.actions #forwardDash{bottom:58px!important;width:25px!important;height:22px!important;min-width:25px!important;min-height:22px!important}}
+
+
+/* Dec 28 requested touch-control adjustment: shrink dash arrow slightly and nudge right; move 5-second counter diagonally left/up to clear Shoot's edge. */
+.actions #forwardDash{left:calc(50% + 36px)!important;width:22px!important;height:20px!important;min-width:22px!important;min-height:20px!important;font-size:15px!important}
+@media(max-width:650px){.actions #forwardDash{width:22px!important;height:20px!important;min-width:22px!important;min-height:20px!important}}
+#moveZone #reloadPowerTimer{right:-20px!important;bottom:48px!important}
