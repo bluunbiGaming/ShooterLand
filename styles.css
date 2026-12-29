@@ -330,3 +330,6 @@ body.loading-level29 button:disabled{border-color:#7b8996!important;box-shadow:0
 /* User-requested forward dash button: 2px lower and 2px left from last position. */
 .actions #forwardDash{left:calc(50% + 40px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}
 @media(max-width:650px){.actions #forwardDash{left:calc(50% + 44px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}}
+
+/* Space Realm jetpack flight toggle */
+#flightButton{grid-column:span 2;background:linear-gradient(135deg,#072c50,#0a7ca8)!important;color:#e8fbff!important;border:1px solid #67dfff!important;box-shadow:0 0 12px #12baff55!important;letter-spacing:1px!important;min-height:48px!important}#flightButton.flight-active{background:linear-gradient(135deg,#0a7d9e,#24d8f1)!important;color:#031522!important;box-shadow:0 0 18px #22ddff99!important}
