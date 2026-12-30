@@ -228,6 +228,15 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
    armyLineupGroups[i*5+j]=army;
   }));
  }
+ function unloadEnemyLineupTroops(){
+  if(!enemyLineupTroopsBuilt)return;
+  armyLineupGroups.forEach(group=>group.forEach(troop=>{
+   if(troop){scene.remove(troop);troop.traverse(o=>{if(o.isMesh){o.geometry?.dispose();if(Array.isArray(o.material))o.material.forEach(m=>m?.dispose());else o.material?.dispose();}});}
+  }));
+  armyLineupGroups.length=0;
+  enemyLineupTroopsBuilt=false;
+ }
+ 
  // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
 const machineStations=[
  {id:"weapon",name:"WEAPON FORGE",desc:"Weapon blueprints and damage upgrades",color:0x57d9f5},
@@ -770,7 +779,7 @@ function teleportToStage(index){
  if(isSpace)hint.textContent="REPOSITORY: ShooterLand · SPACE REALM · FREE 3D JETPACK FLIGHT";else if(isMaster)hint.textContent="REPOSITORY: ShooterLand · MASTER MAP · 12 CONNECTED FACTION DISTRICTS";else if(isRange)hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";else if(isEnemyTest)hint.textContent="REPOSITORY: ShooterLand · ENEMY LINEUP TEST ROOM · 11 BOSSES + 55 MINIONS";else hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="spaceRealmButton" data-stage="-5">🌌 SPACE REALM · FREE JETPACK FLIGHT</button><button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="masterMapButton" data-stage="-2">ENTER MASTER MAP · CONNECTED WORLD</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button><button class="bossMapButton" data-stage="-4">ENEMY LINEUP TEST ROOM · 11 BOSSES + 55 MINIONS</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
-phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;activeStage=-3;spaceRealmGroup.visible=false;setJetpackFlight(false);gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;masterMapBossGroups.forEach(o=>o.visible=false);arenaBase.visible=false;enemyTestRoom.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(e=>e.visible=false));armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=false));powerPickupObjects.forEach(g=>g.visible=false);stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;inputRouter.clearAll();resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
+phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){unloadEnemyLineupTroops();warmupActive=false;activeStage=-3;spaceRealmGroup.visible=false;setJetpackFlight(false);gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;masterMap.visible=false;masterMapBossGroups.forEach(o=>o.visible=false);arenaBase.visible=false;enemyTestRoom.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(e=>e.visible=false));armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=false));powerPickupObjects.forEach(g=>g.visible=false);stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;inputRouter.clearAll();resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
 
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
 const skin=mat(0xb68b6a),shirt=mat(0x101216,.78),pants=mat(0x111820),boots=mat(0x090d12),gunDark=mat(0x080c10,.45),gold=mat(0xb58a35,.4);
