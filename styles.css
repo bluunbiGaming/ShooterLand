@@ -297,39 +297,3 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 
 /* Dec 28: move dual-gun 2 control farther toward the movement joystick to clear Shoot; retain its size and vertical placement. */
 #moveZone #duplicateGunButton{right:-8px!important;}
-
-/* Dec 28 control refinement: slightly smaller 5-second symbol; lower C closer to joystick. */
-#moveZone #reloadPowerTimer{width:28px!important;height:28px!important;min-height:28px!important;right:-28px!important;font-size:7px!important}
-#moveZone #companionLaunch{bottom:calc(100% - 12px)!important}
-/* Explosion control lowered 12px closer to the movement joystick, without changing joystick size or position. */
-
-
-/* Player blast ability: explosion glyph button with active-ready and 3-minute cooldown states. */
-#moveZone #companionLaunch{font-size:18px!important;border-color:#ff9b43!important;background:radial-gradient(circle at 35% 28%,#78391b 0%,#1d0b08 78%)!important;color:#fff3c8!important;text-shadow:0 0 5px #ff9b43,0 0 11px #ff4c18!important;box-shadow:0 0 6px #ff7a2a66,inset 0 0 0 2px #ffffff12!important}
-#moveZone #companionLaunch:active:not(:disabled){transform:translateX(-50%) scale(.92)!important;box-shadow:0 0 14px #ff9b43,0 0 24px #ff4c18!important}
-#moveZone #companionLaunch.companion-cooldown,#moveZone #companionLaunch:disabled{border-color:#46515c!important;background:radial-gradient(circle at 35% 28%,#27313a 0%,#080d12 78%)!important;color:#78838e!important;text-shadow:none!important;filter:saturate(.35);opacity:.78!important;cursor:default!important}
-
-
-/* Loading-room temporary Reload Level 29 look: every button glows only while the intro/loading room is active. */
-body.loading-level29 button:not(:disabled){border-color:#fff0a0!important;color:#fff9df!important;text-shadow:0 0 5px #fff,0 0 10px #ffd45a!important;box-shadow:0 0 7px #ffe36a,0 0 15px #ffb52c,0 0 24px #4adfff88,inset 0 0 8px #fff4a044!important;animation:loading29ButtonPulse .72s ease-in-out infinite alternate!important;}
-body.loading-level29 button:disabled{border-color:#7b8996!important;box-shadow:0 0 5px #9ab9d455!important;}
-@keyframes loading29ButtonPulse{from{filter:brightness(1);box-shadow:0 0 5px #ffe36a,0 0 10px #ffb52c,inset 0 0 5px #fff4a044}to{filter:brightness(1.38);box-shadow:0 0 10px #fff0a0,0 0 21px #ffb52c,0 0 28px #4adfffaa,inset 0 0 10px #fff4a088}}
-
-/* Forward dash: compact neon-up arrow centered above the dodge pair in a pyramid layout. */
-.actions #forwardDash{position:absolute!important;left:calc(50% + 32px)!important;bottom:58px!important;transform:translateX(-50%)!important;z-index:5!important;width:25px!important;height:22px!important;min-width:25px!important;min-height:22px!important;padding:0!important;border:1px solid #8ff5ff!important;border-radius:8px!important;background:linear-gradient(145deg,#32dfff,#07517b 65%,#061a30)!important;color:#f4ffff!important;font:900 16px/1 Arial,sans-serif!important;letter-spacing:0!important;text-shadow:0 0 4px #fff,0 0 8px #4df4ff!important;box-shadow:0 0 7px #28dfff,0 0 15px #139dff88,inset 0 0 8px #b5ffff55!important;touch-action:manipulation!important}
-.actions #forwardDash::after{content:"";position:absolute;inset:-4px;border:1px solid #55eaff;border-radius:9px;opacity:.65;filter:drop-shadow(0 0 5px #38eaff);pointer-events:none}
-.actions #forwardDash.dash-active{transform:translateX(-50%) scale(.9)!important;background:linear-gradient(145deg,#fff,#62efff 45%,#0577bb)!important;box-shadow:0 0 12px #fff,0 0 24px #38eaff,0 0 36px #168cff!important}
-@media(max-width:650px){.actions #forwardDash{bottom:58px!important;width:25px!important;height:22px!important;min-width:25px!important;min-height:22px!important}}
-
-
-/* Dec 28 requested touch-control adjustment: shrink dash arrow slightly and nudge right; move 5-second counter diagonally left/up to clear Shoot's edge. */
-.actions #forwardDash{left:calc(50% + 36px)!important;width:22px!important;height:20px!important;min-width:22px!important;min-height:20px!important;font-size:15px!important}
-@media(max-width:650px){.actions #forwardDash{width:22px!important;height:20px!important;min-width:22px!important;min-height:20px!important}}
-#moveZone #reloadPowerTimer{right:-20px!important;bottom:48px!important}
-
-/* User-requested forward dash button: 2px lower and 2px left from last position. */
-.actions #forwardDash{left:calc(50% + 40px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}
-@media(max-width:650px){.actions #forwardDash{left:calc(50% + 44px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}}
-
-/* Space Realm jetpack flight toggle */
-#flightButton{display:none!important;grid-column:span 2;background:linear-gradient(135deg,#072c50,#0a7ca8)!important;color:#e8fbff!important;border:1px solid #67dfff!important;box-shadow:0 0 12px #12baff55!important;letter-spacing:1px!important;min-height:48px!important}#flightButton.space-realm-active{display:block!important}#flightButton.flight-active{background:linear-gradient(135deg,#0a7d9e,#24d8f1)!important;color:#031522!important;box-shadow:0 0 18px #22ddff99!important}
