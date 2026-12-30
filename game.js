@@ -46,6 +46,7 @@ const enemyRoster=[
 ];
 function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
  const g=new THREE.Group();g.position.set(x,0,z);const s=boss?4.5:minionScale;
+ if(boss){const factionByType={human:name.includes('BLOOD')?'red':name.includes('CRIP')?'blue':name.includes('TYCOON')?'office':'city',witch:'witch',dragon:'dragon',wolf:'forest',engineer:'studio',chef:'kitchen',roach:'roach',alien:'alien',knight:'castle'};FactionRewards.registerBoss(factionByType[type]||'city',name,'boss-'+name);}
  const armor=new THREE.MeshStandardMaterial({color,roughness:type==="dragon"?.58:.7,metalness:type==="knight"?.48:.12});
  const dark=new THREE.MeshStandardMaterial({color:0x171b22,roughness:.86});
  const skin=new THREE.MeshStandardMaterial({color:type==="alien"?0x78cfc0:type==="witch"?0xb7a0c9:type==="dragon"?0x8d4a2b:type==="wolf"?0x514536:type==="roach"?0x4e6326:0xb58b70,roughness:.82});
@@ -501,8 +502,9 @@ function factionHome(x,z,theme,mat){
 districts.forEach(d=>factionHome(d.x,d.z,d.theme,d.theme==="red"?worldMats.red:d.theme==="blue"?worldMats.blue:d.theme==="castle"?worldMats.stone:d.theme==="office"?worldMats.darkStone:d.theme==="studio"?worldMats.darkStone:worldMats.wood));
 // FUTURISTIC GIFT BOX DISCOVERY SCATTER — visual containers only; no opening, loot, rewards, or inventory behavior.
 // Each faction receives an enterable small shelter with an actual doorway, plus three bright sci-fi boxes placed inside/at accessible work areas.
-function futuristicGiftBox(x,z,color,scale=1){
+function futuristicGiftBox(x,z,color,scale=1,factionId=''){
  const g=new THREE.Group();g.position.set(x,0,z);masterMap.add(g);
+ if(factionId)FactionRewards.registerGiftBox(factionId,`gift-${factionId}-${Math.round(x)}-${Math.round(z)}`,{x,z,source:'master-map'});
  const shell=new THREE.MeshStandardMaterial({color:0x182b3b,metalness:.88,roughness:.22});
  const lidMat=new THREE.MeshStandardMaterial({color:0x30495d,metalness:.82,roughness:.2});
  const glow=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.22});
