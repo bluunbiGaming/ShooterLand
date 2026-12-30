@@ -503,6 +503,69 @@ districts.forEach(d=>factionHome(d.x,d.z,d.theme,d.theme==="red"?worldMats.red:d
 districts.filter(d=>d.theme==="dragon").forEach(d=>{for(let k=0;k<5;k++){worldBox(new THREE.ConeGeometry(18,34,7),worldMats.darkStone,d.x-95+k*48,17,d.z-72);worldBox(new THREE.SphereGeometry(7,12,8),worldMats.lava,d.x-95+k*48,3,d.z-72)}worldBox(new THREE.TorusGeometry(18,3,10,22),worldMats.lava,d.x,3,d.z-42,Math.PI/2);worldBox(new THREE.BoxGeometry(26,2,18),worldMats.gold,d.x,1,d.z-18)});
 districts.filter(d=>d.theme==="witch").forEach(d=>{for(let k=0;k<6;k++){worldBox(new THREE.BoxGeometry(7,8,5),worldMats.darkStone,d.x-75+k*25,4,d.z+82);worldBox(new THREE.SphereGeometry(2.4,10,8),worldMats.crystal,d.x-75+k*25,9,d.z+82);worldBox(new THREE.CylinderGeometry(2,2,1,10),worldMats.green,d.x-75+k*25,1,d.z+92)}});
 districts.filter(d=>d.theme==="kitchen").forEach(d=>{for(let k=0;k<5;k++){worldBox(new THREE.BoxGeometry(12,1,10),worldMats.green,d.x-90+k*42,1,d.z+92);for(let n=0;n<3;n++)worldBox(new THREE.SphereGeometry(1.5,8,6),worldMats.leaf,d.x-90+k*42+(n-1)*3,3,d.z+92)}});
+// EXPANDED FACTION SETTLEMENTS — roughly doubles the housing/structure footprint per district.
+// Additional buildings are distributed around each district's outer edges to avoid crowding the central landmark.
+districts.forEach(d=>{
+ const x=d.x,z=d.z,t=d.theme,accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.22,roughness:.55});
+ const homeMat=t==="blue"?worldMats.blue:t==="red"?worldMats.red:t==="castle"?worldMats.stone:t==="office"||t==="studio"?worldMats.darkStone:t==="witch"?worldMats.darkStone:worldMats.wood;
+ const makeDwelling=(hx,hz,scale=1)=>{
+  const w=17*scale,depth=15*scale,h=10*scale;
+  if(t==="dragon"||t==="roach"||t==="alien"){
+   const shell=t==="dragon"?worldMats.darkStone:t==="roach"?worldMats.green:worldMats.alien;
+   worldBox(new THREE.ConeGeometry(w*.9,h*1.45,9),shell,hx,h*.7,hz);
+   worldBox(new THREE.CylinderGeometry(w*.38,w*.48,h*.5,10),worldMats.darkStone,hx,h*.25,hz+depth*.22);
+   worldBox(new THREE.CylinderGeometry(w*.22,w*.22,.4,12),t==="dragon"?worldMats.lava:t==="roach"?worldMats.green:worldMats.alien,hx,h*.28,hz+depth*.32);
+   if(t==="dragon")worldBox(new THREE.SphereGeometry(5*scale,12,8),worldMats.gold,hx+6*scale,2*scale,hz-5*scale);
+  }else{
+   worldBox(new THREE.BoxGeometry(w,h,depth),homeMat,hx,h/2,hz);
+   const roof=t==="witch"?worldMats.crystal:t==="kitchen"?worldMats.metal:t==="forest"?worldMats.green:t==="castle"?worldMats.darkStone:homeMat;
+   worldBox(new THREE.ConeGeometry(w*.8,h*.78,4),roof,hx,h+h*.35,hz,0,Math.PI/4,0);
+   worldBox(new THREE.BoxGeometry(3*scale,5*scale,.3),worldMats.glass,hx-w*.25,4*scale,hz+depth/2+.2);
+   worldBox(new THREE.BoxGeometry(3*scale,5*scale,.3),worldMats.glass,hx+w*.25,4*scale,hz+depth/2+.2);
+   worldBox(new THREE.BoxGeometry(4*scale,6*scale,.4),worldMats.darkStone,hx,3*scale,hz+depth/2+.25);
+   worldBox(new THREE.BoxGeometry(w+1,.6,depth+1),worldMats.darkStone,hx,h+.3,hz);
+  }
+ };
+ // Four more dwellings/cave pods, giving every faction a small settlement rather than a single pair of huts.
+ makeDwelling(x-94,z-48,1.05);makeDwelling(x+88,z-52,.95);makeDwelling(x-88,z+8,.9);makeDwelling(x+92,z+10,1.05);
+ // Secondary craft sheds, supply stores and faction workstations.
+ for(let k=0;k<2;k++){
+  const bx=x-34+k*68,bz=z-62;
+  if(t==="dragon"||t==="roach"||t==="alien"){
+   worldBox(new THREE.ConeGeometry(15,22,8),t==="dragon"?worldMats.darkStone:t==="roach"?worldMats.green:worldMats.alien,bx,11,bz);
+   worldBox(new THREE.CylinderGeometry(6,7,8,10),worldMats.darkStone,bx,4,bz+10);
+  }else{
+   worldBox(new THREE.BoxGeometry(24,12,20),homeMat,bx,6,bz);
+   worldBox(new THREE.ConeGeometry(15,9,4),t==="witch"?worldMats.crystal:t==="castle"?worldMats.darkStone:worldMats.wood,bx,16,bz,0,Math.PI/4,0);
+   worldBox(new THREE.BoxGeometry(8,5,.3),worldMats.glass,bx,6,bz+10.2);
+  }
+  worldBox(new THREE.BoxGeometry(14,1.5,7),worldMats.wood,bx+14,1.4,bz+18);
+  worldBox(new THREE.BoxGeometry(5,4,4),t==="kitchen"?worldMats.gold:worldMats.metal,bx+14,3.8,bz+16);
+  for(let n=0;n<3;n++)worldBox(new THREE.BoxGeometry(4,3,4),n===1?worldMats.gold:worldMats.wood,bx-15+n*5,1.5,bz+18);
+ }
+ // Habitat details: fencing, watch posts, fires/lamps, food/resource patches and resting spots.
+ const fenceMat=t==="dragon"?worldMats.darkStone:t==="alien"?worldMats.alien:worldMats.wood;
+ for(let side=-1;side<=1;side+=2){
+  for(let n=0;n<5;n++)worldBox(new THREE.BoxGeometry(2,4,2),fenceMat,x+side*112,2,z-18+n*13);
+  worldBox(new THREE.BoxGeometry(2,2,62),fenceMat,x+side*112,3,z+8);
+ }
+ for(let n=0;n<3;n++){
+  const px=x-58+n*58,pz=z+104;
+  worldBox(new THREE.CylinderGeometry(3,4,1,10),worldMats.darkStone,px,.5,pz);
+  worldBox(new THREE.SphereGeometry(2.3,10,8),t==="dragon"?worldMats.lava:t==="witch"?worldMats.crystal:t==="alien"?worldMats.alien:accent,px,2.5,pz);
+  worldBox(new THREE.BoxGeometry(12,1,8),worldMats.wood,px+13,.8,pz+8);
+  worldBox(new THREE.BoxGeometry(2,3,2),worldMats.wood,px+9,2,pz+8);worldBox(new THREE.BoxGeometry(2,3,2),worldMats.wood,px+17,2,pz+8);
+ }
+ // The faction's own landmark-specific utility.
+ if(t==="kitchen"){for(let n=0;n<7;n++){worldBox(new THREE.BoxGeometry(9,1,9),worldMats.green,x-96+n*28,1,z-96);worldBox(new THREE.SphereGeometry(2,8,6),worldMats.leaf,x-96+n*28,3,z-96)}worldBox(new THREE.BoxGeometry(34,2,14),worldMats.metal,x+82,1,z-92);for(let n=0;n<3;n++)worldBox(new THREE.CylinderGeometry(3,3,1,12),worldMats.gold,x+70+n*12,2,z-92)}
+ if(t==="forest"){for(let n=0;n<5;n++){worldTree(x-100+n*50,z-95,.7);worldBox(new THREE.BoxGeometry(10,1,8),worldMats.wood,x-80+n*40,.8,z+96)}}
+ if(t==="dragon"){for(let n=0;n<4;n++){worldBox(new THREE.ConeGeometry(16,28,7),worldMats.darkStone,x-80+n*52,14,z-100);worldBox(new THREE.SphereGeometry(4,10,8),worldMats.lava,x-80+n*52,2,z-100)}worldBox(new THREE.BoxGeometry(32,2,22),worldMats.gold,x+78,1,z+94)}
+ if(t==="witch"){for(let n=0;n<8;n++){worldBox(new THREE.BoxGeometry(6,9,5),worldMats.darkStone,x-105+n*28,4,z-94);worldBox(new THREE.SphereGeometry(2.5,10,8),worldMats.crystal,x-105+n*28,10,z-94)}}
+ if(t==="castle"||t==="blue"||t==="red"){for(let side=-1;side<=1;side+=2){worldBox(new THREE.BoxGeometry(12,24,12),homeMat,x+side*100,12,z-96);worldBox(new THREE.ConeGeometry(9,12,6),worldMats.darkStone,x+side*100,30,z-96);worldBox(new THREE.BoxGeometry(16,1,12),worldMats.gold,x+side*100,1,z+96)}}
+ if(t==="office"||t==="studio"){for(let n=0;n<4;n++){worldBox(new THREE.BoxGeometry(14,8,10),worldMats.darkStone,x-72+n*48,4,z+96);worldBox(new THREE.BoxGeometry(12,1,8),worldMats.metal,x-72+n*48,8.5,z+96);worldBox(new THREE.BoxGeometry(3,5,3),accent,x-72+n*48,3,z+96)}}
+ if(t==="roach"){for(let n=0;n<5;n++){worldBox(new THREE.CylinderGeometry(4,5,18,9),worldMats.darkStone,x-90+n*45,9,z-98);worldBox(new THREE.TorusGeometry(4,.8,8,16),worldMats.green,x-90+n*45,9,z-88,Math.PI/2)}}
+ if(t==="alien"){for(let n=0;n<5;n++){worldBox(new THREE.CylinderGeometry(5,8,20,8),worldMats.alien,x-90+n*45,10,z-98);worldBox(new THREE.SphereGeometry(3,10,8),accent,x-90+n*45,22,z-98)}}
+});
 districtLabel("SHOOTERLAND · 11 BOSS REALMS + METRO CITY",0,650,0x35c9e7);
 
 
