@@ -61,7 +61,7 @@ const enemyRoster=[
 ];
 function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
  const g=new THREE.Group();g.position.set(x,0,z);const s=boss?4.5:minionScale;
- if(boss){const factionByType={human:name.includes('BLOOD')?'red':name.includes('CRIP')?'blue':name.includes('TYCOON')?'office':'city',witch:'witch',dragon:'dragon',wolf:'forest',engineer:'studio',chef:'kitchen',roach:'roach',alien:'alien',knight:'castle'};FactionRewards.registerBoss(factionByType[type]||'city',name,'boss-'+name);}
+ let rewardFaction="",rewardBossId="";if(boss){const factionByType={human:name.includes('BLOOD')?'red':name.includes('CRIP')?'blue':name.includes('TYCOON')?'office':'city',witch:'witch',dragon:'dragon',wolf:'forest',engineer:'studio',chef:'kitchen',roach:'roach',alien:'alien',knight:'castle'};rewardFaction=factionByType[type]||'city';rewardBossId='boss-'+name;FactionRewards.registerBoss(rewardFaction,name,rewardBossId);}
  const armor=new THREE.MeshStandardMaterial({color,roughness:type==="dragon"?.58:.7,metalness:type==="knight"?.48:.12});
  const dark=new THREE.MeshStandardMaterial({color:0x171b22,roughness:.86});
  const skin=new THREE.MeshStandardMaterial({color:type==="alien"?0x78cfc0:type==="witch"?0xb7a0c9:type==="dragon"?0x8d4a2b:type==="wolf"?0x514536:type==="roach"?0x4e6326:0xb58b70,roughness:.82});
@@ -190,7 +190,7 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
   const badgeGlow=new THREE.Mesh(new THREE.TorusGeometry(.9,.055,8,32),new THREE.MeshBasicMaterial({color:0xffc52b}));
   badgeGlow.position.set(0,13.65,0);g.add(badgeGlow);
  }
-g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0,rewardMultiplier:boss?100:2,hitReactionUntil:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?14.1:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;const enemyNameLabel=g.getObjectByName("enemyNameLabel");if(enemyNameLabel&&enemyNameLabel.parent)enemyNameLabel.parent.remove(enemyNameLabel);scene.add(g);return g;
+g.userData={enemy:true,name,type,boss,rewardFaction,rewardBossId,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0,rewardMultiplier:boss?100:2,hitReactionUntil:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?14.1:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;const enemyNameLabel=g.getObjectByName("enemyNameLabel");if(enemyNameLabel&&enemyNameLabel.parent)enemyNameLabel.parent.remove(enemyNameLabel);scene.add(g);return g;
 }
 // Boss > faction generals (the existing minions) > each general's own named army.
 const generalArmyNames=enemyRoster.map((f,i)=>f[3].map((generalName,j)=>({bossName:f[0],generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
@@ -1338,7 +1338,7 @@ function triggerPlayerExplosion(){
   u.healthBar.position.x=-(1-u.health/u.maxHealth)*(u.boss?.75:.45);
   u.healthBar.material.color.set(u.health/u.maxHealth>.5?0x53e38a:u.health/u.maxHealth>.25?0xffc34d:0xff4b59);
   const impact=new THREE.Mesh(new THREE.SphereGeometry(u.boss?1.3:.75,10,8),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));impact.position.set(enemy.position.x,u.boss?6.2:1.3,enemy.position.z);scene.add(impact);fx.push({obj:impact,life:.28,velocity:new THREE.Vector3(0,1.6,0)});
-  if(u.health<=0){showEnemyKillPoints(enemy);showMiddleMinionExplosion(enemy);registerBossCompanionUnlock(enemy);registerEnemyComboKill(now);sound("enemyKill",weaponDefs[weaponIndex]);u.alive=false;u.deathStartedAt=now;u.disappearAt=now+1350;setEnemyRespawn(enemy,now);u.deathTiltX=Math.PI/2;u.deathTiltZ=.08;u.healthBarGroup.visible=false;const tag=enemy.getObjectByName("enemyNameLabel");if(tag)tag.visible=false;const badge=enemy.getObjectByName("bossIdentificationBadge");if(badge)badge.visible=false;}
+  if(u.health<=0){showEnemyKillPoints(enemy);showMiddleMinionExplosion(enemy);if(u.boss&&u.rewardFaction&&u.rewardBossId)FactionRewards.markBossDefeated(u.rewardFaction,u.rewardBossId);registerBossCompanionUnlock(enemy);registerEnemyComboKill(now);sound("enemyKill",weaponDefs[weaponIndex]);u.alive=false;u.deathStartedAt=now;u.disappearAt=now+1350;setEnemyRespawn(enemy,now);u.deathTiltX=Math.PI/2;u.deathTiltZ=.08;u.healthBarGroup.visible=false;const tag=enemy.getObjectByName("enemyNameLabel");if(tag)tag.visible=false;const badge=enemy.getObjectByName("bossIdentificationBadge");if(badge)badge.visible=false;}
  }
 }
 companionLaunchButton.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();triggerPlayerExplosion();});
@@ -1394,6 +1394,7 @@ async function loadMusicFolderPlaylist(){
  }catch(error){console.warn("Auto music folder scan failed; using built-in song list.",error);}
 }
 const testRoomMusic=new Audio();
+testRoomMusic.preload="none";
 testRoomMusic.crossOrigin="anonymous";
 testRoomMusic.loop=false;
 let musicTrackIndex=0;
