@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>ShooterLand — Player Mechanics Test</title>
-<link rel="stylesheet" href="./styles.css?v=20261229-mobile-first-v1">
+<link rel="stylesheet" href="./styles.css?v=20261229-dance-jetpack-dash-v1">
 </head>
 <body>
 <div id="scene"></div>
@@ -22,7 +22,7 @@
   <div id="lookZone" aria-label="Camera look area"></div>
   <div class="actions">
    <button id="switch" class="weaponToggle" aria-label="Switch weapon" title="Switch weapon">⇅</button>
-   <button id="dodgeL">◀ DODGE</button><button id="shoot" class="fire">SHOOT</button><button id="dodgeR">DODGE ▶</button>
+   <button id="dodgeL">◀ DODGE</button><button id="shoot" class="fire">SHOOT</button><button id="dodgeR">DODGE ▶</button><button id="forwardDash" type="button" aria-label="Forward dash" title="Quick forward dash">⬆</button><button id="flightButton" type="button" aria-label="Toggle jetpack flight" title="Toggle free-flight jetpack">JETPACK</button>
   </div>
  </div>
  <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE · MAP TRAVEL</strong><p>Explore the connected Master Map or enter a boss arena. Shooter’s Training Grounds stays separate as your protected developer test room.</p><div id="phoneMapList"></div><button id="phoneClose">CLOSE</button></div>
@@ -39,7 +39,7 @@
  function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
  window.addEventListener('error',function(e){show((e.message||'Script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
  window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
- const gameScript=document.querySelector('script[type="module"][src^="./game.js?v=20261229-mobile-first-v4"]');
+ const gameScript=document.querySelector('script[type="module"][src^="./game.js?v=20261229-dance-jetpack-dash-v1"]');
  if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js?v=master-20261228-restore or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
  setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
 })();
@@ -57,6 +57,6 @@
  window.addEventListener('unhandledrejection',function(e){const r=e.reason;showScriptError(r&&(r.stack||r.message)||r||'Unhandled promise rejection');});
 })();
 </script>
-<script type="module" src="./game.js?v=20261229-mobile-first-v4"></script>
+<script type="module" src="./game.js?v=20261229-dance-jetpack-dash-v1"></script>
 </body>
 </html>

@@ -6,6 +6,7 @@ ShooterLand is a browser-based 3D shooter project built around mobile-friendly c
 
 - **DEV-00 — Shooter's Training Grounds:** a separate, protected space for shooting, weapon, movement, and combat testing. Keep this area and its access route available as a reliable developer test and recovery point.
 - **Master Map:** a connected world with a central crossroads, road network, Metro City, and themed regions associated with the boss factions.
+- **Space Realm:** a separate floating-platform area reached from the phone map, with free 3D jetpack flight and smooth Superman-style leaning and banking.
 - **Boss areas and encounters:** boss arenas and their themed enemy groups are part of the game's encounter structure. Preserve their distinct identities and locations when making world changes.
 - **Phone map travel:** the in-game phone provides access to the connected Master Map and boss arenas while keeping the developer test grounds separate.
 
@@ -18,7 +19,8 @@ See [WORLD-LOCATION-DIRECTORY.md](WORLD-LOCATION-DIRECTORY.md) for the location 
 - Desktop keyboard and mouse fallback controls.
 - Weapon handling, aiming, firing, projectiles, recoil, ammunition, reloading, weapon switching, and combat HUD feedback.
 - Multiple weapon types, including the assault rifle, machine gun, and pistol test loadout.
-- Dodge movement, health and ammunition displays, sound controls, and game settings.
+- Dodge movement, the separate forward Arrow Dash, music-triggered idle dancing after 20 seconds standing still, health and ammunition displays, sound controls, and game settings.
+- Space Realm jetpack flight with camera-pitch-controlled 3D movement and smooth body banking; normal grounded posture remains unchanged outside flight.
 - Enemy factions with bosses, themed minions/generals, and Regular, Specialist, and Heavy troop roles.
 - Shared enemy combat behavior and visual feedback, with the five-second upright respawn/recovery behavior restricted to enemies in DEV-00 / the Shooting Test Room.
 

@@ -97,6 +97,13 @@ These regions are planned as one continuous explorable world. Names and sublocat
 - 12D — Throne Room
 - 12E — Black Knight Boss Arena
 
+### 13 — Space Realm (separate jetpack flight area; not a faction region)
+- 13A — Central Floating Platform
+- 13B — Lower Floating Platform
+- 13C — Upper Floating Platform
+- 13D — High Flight Platform
+- 13E — Distant Planet and Asteroid Field
+
 ## Build Status — 2026-12-28
 The Master Map now has an in-game visual world build with a central crossroads, connected road network, and themed landmark layouts for Metro City plus all 11 boss regions. The protected DEV-00 Shooting Test Grounds and the separate boss arenas remain in place. This is the first visual world pass; mission progression, fully walkable building interiors, solid wall/prop collision, and enemy faction AI still require separate implementation and playtesting.
 
