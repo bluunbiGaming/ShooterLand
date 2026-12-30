@@ -357,7 +357,7 @@ enemySpawnerPart(new THREE.BoxGeometry(8,.35,5),enemySpawnerGlow,0,.2,0);enemySp
 
 // MASTER MAP — large connected campaign world. DEV-00 Shooting Test Room stays separate and protected.
 const masterMap=new THREE.Group();scene.add(masterMap);masterMap.visible=false;
-const worldGround=new THREE.Mesh(new THREE.PlaneGeometry(1800,1400),new THREE.MeshStandardMaterial({color:0x344532,roughness:.98}));worldGround.rotation.x=-Math.PI/2;worldGround.position.y=-.09;worldGround.receiveShadow=true;masterMap.add(worldGround);
+const worldGround=new THREE.Mesh(new THREE.PlaneGeometry(2600,2000),new THREE.MeshStandardMaterial({color:0x344532,roughness:.98}));worldGround.rotation.x=-Math.PI/2;worldGround.position.y=-.09;worldGround.receiveShadow=true;masterMap.add(worldGround);
 const roadMat=new THREE.MeshStandardMaterial({color:0x252b31,roughness:.9}),roadLine=new THREE.MeshStandardMaterial({color:0xd6c58c,emissive:0x514326,emissiveIntensity:.16}),curbMat=new THREE.MeshStandardMaterial({color:0x899197,roughness:.85});
 const worldMats={
  stone:new THREE.MeshStandardMaterial({color:0x666d70,roughness:.9}),darkStone:new THREE.MeshStandardMaterial({color:0x303840,roughness:.92}),
@@ -378,36 +378,36 @@ function worldBuilding(x,z,w,d,h,mat=worldMats.stone,windows=true){worldBox(new 
 function worldArch(x,z,color=0xc2cbd0,w=20,h=17){const mat=new THREE.MeshStandardMaterial({color,metalness:.3,roughness:.6});worldBox(new THREE.BoxGeometry(4,h,4),mat,x-w/2+2,h/2,z);worldBox(new THREE.BoxGeometry(4,h,4),mat,x+w/2-2,h/2,z);worldBox(new THREE.BoxGeometry(w,4,4),mat,x,h-2,z);worldBox(new THREE.BoxGeometry(w-5,1.2,.6),new THREE.MeshStandardMaterial({color:0x17212b,emissive:color,emissiveIntensity:.18}),x,h-4,z-2.2)}
 function worldPath(x1,z1,x2,z2,width=8,mat=roadMat){const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);worldBox(new THREE.BoxGeometry(width,.1,len),mat,(x1+x2)/2,.04,(z1+z2)/2,0,Math.atan2(dx,dz),0)}
 // A central road hub links three east-west boulevards and three north-south routes.
-worldRoad(1740,24,0,0);worldRoad(1740,20,0,-470);worldRoad(1740,20,0,470);
-worldRoad(22,1320,0,0);worldRoad(18,1320,-420,0);worldRoad(18,1320,420,0);
-worldRoad(18,1320,-840,0);worldRoad(18,1320,840,0);
+worldRoad(2500,30,0,0);worldRoad(2500,24,0,-620);worldRoad(2500,24,0,620);
+worldRoad(28,1900,0,0);worldRoad(24,1900,-600,0);worldRoad(24,1900,600,0);
+worldRoad(22,1900,-1200,0);worldRoad(22,1900,1200,0);
 const hubMat=new THREE.MeshStandardMaterial({color:0x1c2931,metalness:.35,roughness:.5});
 worldBox(new THREE.CylinderGeometry(40,44,.5,32),hubMat,0,.2,0);
 worldBox(new THREE.CylinderGeometry(26,26,.25,32),new THREE.MeshStandardMaterial({color:0x36a9c8,emissive:0x12566c,emissiveIntensity:.5}),0,.58,0);
 worldBox(new THREE.CylinderGeometry(2,2,18,12),new THREE.MeshStandardMaterial({color:0x91eaff,emissive:0x39bfe8,emissiveIntensity:1}),0,9.5,0);
 districtLabel("MASTER MAP · CENTRAL CROSSROADS",0,48,0x35c9e7);
 const districts=[
- {id:"01",name:"METRO CITY",x:-600,z:-400,c:0x42a5f5,theme:"city"},
- {id:"02",name:"CHEF'S KITCHEN KINGDOM",x:-200,z:-400,c:0xffc66d,theme:"kitchen"},
- {id:"03",name:"MOONFANG FOREST",x:200,z:-400,c:0x65b56a,theme:"forest"},
- {id:"04",name:"DRAGONFIRE MOUNTAINS",x:600,z:-400,c:0xe66a36,theme:"dragon"},
- {id:"05",name:"WITCHWOOD HOLLOW",x:-600,z:0,c:0xb46ae2,theme:"witch"},
- {id:"06",name:"TYCOON HEIGHTS",x:-200,z:0,c:0xc7b56b,theme:"office"},
- {id:"07",name:"SOUNDWAVE DISTRICT",x:200,z:0,c:0x41b5ce,theme:"studio"},
- {id:"08",name:"CRIP CITY · BLUE BLOCK",x:600,z:0,c:0x3979d8,theme:"blue"},
- {id:"09",name:"BLOODSTONE DISTRICT",x:-600,z:400,c:0xd74758,theme:"red"},
- {id:"10",name:"THE ROACH UNDERGROUND",x:-200,z:400,c:0x9bb34a,theme:"roach"},
- {id:"11",name:"ALIEN RIFTLANDS",x:200,z:400,c:0x39d5cf,theme:"alien"},
- {id:"12",name:"BLACK KNIGHT DOMINION",x:600,z:400,c:0xa9b5c7,theme:"castle"}
+ {id:"01",name:"METRO CITY",x:-900,z:-600,c:0x42a5f5,theme:"city"},
+ {id:"02",name:"CHEF'S KITCHEN KINGDOM",x:-300,z:-600,c:0xffc66d,theme:"kitchen"},
+ {id:"03",name:"MOONFANG FOREST",x:300,z:-600,c:0x65b56a,theme:"forest"},
+ {id:"04",name:"DRAGONFIRE MOUNTAINS",x:900,z:-600,c:0xe66a36,theme:"dragon"},
+ {id:"05",name:"WITCHWOOD HOLLOW",x:-900,z:0,c:0xb46ae2,theme:"witch"},
+ {id:"06",name:"TYCOON HEIGHTS",x:-300,z:0,c:0xc7b56b,theme:"office"},
+ {id:"07",name:"SOUNDWAVE DISTRICT",x:300,z:0,c:0x41b5ce,theme:"studio"},
+ {id:"08",name:"CRIP CITY · BLUE BLOCK",x:900,z:0,c:0x3979d8,theme:"blue"},
+ {id:"09",name:"BLOODSTONE DISTRICT",x:-900,z:600,c:0xd74758,theme:"red"},
+ {id:"10",name:"THE ROACH UNDERGROUND",x:-300,z:600,c:0x9bb34a,theme:"roach"},
+ {id:"11",name:"ALIEN RIFTLANDS",x:300,z:600,c:0x39d5cf,theme:"alien"},
+ {id:"12",name:"BLACK KNIGHT DOMINION",x:900,z:600,c:0xa9b5c7,theme:"castle"}
 ];
 const zoneColors={city:0x586a79,kitchen:0x77766d,forest:0x25452b,dragon:0x514037,witch:0x342543,office:0x4b535a,studio:0x263d49,blue:0x253b5d,red:0x4b262e,roach:0x3c4628,alien:0x214b4b,castle:0x343b45};
 districts.forEach((d,index)=>{
  const x=d.x,z=d.z,accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.16,metalness:.25,roughness:.55});
  // Raised, textured district footprint and a direct road spur to the connected street grid.
- worldBox(new THREE.BoxGeometry(250,.28,220),new THREE.MeshStandardMaterial({color:zoneColors[d.theme],roughness:.96}),x,.02,z);
- worldPath(x,z+112,x,z+165,10,roadMat);worldPath(x-125,z,x-165,z,8,roadMat);
- for(const side of [-1,1]){worldBox(new THREE.BoxGeometry(2,.3,205),curbMat,x+side*126,.2,z);worldBox(new THREE.BoxGeometry(235,.3,2),curbMat,x,.2,z+side*111)}
- worldArch(x,z+82,d.c,28,19);
+ worldBox(new THREE.BoxGeometry(360,.28,320),new THREE.MeshStandardMaterial({color:zoneColors[d.theme],roughness:.96}),x,.02,z);
+ worldPath(x,z+162,x,z+220,14,roadMat);worldPath(x-180,z,x-230,z,12,roadMat);worldPath(x+180,z,x+230,z,12,roadMat);
+ for(const side of [-1,1]){worldBox(new THREE.BoxGeometry(2,.3,300),curbMat,x+side*181,.2,z);worldBox(new THREE.BoxGeometry(350,.3,2),curbMat,x,.2,z+side*161)}
+ worldArch(x,z+132,d.c,38,26);
  districtLabel(d.id+" · "+d.name,x,z-96,d.c);
  // A distinct landmark and surrounding usable-looking routes/structures for every biome.
  if(d.theme==="city"){
@@ -556,7 +556,7 @@ districts.forEach(d=>{
   worldBox(new THREE.BoxGeometry(12,1,8),worldMats.wood,px+13,.8,pz+8);
   worldBox(new THREE.BoxGeometry(2,3,2),worldMats.wood,px+9,2,pz+8);worldBox(new THREE.BoxGeometry(2,3,2),worldMats.wood,px+17,2,pz+8);
  }
- // The faction's own landmark-specific utility.
+ // HUGE SETTLEMENT EXPANSION: six added dwellings, themed public buildings, workshops and storage structures per faction.\ndistricts.forEach(d=>{const x=d.x,z=d.z,t=d.theme,hm=t==='blue'?worldMats.blue:t==='red'?worldMats.red:t==='castle'?worldMats.stone:t==='office'||t==='studio'?worldMats.darkStone:worldMats.wood;for(let n=0;n<6;n++){const hx=x-138+(n%3)*138,hz=z+128+Math.floor(n/3)*42,sc=.9+(n%3)*.12;if(t==='dragon'||t==='roach'||t==='alien'){const shell=t==='dragon'?worldMats.darkStone:t==='roach'?worldMats.green:worldMats.alien;worldBox(new THREE.ConeGeometry(18*sc,28*sc,9),shell,hx,14*sc,hz);worldBox(new THREE.CylinderGeometry(7*sc,9*sc,8*sc,10),worldMats.darkStone,hx,4*sc,hz+5*sc);}else{worldBox(new THREE.BoxGeometry(20*sc,12*sc,16*sc),hm,hx,6*sc,hz);worldBox(new THREE.ConeGeometry(16*sc,10*sc,4),t==='witch'?worldMats.crystal:t==='kitchen'?worldMats.metal:worldMats.wood,hx,16*sc,hz,0,Math.PI/4,0);worldBox(new THREE.BoxGeometry(4,6,.3),worldMats.glass,hx,5,hz+8);}worldBox(new THREE.BoxGeometry(14,1.5,8),worldMats.wood,hx+15,1.4,hz+18);for(let k=0;k<3;k++)worldBox(new THREE.BoxGeometry(4,3,4),k===1?worldMats.gold:worldMats.wood,hx-15+k*5,1.5,hz+18);}worldBuilding(x+145,z-108,38,34,24,hm,true);worldBuilding(x-145,z-108,38,34,24,hm,true);worldBox(new THREE.BoxGeometry(16,30,16),worldMats.darkStone,x+160,15,z+70);worldBox(new THREE.ConeGeometry(12,14,6),t==='witch'?worldMats.crystal:t==='dragon'?worldMats.lava:worldMats.gold,x+160,37,z+70);worldBox(new THREE.BoxGeometry(34,1.5,22),worldMats.wood,x-155,1,z+70);for(let k=0;k<4;k++)worldBox(new THREE.BoxGeometry(7,4,7),worldMats.wood,x-168+k*9,2,z+82);if(t==='forest'){for(let k=0;k<18;k++){const a=k*Math.PI*2/18;worldTree(x+Math.cos(a)*145,z+Math.sin(a)*145,.7);}}if(t==='office'||t==='studio'){for(let k=0;k<8;k++)worldBuilding(x-150+k*42,z-138,24,22,16+(k%3)*8,worldMats.glass,true);}});\n// The faction's own landmark-specific utility.
  if(t==="kitchen"){for(let n=0;n<7;n++){worldBox(new THREE.BoxGeometry(9,1,9),worldMats.green,x-96+n*28,1,z-96);worldBox(new THREE.SphereGeometry(2,8,6),worldMats.leaf,x-96+n*28,3,z-96)}worldBox(new THREE.BoxGeometry(34,2,14),worldMats.metal,x+82,1,z-92);for(let n=0;n<3;n++)worldBox(new THREE.CylinderGeometry(3,3,1,12),worldMats.gold,x+70+n*12,2,z-92)}
  if(t==="forest"){for(let n=0;n<5;n++){worldTree(x-100+n*50,z-95,.7);worldBox(new THREE.BoxGeometry(10,1,8),worldMats.wood,x-80+n*40,.8,z+96)}}
  if(t==="dragon"){for(let n=0;n<4;n++){worldBox(new THREE.ConeGeometry(16,28,7),worldMats.darkStone,x-80+n*52,14,z-100);worldBox(new THREE.SphereGeometry(4,10,8),worldMats.lava,x-80+n*52,2,z-100)}worldBox(new THREE.BoxGeometry(32,2,22),worldMats.gold,x+78,1,z+94)}
