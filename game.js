@@ -194,8 +194,9 @@ g.userData={enemy:true,name,type,boss,rewardFaction,rewardBossId,frozen:true,hom
 }
 // Boss > faction generals (the existing minions) > each general's own named army.
 const generalArmyNames=enemyRoster.map((f,i)=>f[3].map((generalName,j)=>({bossName:f[0],generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
-const rosterGroups=[],armyLineupGroups=[];let enemyModelsBuilt=false;
-function allEnemyGroups(){return rosterGroups.concat(armyLineupGroups);}
+const rosterGroups=[],armyLineupGroups=[];let enemyModelsBuilt=false,enemyGroupCache=null;
+// Cache the combined enemy-group list instead of allocating a fresh array on every frame/action.
+function allEnemyGroups(){if(!enemyGroupCache)enemyGroupCache=rosterGroups.concat(armyLineupGroups);return enemyGroupCache;}
 function triggerEnemyHitReaction(enemy,now=performance.now()){if(enemy?.userData)enemy.userData.hitReactionUntil=now+180;}
 function setEnemyRespawn(enemy,now){if(enemy?.userData)enemy.userData.respawnAt=activeStage===-1?now+5000:0;}
 function enemyFootprintWidth(type,scale){
@@ -254,9 +255,9 @@ function buildEnemyRosterModels(){
     if(roleIndex===1){const pack=new THREE.Mesh(new THREE.BoxGeometry(.3,.42,.22),roleMat);pack.position.set(0,1.32,.42);troop.add(pack);const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),roleMat);visor.position.set(0,2.14,-.22);troop.add(visor);}
     if(roleIndex===2){for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.34,.3,.3),roleMat);shoulder.position.set(side*.48,1.72,.02);troop.add(shoulder);}const helmet=new THREE.Mesh(new THREE.BoxGeometry(.48,.22,.38),roleMat);helmet.position.set(0,2.25,.02);troop.add(helmet);}
     return troop;
-   });armyLineupGroups.push(army);
+   });armyLineupGroups.push(army);enemyGroupCache=null;
   });
-  rosterGroups.push(group);
+  rosterGroups.push(group);enemyGroupCache=null;
  });
  
 }
