@@ -1424,16 +1424,17 @@ const musicToggle=document.querySelector("#musicToggle");
 const nowPlaying=document.querySelector("#nowPlaying");
 const musicVolumeSlider=document.querySelector("#musicVolume");
 const musicVolumeValue=document.querySelector("#musicVolumeValue");
-let musicEnabled=musicToggle.checked;
+let musicEnabled=false;
 function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(nowPlaying)nowPlaying.textContent="NOW PLAYING: "+(musicTrackNames[musicTrackIndex]||"ShooterLand Music");if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
 function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
 loadMusicFolderPlaylist();
 async function startTestRoomMusic(){if(!musicEnabled||!ensureMusicAudio())return;try{if(musicAudioContext.state==="suspended")await musicAudioContext.resume();if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){console.warn("Music playback could not start",e);}}
-window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
-window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
-window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
-musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(musicEnabled)startTestRoomMusic();else testRoomMusic.pause();});
+musicToggle.checked=false;
+// Music never starts from gameplay taps, keyboard input, page load, or the music toggle.
+// The player must open Settings > Music and press the dedicated PLAY MUSIC button.
+document.querySelector("#musicPlay").addEventListener("click",()=>{musicEnabled=true;musicToggle.checked=true;startTestRoomMusic();});
+musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(!musicEnabled)testRoomMusic.pause();});
 
 document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
 document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
