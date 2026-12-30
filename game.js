@@ -1,4 +1,12 @@
-let THREE;\ntry {\n THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');\n} catch (primaryCdnError) {\n // Retry the same pinned Three.js build through an independent CDN if jsDelivr is blocked or unavailable.\n THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');\n}\n\nimport { FactionRewards } from './Rewards/rewards.js';
+let THREE;
+try {
+ THREE = await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+} catch (primaryCdnError) {
+ // Retry the same pinned Three.js build through an independent CDN if jsDelivr is blocked or unavailable.
+ THREE = await import('https://unpkg.com/three@0.160.0/build/three.module.js');
+}
+
+import { FactionRewards } from './Rewards/rewards.js';
 
 const sceneRoot=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x03070c);scene.fog=new THREE.Fog(0x03070c,105,230);
