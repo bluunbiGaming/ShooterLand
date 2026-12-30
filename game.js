@@ -565,7 +565,7 @@ districts.filter(d=>d.theme==="kitchen").forEach(d=>{for(let k=0;k<5;k++){worldB
 // EXPANDED FACTION SETTLEMENTS — roughly doubles the housing/structure footprint per district.
 // Additional buildings are distributed around each district's outer edges to avoid crowding the central landmark.
 districts.forEach(d=>{
- const x=d.x,z=d.z,t=d.theme,accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.22,roughness:.55});
+ const x=d.x,z=d.z,t=d.theme,trim=worldMats.gold,accent=new THREE.MeshStandardMaterial({color:d.c,emissive:d.c,emissiveIntensity:.22,roughness:.55});
  const homeMat=t==="blue"?worldMats.blue:t==="red"?worldMats.red:t==="castle"?worldMats.stone:t==="office"||t==="studio"?worldMats.darkStone:t==="witch"?worldMats.darkStone:worldMats.wood;
  const makeDwelling=(hx,hz,scale=1)=>{
   const w=17*scale,depth=15*scale,h=10*scale;
