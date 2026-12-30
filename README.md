@@ -32,6 +32,9 @@ The player-mechanics blueprint is a useful reference for the original control an
 - `game.js` — Three.js scene, player, controls, weapons, enemies, maps, and game behavior.
 - `styles.css` — layout, HUD, and responsive/mobile presentation.
 - `WORLD-LOCATION-DIRECTORY.md` — connected-world location index and build-status notes.
+- `Enemies/` — dedicated hostile-enemy, boss, and minion design references.
+- `NPCs/` — separate friendly/neutral character and interaction design references.
+- `EnemyUI/` — enemy HUD and open-world combat UI planning; kept separate from enemy design references.
 - `PLAYER-MECHANICS-BLUEPRINT.md` — player and combat mechanics reference.
 - `.github/workflows/` — GitHub Actions workflow used to publish the site.
 - `Recovery/` and `recovery/` — intentionally separate recovery/backup folders. Keep both folders, their contents, and their capitalization distinct; do not merge or rename them.
