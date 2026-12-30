@@ -767,10 +767,10 @@ function buildMasterMapBossDwellings(){
  enemyRoster.forEach((f,i)=>{
   const district=districts.find(d=>d.theme===bossDistrictThemes[i]);
   if(!district)return;
-  // Place the boss just outside a faction dwelling/work area, with room to inspect it.
-  const boss=spawnTestEnemy(f[0],f[1],f[2],district.x-94,district.z-26,true);
+  // Place each boss at the exact center of its own faction district's exclusive Boss Sanctum/home.
+  const boss=spawnTestEnemy(f[0],f[1],f[2],district.x,district.z,true);
   scene.remove(boss);
-  boss.position.set(district.x-94,0,district.z-26);
+  boss.position.set(district.x,0,district.z);
   boss.rotation.set(0,0,0);
   boss.userData.masterMapIdleBoss=true;
   boss.userData.alive=true;
