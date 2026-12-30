@@ -531,11 +531,11 @@ function giftDiscoveryShelter(d){
  for(const side of [-1,1])worldBox(new THREE.BoxGeometry(.65,10,.65),worldMats.metal,x+side*8,5,z+7.3);
  const frame=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,metalness:.6,roughness:.28});
  worldBox(new THREE.BoxGeometry(1,8,.45),frame,x-3.7,4.5,z+7.8);worldBox(new THREE.BoxGeometry(1,8,.45),frame,x+3.7,4.5,z+7.8);worldBox(new THREE.BoxGeometry(8,1,.45),frame,x,8.5,z+7.8);
- futuristicGiftBox(x,z-2.2,c,1.05);
- futuristicGiftBox(x-5.1,z-3.4,0x43d9ff,.72);
- futuristicGiftBox(x+5.1,z-3.4,0xffb74a,.72);
+ futuristicGiftBox(x,z-2.2,c,1.05,d.theme);
+ futuristicGiftBox(x-5.1,z-3.4,0x43d9ff,.72,d.theme);
+ futuristicGiftBox(x+5.1,z-3.4,0xffb74a,.72,d.theme);
  // Faction work-yard findables sit beside open benches/storage rather than buried in solid building meshes.
- futuristicGiftBox(d.x+62,d.z+51,c,.78);
+ futuristicGiftBox(d.x+62,d.z+51,c,.78,d.theme);
 }
 districts.forEach(giftDiscoveryShelter);
 // Dragons get a deeper lair/nest, witches get potion shelves, and the chef faction gets a communal kitchen garden.
