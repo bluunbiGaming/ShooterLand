@@ -33,6 +33,14 @@ export const FactionRewards = {
   const f=state.get(factionId),b=f?.giftBoxes.find(x=>x.id===safeId(boxId));if(!b)return false;
   b.status="discovered";return true;
  },
+ claimBossReward(factionId,bossId){
+  const f=state.get(factionId),b=f?.bosses.find(x=>x.id===safeId(bossId));if(!b||b.status!=="defeated"||f.claimedBossRewards.includes(b.id))return false;
+  b.status="claimed";f.claimedBossRewards.push(b.id);return true;
+ },
+ claimGiftBoxReward(factionId,boxId){
+  const f=state.get(factionId),b=f?.giftBoxes.find(x=>x.id===safeId(boxId));if(!b||b.status!=="discovered"||f.claimedGiftBoxes.includes(b.id))return false;
+  b.status="claimed";f.claimedGiftBoxes.push(b.id);return true;
+ },
  getFaction(factionId){const f=state.get(factionId);return f?structuredClone(f):null;},
  getProgress(factionId){const f=state.get(factionId);if(!f)return null;return {factionId:f.id,bossesTotal:f.bosses.length,bossesDefeated:f.bosses.filter(b=>b.status==="defeated").length,giftBoxesTotal:f.giftBoxes.length,giftBoxesDiscovered:f.giftBoxes.filter(b=>b.status==="discovered").length};},
  getAllProgress(){return REWARD_FACTIONS.map(f=>this.getProgress(f.id));}
