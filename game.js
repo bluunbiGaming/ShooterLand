@@ -1236,23 +1236,25 @@ function ensureMusicAudio(){
   return false;
  }
 }
-const musicToggle=document.querySelector("#musicToggle");
 const nowPlaying=document.querySelector("#nowPlaying");
 const musicVolumeSlider=document.querySelector("#musicVolume");
 const musicVolumeValue=document.querySelector("#musicVolumeValue");
-let musicEnabled=musicToggle.checked;
-function playTestRoomTrack(index,autoplay=true){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(nowPlaying)nowPlaying.textContent="NOW PLAYING: "+(musicTrackNames[musicTrackIndex]||"ShooterLand Music");if(autoplay&&musicEnabled)testRoomMusic.play().catch(()=>{});}
+const musicPlayButton=document.querySelector("#musicPlay");
+const musicPauseButton=document.querySelector("#musicPause");
+let musicEnabled=false;
+function updateMusicButtons(){if(musicPlayButton)musicPlayButton.disabled=musicEnabled&&!testRoomMusic.paused;if(musicPauseButton)musicPauseButton.disabled=!musicEnabled||testRoomMusic.paused;}
+function playTestRoomTrack(index,autoplay=false){musicTrackIndex=(index+testRoomPlaylist.length)%testRoomPlaylist.length;testRoomMusic.src=testRoomPlaylist[musicTrackIndex];if(nowPlaying)nowPlaying.textContent="SELECTED: "+(musicTrackNames[musicTrackIndex]||"ShooterLand Music")+" · PRESS PLAY TO START";if(autoplay&&musicEnabled)testRoomMusic.play().then(updateMusicButtons).catch(()=>{});else updateMusicButtons();}
 function playNextTestRoomTrack(){if(!musicEnabled)return;playTestRoomTrack(musicTrackIndex+1,true);}
 testRoomMusic.addEventListener("ended",playNextTestRoomTrack);
+testRoomMusic.addEventListener("play",updateMusicButtons);
+testRoomMusic.addEventListener("pause",updateMusicButtons);
 loadMusicFolderPlaylist();
-async function startTestRoomMusic(){if(!musicEnabled||!ensureMusicAudio())return;try{if(musicAudioContext.state==="suspended")await musicAudioContext.resume();if(testRoomMusic.paused&&!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,true);else if(testRoomMusic.paused)await testRoomMusic.play();}catch(e){console.warn("Music playback could not start",e);}}
-window.addEventListener("pointerdown",startTestRoomMusic,{once:true,passive:true});
-window.addEventListener("touchstart",startTestRoomMusic,{once:true,passive:true});
-window.addEventListener("keydown",startTestRoomMusic,{once:true,passive:true});
-musicToggle.addEventListener("change",e=>{musicEnabled=e.target.checked;if(musicEnabled)startTestRoomMusic();else testRoomMusic.pause();});
-
-document.querySelector("#musicPrev").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex-1,true));
-document.querySelector("#musicNext").addEventListener("click",()=>playTestRoomTrack(musicTrackIndex+1,true));
+async function startTestRoomMusic(){if(!ensureMusicAudio())return;try{if(!testRoomMusic.src)playTestRoomTrack(musicTrackIndex,false);if(musicAudioContext.state==="suspended")await musicAudioContext.resume();musicEnabled=true;await testRoomMusic.play();updateMusicButtons();}catch(e){musicEnabled=false;updateMusicButtons();console.warn("Music playback could not start",e);}}
+musicPlayButton.addEventListener("click",startTestRoomMusic);
+musicPauseButton.addEventListener("click",()=>{musicEnabled=false;testRoomMusic.pause();updateMusicButtons();});
+function changeMusicTrack(index){const wasPlaying=musicEnabled&&!testRoomMusic.paused;playTestRoomTrack(index,false);if(wasPlaying){musicEnabled=true;startTestRoomMusic();}}
+document.querySelector("#musicPrev").addEventListener("click",()=>changeMusicTrack(musicTrackIndex-1));
+document.querySelector("#musicNext").addEventListener("click",()=>changeMusicTrack(musicTrackIndex+1));
 function setMusicVolume(){const v=Number(musicVolumeSlider.value);if(musicGainNode&&musicAudioContext)musicGainNode.gain.setTargetAtTime(v/100,musicAudioContext.currentTime,.025);musicVolumeValue.textContent=v===0?"MUTE":v+"%";}
 musicVolumeSlider.value="8";setMusicVolume();
 musicVolumeSlider.addEventListener("input",()=>{ensureMusicAudio();setMusicVolume();});musicVolumeSlider.addEventListener("change",()=>{ensureMusicAudio();setMusicVolume();});musicVolumeSlider.addEventListener("pointerup",setMusicVolume);musicVolumeSlider.addEventListener("touchend",setMusicVolume,{passive:true});
