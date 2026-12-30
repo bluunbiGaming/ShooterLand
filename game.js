@@ -587,6 +587,25 @@ districts.forEach(d=>{const x=d.x,z=d.z,t=d.theme,accent=new THREE.MeshStandardM
  if(t==="roach"){for(let n=0;n<5;n++){worldBox(new THREE.CylinderGeometry(4,5,18,9),worldMats.darkStone,x-90+n*45,9,z-98);worldBox(new THREE.TorusGeometry(4,.8,8,16),worldMats.green,x-90+n*45,9,z-88,Math.PI/2)}}
  if(t==="alien"){for(let n=0;n<5;n++){worldBox(new THREE.CylinderGeometry(5,8,20,8),worldMats.alien,x-90+n*45,10,z-98);worldBox(new THREE.SphereGeometry(3,10,8),accent,x-90+n*45,22,z-98)}}
 });
+// WALKABLE-LOOKING SETTLEMENT INTERIOR BUILD-OUT: visible room layouts, furnishings, workshops, markets and boss residence chambers. Visual world-building only.
+districts.forEach((d,i)=>{const x=d.x,z=d.z,t=d.theme,wall=t==="dragon"||t==="castle"||t==="roach"?worldMats.darkStone:t==="blue"?worldMats.blue:t==="red"?worldMats.red:t==="alien"?worldMats.alien:worldMats.wood,trim=worldMats.gold,floor=t==="witch"?worldMats.crystal:t==="dragon"?worldMats.lava:t==="alien"?worldMats.alien:worldMats.stone;
+ // Neighborhood home: open-front room shell so interior furnishing can be seen from the road.
+ const hx=x-145,hz=z-118;worldBox(new THREE.BoxGeometry(34,1,28),floor,hx,1,hz);worldBox(new THREE.BoxGeometry(34,12,2),wall,hx,7,hz-14);worldBox(new THREE.BoxGeometry(2,12,28),wall,hx-17,7,hz);worldBox(new THREE.BoxGeometry(2,12,28),wall,hx+17,7,hz);worldBox(new THREE.BoxGeometry(34,12,2),wall,hx,7,hz+14);
+ worldBox(new THREE.BoxGeometry(11,2,7),worldMats.wood,hx-7,2.5,hz+5);worldBox(new THREE.BoxGeometry(2,5,2),trim,hx-11,4,hz+5);worldBox(new THREE.BoxGeometry(2,5,2),trim,hx-3,4,hz+5);worldBox(new THREE.BoxGeometry(8,1,6),worldMats.gold,hx+8,1.8,hz-5);worldBox(new THREE.BoxGeometry(5,4,4),wall,hx+8,4,hz-5);worldBox(new THREE.BoxGeometry(3,1,3),trim,hx+8,6.5,hz-5);
+ // Workshop interior with benches, tool racks, supply bins and glowing work surface.
+ const wx=x+125,wz=z+112;worldBox(new THREE.BoxGeometry(42,1,30),floor,wx,1,wz);worldBox(new THREE.BoxGeometry(42,14,2),wall,wx,8,wz-15);worldBox(new THREE.BoxGeometry(2,14,30),wall,wx-21,8,wz);worldBox(new THREE.BoxGeometry(2,14,30),wall,wx+21,8,wz);worldBox(new THREE.BoxGeometry(42,14,2),wall,wx,8,wz+15);
+ for(let n=0;n<4;n++){const tx=wx-14+n*9;worldBox(new THREE.BoxGeometry(7,2,6),worldMats.wood,tx,2.5,wz+6);worldBox(new THREE.BoxGeometry(1,5,1),trim,tx-3,4,wz+6);worldBox(new THREE.BoxGeometry(1,5,1),trim,tx+3,4,wz+6);worldBox(new THREE.BoxGeometry(5,1,2),t==="dragon"?worldMats.lava:t==="witch"?worldMats.crystal:trim,tx,4,wz+6);worldBox(new THREE.BoxGeometry(5,4,4),wall,tx,3,wz-7);}
+ // Public market/civic hall: stall counters, shelves, center table and banner.
+ const mx=x+5,mz=z+155;worldBox(new THREE.BoxGeometry(48,1,34),floor,mx,1,mz);worldBox(new THREE.BoxGeometry(48,16,2),wall,mx,9,mz-17);worldBox(new THREE.BoxGeometry(2,16,34),wall,mx-24,9,mz);worldBox(new THREE.BoxGeometry(2,16,34),wall,mx+24,9,mz);worldBox(new THREE.BoxGeometry(48,16,2),wall,mx,9,mz+17);
+ for(let n=0;n<3;n++){const sx=mx-15+n*15;worldBox(new THREE.BoxGeometry(11,3,7),worldMats.wood,sx,3,mz+5);worldBox(new THREE.BoxGeometry(11,1,8),trim,sx,5,mz+5);worldBox(new THREE.BoxGeometry(5,4,4),wall,sx,3,mz-7);}
+ worldBox(new THREE.BoxGeometry(16,2,10),worldMats.wood,mx,2,mz-1);worldBox(new THREE.BoxGeometry(2,6,2),trim,mx-7,4,mz-1);worldBox(new THREE.BoxGeometry(2,6,2),trim,mx+7,4,mz-1);
+ // Boss sanctum interior: grand hall, raised dais, throne, pillars, side chambers and treasure/energy display.
+ const bx=x,bz=z-55;worldBox(new THREE.BoxGeometry(76,1,58),floor,bx,1,bz);worldBox(new THREE.BoxGeometry(76,26,3),wall,bx,14,bz-29);worldBox(new THREE.BoxGeometry(3,26,58),wall,bx-38,14,bz);worldBox(new THREE.BoxGeometry(3,26,58),wall,bx+38,14,bz);worldBox(new THREE.BoxGeometry(76,26,3),wall,bx,14,bz+29);
+ for(let n=0;n<6;n++){const px=bx-30+n*12;worldBox(new THREE.CylinderGeometry(3,4,22,8),trim,px,12,bz-22);worldBox(new THREE.CylinderGeometry(3,4,22,8),trim,px,12,bz+22);}
+ worldBox(new THREE.BoxGeometry(30,3,18),trim,bx,2.5,bz-4);worldBox(new THREE.BoxGeometry(12,10,10),wall,bx,8,bz-12);worldBox(new THREE.BoxGeometry(8,3,6),trim,bx,13,bz-12);worldBox(new THREE.BoxGeometry(12,2,12),t==="dragon"?worldMats.lava:t==="witch"?worldMats.crystal:t==="alien"?worldMats.alien:trim,bx,1.5,bz+13);
+ for(let side=-1;side<=1;side+=2){worldBox(new THREE.BoxGeometry(12,10,10),wall,bx+side*25,6,bz+7);worldBox(new THREE.BoxGeometry(8,2,6),trim,bx+side*25,11,bz+7);}
+ districtLabel(d.name+" · INTERIOR DISTRICTS",x,z+220,d.c);
+});
 districtLabel("SHOOTERLAND · 11 BOSS REALMS + METRO CITY",0,650,0x35c9e7);
 
 
