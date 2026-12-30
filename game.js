@@ -499,6 +499,45 @@ function factionHome(x,z,theme,mat){
  worldBox(new THREE.BoxGeometry(12,5,.6),signMat,x+20,5,z+42);worldBox(new THREE.BoxGeometry(.5,7,.5),metal,x+20,1.5,z+42);
 }
 districts.forEach(d=>factionHome(d.x,d.z,d.theme,d.theme==="red"?worldMats.red:d.theme==="blue"?worldMats.blue:d.theme==="castle"?worldMats.stone:d.theme==="office"?worldMats.darkStone:d.theme==="studio"?worldMats.darkStone:worldMats.wood));
+// FUTURISTIC GIFT BOX DISCOVERY SCATTER — visual containers only; no opening, loot, rewards, or inventory behavior.
+// Each faction receives an enterable small shelter with an actual doorway, plus three bright sci-fi boxes placed inside/at accessible work areas.
+function futuristicGiftBox(x,z,color,scale=1){
+ const g=new THREE.Group();g.position.set(x,0,z);masterMap.add(g);
+ const shell=new THREE.MeshStandardMaterial({color:0x182b3b,metalness:.88,roughness:.22});
+ const lidMat=new THREE.MeshStandardMaterial({color:0x30495d,metalness:.82,roughness:.2});
+ const glow=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.22});
+ const dark=new THREE.MeshStandardMaterial({color:0x08131c,metalness:.7,roughness:.3});
+ const part=(geo,mat,px,py,pz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(px,py,pz);m.castShadow=true;g.add(m);return m};
+ part(new THREE.BoxGeometry(2.25*scale,1.75*scale,2.25*scale),shell,0,.95*scale,0);
+ part(new THREE.BoxGeometry(2.42*scale,.28*scale,2.42*scale),lidMat,0,1.9*scale,0);
+ part(new THREE.BoxGeometry(.28*scale,1.82*scale,2.34*scale),glow,0,.98*scale,0);
+ part(new THREE.BoxGeometry(2.34*scale,1.82*scale,.28*scale),glow,0,.98*scale,0);
+ for(const side of [-1,1]){part(new THREE.BoxGeometry(.12*scale,.12*scale,2.05*scale),glow,side*1.08*scale,1.82*scale,0);part(new THREE.BoxGeometry(2.05*scale,.12*scale,.12*scale),glow,0,1.82*scale,side*1.08*scale);}
+ part(new THREE.BoxGeometry(.55*scale,.32*scale,.55*scale),glow,0,2.08*scale,0);
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.65*scale,.045*scale,8,32),glow);halo.rotation.x=Math.PI/2;halo.position.y=2.5*scale;g.add(halo);
+ const beacon=new THREE.PointLight(color,1.25,9*scale);beacon.position.y=2.3*scale;g.add(beacon);
+ g.userData.kind="futuristicGiftBox";g.userData.visualOnly=true;return g;
+}
+function giftDiscoveryShelter(d){
+ const x=d.x+145,z=d.z-82,c=d.c,wallMat=new THREE.MeshStandardMaterial({color:d.theme==="dragon"||d.theme==="castle"?0x252c39:0x283b49,metalness:.42,roughness:.68}),floorMat=worldMats.darkStone;
+ // Compact open-front room: back and side walls, split front wall leaves a 7-unit doorway; roof beams leave the interior visible.
+ worldBox(new THREE.BoxGeometry(18,.6,16),floorMat,x,.3,z);
+ worldBox(new THREE.BoxGeometry(18,9,.8),wallMat,x,4.8,z-7.6);
+ worldBox(new THREE.BoxGeometry(.8,9,15),wallMat,x-8.6,4.8,z);
+ worldBox(new THREE.BoxGeometry(.8,9,15),wallMat,x+8.6,4.8,z);
+ worldBox(new THREE.BoxGeometry(5.5,9,.8),wallMat,x-6.25,4.8,z+7.6);
+ worldBox(new THREE.BoxGeometry(5.5,9,.8),wallMat,x+6.25,4.8,z+7.6);
+ worldBox(new THREE.BoxGeometry(18,.8,2),wallMat,x,8.9,z-6.8);
+ for(const side of [-1,1])worldBox(new THREE.BoxGeometry(.65,10,.65),worldMats.metal,x+side*8,5,z+7.3);
+ const frame=new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:.55,metalness:.6,roughness:.28});
+ worldBox(new THREE.BoxGeometry(1,8,.45),frame,x-3.7,4.5,z+7.8);worldBox(new THREE.BoxGeometry(1,8,.45),frame,x+3.7,4.5,z+7.8);worldBox(new THREE.BoxGeometry(8,1,.45),frame,x,8.5,z+7.8);
+ futuristicGiftBox(x,z-2.2,c,1.05);
+ futuristicGiftBox(x-5.1,z-3.4,0x43d9ff,.72);
+ futuristicGiftBox(x+5.1,z-3.4,0xffb74a,.72);
+ // Faction work-yard findables sit beside open benches/storage rather than buried in solid building meshes.
+ futuristicGiftBox(d.x+62,d.z+51,c,.78);
+}
+districts.forEach(giftDiscoveryShelter);
 // Dragons get a deeper lair/nest, witches get potion shelves, and the chef faction gets a communal kitchen garden.
 districts.filter(d=>d.theme==="dragon").forEach(d=>{for(let k=0;k<5;k++){worldBox(new THREE.ConeGeometry(18,34,7),worldMats.darkStone,d.x-95+k*48,17,d.z-72);worldBox(new THREE.SphereGeometry(7,12,8),worldMats.lava,d.x-95+k*48,3,d.z-72)}worldBox(new THREE.TorusGeometry(18,3,10,22),worldMats.lava,d.x,3,d.z-42,Math.PI/2);worldBox(new THREE.BoxGeometry(26,2,18),worldMats.gold,d.x,1,d.z-18)});
 districts.filter(d=>d.theme==="witch").forEach(d=>{for(let k=0;k<6;k++){worldBox(new THREE.BoxGeometry(7,8,5),worldMats.darkStone,d.x-75+k*25,4,d.z+82);worldBox(new THREE.SphereGeometry(2.4,10,8),worldMats.crystal,d.x-75+k*25,9,d.z+82);worldBox(new THREE.CylinderGeometry(2,2,1,10),worldMats.green,d.x-75+k*25,1,d.z+92)}});
