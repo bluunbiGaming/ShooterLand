@@ -189,38 +189,46 @@ function spawnTestEnemy(name,type,color,x,z,boss,minionScale=1){
  }
  const cv=document.createElement("canvas");cv.width=768;cv.height=128;const ctx=cv.getContext("2d");ctx.fillStyle="#06121d";ctx.fillRect(0,0,768,128);ctx.strokeStyle="#"+color.toString(16).padStart(6,"0");ctx.lineWidth=6;ctx.strokeRect(3,3,762,122);ctx.fillStyle="#fff";ctx.font="bold 30px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(name,384,64);const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;const tag=new THREE.Mesh(new THREE.PlaneGeometry(7,1.3),new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}));tag.name="enemyNameLabel";tag.position.set(0,boss?15:3.6,0);tag.rotation.y=Math.PI;g.add(tag);g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),health:boss?180:70,maxHealth:boss?180:70,alive:true,respawnAt:0};const barGroup=new THREE.Group();barGroup.position.set(0,boss?14.1:3.25,0);const barBack=new THREE.Mesh(new THREE.BoxGeometry(boss?1.65:1.05,.11,.08),new THREE.MeshBasicMaterial({color:0x111820}));barGroup.add(barBack);const barFill=new THREE.Mesh(new THREE.BoxGeometry(boss?1.5:.9,.07,.09),new THREE.MeshBasicMaterial({color:0x53e38a}));barFill.position.z=.055;barFill.position.x=.025;barGroup.add(barFill);g.add(barGroup);g.userData.healthBar=barFill;g.userData.healthBarGroup=barGroup;scene.add(g);return g;
 }
-// Boss > faction generals (the existing minions) > each general's own named army.
-const generalArmyNames=enemyRoster.map((f,i)=>getFactionGenerals(f).map((generalName,j)=>({bossName:f?.[0]||"UNKNOWN FACTION",generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
-const rosterGroups=[],armyLineupGroups=[];
-enemyRoster.forEach((f,i)=>{
- const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];
- group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
- getFactionGenerals(f).forEach((n,j)=>{
-  const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);
-  minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
-  minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
-  minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
-  // Shooting Test Room inspection formation: 11 faction rows, with all 15 troops side-by-side in each row.
-  // Every faction/general/role gets its own position so the 165 models never stack on top of one another.
-  const generalSlot=j,armyStartX=-68+generalSlot*3*9.2,armyRowZ=-50+i*10;
-  const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
-  const army=roleSpecs.map((spec,roleIndex)=>{
-   const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX+roleIndex*9.2,armyRowZ,false,spec.scale);
-   troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
-   troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=false;troop.userData.bossCommander=f[0];
-   troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
-   // Role-specific armor silhouettes while retaining the originating faction's base model and colors.
-   const roleMat=new THREE.MeshStandardMaterial({color:spec.accent,metalness:roleIndex===1?.62:.42,roughness:roleIndex===2?.34:.58});
-   const plate=new THREE.Mesh(new THREE.BoxGeometry(roleIndex===2?.78:.52,roleIndex===2?.48:.24,roleIndex===1?.32:.22),roleMat);
-   plate.position.set(0,roleIndex===2?1.52:1.72,.18);troop.add(plate);
-   if(roleIndex===1){const pack=new THREE.Mesh(new THREE.BoxGeometry(.3,.42,.22),roleMat);pack.position.set(0,1.32,.42);troop.add(pack);const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),roleMat);visor.position.set(0,2.14,-.22);troop.add(visor);}
-   if(roleIndex===2){for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.34,.3,.3),roleMat);shoulder.position.set(side*.48,1.72,.02);troop.add(shoulder);}const helmet=new THREE.Mesh(new THREE.BoxGeometry(.48,.22,.38),roleMat);helmet.position.set(0,2.25,.02);troop.add(helmet);}
-   return troop;
-  });armyLineupGroups.push(army);
+// Bosses and faction generals are created at startup for the standard range.
+ // Defer the extra 165 named army troop models until the Enemy Lineup Test Room
+ // opens; hidden troop meshes still consume significant iPhone Safari memory.
+ const generalArmyNames=enemyRoster.map((f,i)=>getFactionGenerals(f).map((generalName,j)=>({bossName:f?.[0]||"UNKNOWN FACTION",generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
+ const rosterGroups=[],armyLineupGroups=[];
+ enemyRoster.forEach((f,i)=>{
+  const x=-50+i*10,group=[spawnTestEnemy(f[0],f[1],f[2],x,-24,true)];
+  group[0].userData.rosterIndex=i;group[0].userData.rewardMultiplier=100;group[0].userData.commandsAllFactions=true;
+  getFactionGenerals(f).forEach((n,j)=>{
+   const minion=spawnTestEnemy(n,f[1],f[2],x,-12-j*5,false,1+j*.65);
+   minion.userData.rosterIndex=i;minion.userData.minionIndex=j;minion.userData.rewardMultiplier=[2,5,10,20,40][j];
+   minion.userData.isMinionGeneral=true;minion.userData.generalName=n;minion.userData.commandsArmy=generalArmyNames[i][j].armyName;
+   minion.userData.armyRoster=generalArmyNames[i][j].troops;minion.userData.bossCommander=f[0];group.push(minion);
+  });
+  rosterGroups.push(group);
+  getFactionGenerals(f).forEach(()=>armyLineupGroups.push([]));
  });
- rosterGroups.push(group);
-});
-// BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
+ let enemyLineupTroopsBuilt=false;
+ function buildEnemyLineupTroops(){
+  if(enemyLineupTroopsBuilt)return;
+  enemyLineupTroopsBuilt=true;
+  enemyRoster.forEach((f,i)=>getFactionGenerals(f).forEach((n,j)=>{
+   const armyStartX=-68+j*3*9.2,armyRowZ=-50+i*10;
+   const roleSpecs=[{role:"REGULAR TROOP",scale:.82,health:55,accent:0x53677a},{role:"SPECIALIST",scale:.9,health:75,accent:0x72b7cb},{role:"HEAVY TROOP",scale:1.18,health:125,accent:0x39434f}];
+   const army=roleSpecs.map((spec,roleIndex)=>{
+    const troop=spawnTestEnemy(generalArmyNames[i][j].troops[roleIndex],f[1],f[2],armyStartX+roleIndex*9.2,armyRowZ,false,spec.scale);
+    troop.userData.rosterIndex=i;troop.userData.generalIndex=j;troop.userData.generalName=n;troop.userData.isArmyTroop=true;
+    troop.userData.armyRole=spec.role;troop.userData.commandsArmy=generalArmyNames[i][j].armyName;const nameLabel=troop.getObjectByName("enemyNameLabel");if(nameLabel)nameLabel.visible=false;troop.userData.bossCommander=f[0];
+    troop.userData.health=spec.health;troop.userData.maxHealth=spec.health;troop.userData.rewardMultiplier=roleIndex===0?1:roleIndex===1?3:6;
+    const roleMat=new THREE.MeshStandardMaterial({color:spec.accent,metalness:roleIndex===1?.62:.42,roughness:roleIndex===2?.34:.58});
+    const plate=new THREE.Mesh(new THREE.BoxGeometry(roleIndex===2?.78:.52,roleIndex===2?.48:.24,roleIndex===1?.32:.22),roleMat);
+    plate.position.set(0,roleIndex===2?1.52:1.72,.18);troop.add(plate);
+    if(roleIndex===1){const pack=new THREE.Mesh(new THREE.BoxGeometry(.3,.42,.22),roleMat);pack.position.set(0,1.32,.42);troop.add(pack);const visor=new THREE.Mesh(new THREE.BoxGeometry(.38,.09,.08),roleMat);visor.position.set(0,2.14,-.22);troop.add(visor);}
+    if(roleIndex===2){for(const side of [-1,1]){const shoulder=new THREE.Mesh(new THREE.BoxGeometry(.34,.3,.3),roleMat);shoulder.position.set(side*.48,1.72,.02);troop.add(shoulder);}const helmet=new THREE.Mesh(new THREE.BoxGeometry(.48,.22,.38),roleMat);helmet.position.set(0,2.25,.02);troop.add(helmet);}
+    return troop;
+   });
+   armyLineupGroups[i*5+j]=army;
+  }));
+ }
+ // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
 const machineStations=[
  {id:"weapon",name:"WEAPON FORGE",desc:"Weapon blueprints and damage upgrades",color:0x57d9f5},
  {id:"gear",name:"GEAR ARMOR",desc:"Armor protection and survivability upgrades",color:0x80e2ad},
@@ -747,7 +755,7 @@ function buildMasterMapBossDwellings(){
  });
 }
 function teleportToStage(index){
- if(warmupActive)return;warmupRoom.visible=false;if(index===-2)buildMasterMapBossDwellings();
+ if(warmupActive)return;warmupRoom.visible=false;if(index===-2)buildMasterMapBossDwellings();if(index===-4)buildEnemyLineupTroops();
  const isSpace=index===-5,isMaster=index===-2,isRange=index===-1,isEnemyTest=index===-4;
  masterMap.visible=isMaster;masterMapBossGroups.forEach(b=>b.visible=isMaster);arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;spaceRealmGroup.visible=isSpace;skyGroup.visible=!isEnemyTest;
  stageGroups.forEach((g,i)=>g.visible=index>=0&&i===index);machineObjects.forEach(m=>m.visible=isRange);
