@@ -39,7 +39,7 @@
  function show(message){panel.style.display='block';out.textContent=message||'Unknown game loading error';}
  window.addEventListener('error',function(e){show((e.message||'Script error')+'\\n'+(e.filename||'')+':'+(e.lineno||''));});
  window.addEventListener('unhandledrejection',function(e){show('Promise/module error: '+(e.reason&&e.reason.message||e.reason||'unknown'));});
- const gameScript=document.querySelector('script[type="module"][src^="./game.js?v=20261229-dance-jetpack-dash-v1"]');
+ const gameScript=document.querySelector('script[type="module"][src^="./game.js?v=20261229-full-restoration-v1"]');
  if(gameScript)gameScript.addEventListener('error',function(){show('Could not load game.js?v=master-20261228-restore or its Three.js module. Check connection/CDN and GitHub Pages deployment.');});
  setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
 })();
