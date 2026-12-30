@@ -1376,7 +1376,7 @@ useMachineBtn.addEventListener("click",()=>{if(nearbyMachine)openMachine(nearbyM
 
 // Use the existing power-up system declarations above; avoid duplicate consts.
 
-// SHOOTERLAND WARM-UP LOADING ROOM — playable 20-second spawn before the shooting test range.
+// SHOOTERLAND LOADING ROOM — playable 60-second loading window before the shooting test range.
 const warmupRoom=new THREE.Group();warmupRoom.name="ShooterLand Warm-up Loading Room";
 const warmFloorMat=new THREE.MeshStandardMaterial({color:0x111e2b,roughness:.42,metalness:.5});
 const warmWallMat=new THREE.MeshStandardMaterial({color:0x101a28,roughness:.62,metalness:.38});
@@ -1448,8 +1448,8 @@ document.body.appendChild(warmupHud);
 const warmupHudStyle=document.createElement("style");
 warmupHudStyle.textContent="#warmupLoadingHud{position:fixed;z-index:145;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(155px,36vw);padding:5px 8px 5px;border:1px solid #48d7f0aa;border-radius:12px;background:linear-gradient(145deg,#061522ed,#0a2638e8);box-shadow:0 0 18px #00bce955,inset 0 0 12px #2ac9f322;color:#f2fbff;text-align:center;font-family:Arial,sans-serif;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .35s ease,transform .35s ease}#warmupLoadingHud .warmup-title{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#ffd700;text-shadow:0 0 8px #d99b00}#warmupLoadingHud .warmup-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:1px 0 3px}#warmupLoadingHud #warmupPercent{font-size:19px;line-height:1;font-weight:900;text-shadow:0 0 9px #42dfff}#warmupLoadingHud .warmup-count small{font-size:7px;letter-spacing:1.4px;color:#b9d9e5}#warmupLoadingHud .warmup-track{height:3px;border-radius:9px;background:#19384a;overflow:hidden}#warmupLoadingHud .warmup-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#25bfe8,#ffe09a);box-shadow:0 0 8px #25cfff;transition:width .15s linear}#warmupLoadingHud .warmup-status{margin-top:5px;font-size:7px;letter-spacing:1.1px;color:#9ab9c8}#warmupLoadingHud.warmup-done{opacity:0;transform:translate(-50%,-12px)}";
 document.head.appendChild(warmupHudStyle);
-// Compile the complete arena once in the background, then display only the small warm-up room.
-const warmupCompilePromise=typeof renderer.compileAsync==="function"?renderer.compileAsync(scene,camera).then(()=>true).catch(()=>true):Promise.resolve(true);
+// Compile only the visible Loading Room at startup. Compiling the full hidden world here adds a large GPU spike on mobile Safari.
+const warmupCompilePromise=typeof renderer.compileAsync==="function"?renderer.compileAsync(warmupRoom,camera).then(()=>true).catch(()=>true):Promise.resolve(true);
 let warmupSceneReady=false;warmupCompilePromise.then(()=>{warmupSceneReady=true;});
 warmupStartedAt=performance.now();
 player.position.set(0,0,0);
@@ -1474,7 +1474,7 @@ function finishWarmupRoom(){
 function updateWarmupRoom(now){
  if(!warmupActive)return;
  const elapsed=Math.max(0,now-warmupStartedAt);
- const remaining=Math.max(0,30-Math.floor(elapsed/1000));
+ const remaining=Math.max(0,60-Math.floor(elapsed/1000));
  // Sweep in a searching pattern around the player, then smoothly keep the light centered near them.
  for(const rig of warmSpotRigs){
   const searchRadius=3.1+1.15*Math.sin(now*.00022+rig.phase);
@@ -1500,14 +1500,14 @@ function updateWarmupRoom(now){
  const stepNow=Math.floor(walkPhase/Math.PI);
  if(Math.abs(moveX)+Math.abs(moveY)>.025&&stepNow!==warmLastStepIndex){warmLastStepIndex=stepNow;addWarmGoldStep(stepNow);}
  for(let i=warmGoldSteps.length-1;i>=0;i--){const step=warmGoldSteps[i];const life=1.15-(now-step.bornAt)/1000;step.material.opacity=Math.max(0,life/1.15);if(life<=0){warmupRoom.remove(step.mark);step.material.dispose();warmGoldSteps.splice(i,1);}}
- if(elapsed>=20000&&elapsed<30000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-20000)/10000*6,0,6);}else if(elapsed<20000){setSkyBeam(false);player.position.y=0;}
+ if(elapsed>=40000&&elapsed<60000){setSkyBeam(true);player.position.y=THREE.MathUtils.clamp((elapsed-40000)/20000*6,0,6);}else if(elapsed<40000){setSkyBeam(false);player.position.y=0;}
  const percent=document.querySelector("#warmupPercent");
  const progress=document.querySelector("#warmupProgress");
  const loaded=Math.min(100,Math.floor(elapsed/30000*100));
  if(percent&&percent.textContent!==loaded+"%")percent.textContent=loaded+"%";
  if(progress)progress.style.width=loaded+"%";
- if(elapsed>=30000&&warmupSceneReady)finishWarmupRoom();
- else if(elapsed>=30000){const status=warmupHud.querySelector(".warmup-status");if(status)status.textContent="FINISHING ARENA SETUP…";}
+ if(elapsed>=60000&&warmupSceneReady)finishWarmupRoom();
+ else if(elapsed>=60000){const status=warmupHud.querySelector(".warmup-status");if(status)status.textContent="FINISHING LOADING ROOM SETUP…";}
 }
 
 let companionNextAttack=0;function companionAttack(now){companionLaunched=false;droneExtras.forEach(obj=>obj.visible=false);return;/* Disabled while companion designs are being reworked. */if(companionLaunched&&now>=companionLaunchUntil){companionLaunched=false;companionRecallStarted=now;companionCooldownUntil=now+120000;companionLaunchButton.classList.remove("launched");companionLaunchButton.classList.add("companion-cooldown");companionLaunchButton.disabled=true;companionLaunchButton.setAttribute("aria-label","Companion cooldown: 2 minutes");}if(!companionLaunched||equippedDrone===0||now<companionNextAttack)return;let target=null,best=3.7;for(const group of allEnemyGroups())for(const enemy of group){const u=enemy.userData;if(!u.alive||!enemy.visible)continue;const d=Math.hypot(player.position.x-enemy.position.x,player.position.z-enemy.position.z);if(d<best){best=d;target=enemy}}if(!target)return;companionNextAttack=now+1150;const u=target.userData;u.health=Math.max(0,u.health-(u.boss?18:32));u.healthBar.scale.x=Math.max(.001,u.health/u.maxHealth);u.healthBar.position.x=-(1-u.health/u.maxHealth)*(u.boss?.75:.45);u.healthBar.material.color.set(u.health/u.maxHealth>.5?0x53e38a:u.health/u.maxHealth>.25?0xffc34d:0xff4b59);const hit=new THREE.Vector3(target.position.x,1.25,target.position.z);const flash=new THREE.Mesh(new THREE.SphereGeometry(.58,10,8),new THREE.MeshBasicMaterial({color:droneCatalog[equippedDrone].color,transparent:true,opacity:.9}));flash.position.copy(hit);scene.add(flash);fx.push({obj:flash,life:.32,velocity:new THREE.Vector3(0,.32,0)});if(u.health<=0){showEnemyKillPoints(target);showMiddleMinionExplosion(target);registerBossCompanionUnlock(target);registerEnemyComboKill(now);sound("enemyKill",weaponDefs[weaponIndex]);u.alive=false;u.deathStartedAt=now;u.disappearAt=now+1350;u.respawnAt=activeStage===-1?now+5000:Infinity;u.deathTiltX=Math.PI/2;u.deathTiltZ=.08;u.healthBarGroup.visible=false;const tag=target.children.find(o=>o.isMesh&&o.geometry&&o.geometry.type==="PlaneGeometry");if(tag)tag.visible=false}}
