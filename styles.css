@@ -319,3 +319,6 @@ button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #flightButton{display:none!important;grid-column:span 2;background:linear-gradient(135deg,#072c50,#0a7ca8)!important;color:#e8fbff!important;border:1px solid #67dfff!important;box-shadow:0 0 12px #12baff55!important;letter-spacing:1px!important;min-height:48px!important}
 #flightButton.space-realm-active{display:block!important}
 #flightButton.flight-active{background:linear-gradient(135deg,#0a7d9e,#24d8f1)!important;color:#031522!important;box-shadow:0 0 18px #22ddff99!important}
+
+/* Keep the Space Realm jetpack toggle above the action row so it never squeezes or overlaps mobile combat controls. */
+#flightButton.space-realm-active{position:absolute!important;right:0!important;bottom:calc(100% + 8px)!important;z-index:6!important;width:112px!important;max-width:112px!important;min-width:112px!important;min-height:38px!important;padding:8px 10px!important;border-radius:9px!important;}
