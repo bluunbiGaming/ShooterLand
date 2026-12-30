@@ -44,6 +44,19 @@
  setTimeout(function(){if(!document.querySelector('#scene canvas'))show('Game engine did not create its 3D canvas within 12 seconds. Likely module/CDN load failure or startup exception.');},12000);
 })();
 </script>
+<script>
+(function(){
+ function showScriptError(message,source,line,column){
+  try{
+   let panel=document.getElementById('scriptErrorReport');
+   if(!panel){panel=document.createElement('div');panel.id='scriptErrorReport';panel.setAttribute('role','alert');panel.style.cssText='position:fixed;z-index:999999;top:env(safe-area-inset-top,8px);left:8px;right:8px;max-height:42vh;overflow:auto;padding:12px 14px;background:#250d12;color:#fff;border:1px solid #ff657a;border-radius:10px;font:13px/1.4 -apple-system,BlinkMacSystemFont,sans-serif;white-space:pre-wrap;';document.body.appendChild(panel);}
+   panel.textContent='SHOOTERLAND SCRIPT ERROR\n'+String(message||'Unknown error')+(source?'\nFile: '+source:'')+(line?'\nLine: '+line+(column?':'+column:''):'')+'\nPlease send this message to ChatGPT.';
+  }catch(_){}
+ }
+ window.addEventListener('error',function(e){showScriptError(e.message||'Script failed to load',e.filename,e.lineno,e.colno);},true);
+ window.addEventListener('unhandledrejection',function(e){const r=e.reason;showScriptError(r&&(r.stack||r.message)||r||'Unhandled promise rejection');});
+})();
+</script>
 <script type="module" src="./game.js?v=20261229-mobile-first-v1"></script>
 </body>
 </html>
