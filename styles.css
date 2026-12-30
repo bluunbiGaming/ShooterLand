@@ -245,3 +245,20 @@ html,body{height:100%;height:100dvh;width:100%;width:100dvw;min-height:0;overscr
 .actions #forwardDash::after{content:"";position:absolute;inset:-4px;border:1px solid #55eaff;border-radius:9px;opacity:.65;filter:drop-shadow(0 0 5px #38eaff);pointer-events:none}
 .actions #forwardDash.dash-active{transform:translateX(-50%) scale(.9)!important;background:linear-gradient(145deg,#fff,#62efff 45%,#0577bb)!important;box-shadow:0 0 12px #fff,0 0 24px #38eaff,0 0 36px #168cff!important}
 @media(max-width:650px){.actions #forwardDash{left:calc(50% + 46px)!important;bottom:50px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}}
+
+
+/* Dedicated 360-degree explosion control beside the movement joystick. */
+#moveZone #explosionButton{
+ position:absolute!important;right:-52px!important;bottom:0!important;z-index:12!important;
+ width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important;
+ padding:3px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:1px!important;
+ border:1px solid #ffbd68!important;border-radius:13px!important;
+ background:linear-gradient(150deg,#642b12f2,#1c1110f5)!important;color:#fff!important;
+ box-shadow:0 0 8px #ff7b24aa,0 2px 9px #000a,inset 0 0 8px #ffbd6833!important;
+ touch-action:none!important;-webkit-tap-highlight-color:transparent!important;
+}
+#moveZone #explosionButton .explosionIcon{font-size:23px!important;line-height:22px!important}
+#moveZone #explosionButton .explosionStatus{font:900 7px/1 Arial,sans-serif!important;letter-spacing:.35px!important;color:#ffe2b5!important}
+#moveZone #explosionButton:active{transform:scale(.94)!important}
+#moveZone #explosionButton.cooldown{border-color:#65727c!important;background:linear-gradient(150deg,#29343d,#111920)!important;box-shadow:0 2px 7px #0009!important}
+#moveZone #explosionButton.cooldown .explosionStatus{color:#c6d1d8!important}
