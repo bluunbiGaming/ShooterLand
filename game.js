@@ -447,7 +447,6 @@ districts.forEach(d=>factionHome(d.x,d.z,d.theme,d.theme==="red"?worldMats.red:d
 // Each faction receives an enterable small shelter with an actual doorway, plus three bright sci-fi boxes placed inside/at accessible work areas.
 function futuristicGiftBox(x,z,color,scale=1,factionId=''){
  const g=new THREE.Group();g.position.set(x,0,z);masterMap.add(g);
- if(factionId&&typeof FactionRewards!=='undefined'&&typeof FactionRewards.registerGiftBox==='function')FactionRewards.registerGiftBox(factionId,`gift-${factionId}-${Math.round(x)}-${Math.round(z)}`,{x,z,source:'master-map'});
  const shell=new THREE.MeshStandardMaterial({color:0x182b3b,metalness:.88,roughness:.22});
  const lidMat=new THREE.MeshStandardMaterial({color:0x30495d,metalness:.82,roughness:.2});
  const glow=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.8,metalness:.35,roughness:.22});
