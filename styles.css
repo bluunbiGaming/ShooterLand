@@ -330,3 +330,10 @@ body.loading-level29 button:disabled{border-color:#7b8996!important;box-shadow:0
 /* User-requested forward dash button: 2px lower and 2px left from last position. */
 .actions #forwardDash{left:calc(50% + 40px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}
 @media(max-width:650px){.actions #forwardDash{left:calc(50% + 44px)!important;bottom:48px!important;width:27px!important;height:24px!important;min-width:27px!important;min-height:24px!important;font-size:17px!important}}
+
+
+/* Dec 30: make the Shoot touch target just slightly larger without moving the other controls. */
+.actions #shoot{min-width:clamp(68px,19vw,86px)!important;min-height:54px!important;}
+@media(max-width:650px){.actions #shoot{min-width:clamp(68px,19vw,86px)!important;min-height:54px!important;}}
+.actions .weaponToggle{left:calc(clamp(68px,19vw,86px)/2)!important;}
+@media(max-width:650px){.actions .weaponToggle{left:calc(clamp(68px,19vw,86px)/2)!important;}}
