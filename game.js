@@ -755,10 +755,37 @@ function registerBossCompanionUnlock(enemy){const rosterIndex=enemy?.userData?.r
 const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.querySelector("#phoneMapList"),hint=document.querySelector("#hint");
 
 
+// MASTER MAP BOSS DWELLINGS: one idle boss resident per faction home area.
+// These are scenery/test targets only: they are not added to combat roster groups,
+// so they stay stationary and do not patrol, attack, or respawn.
+let masterMapBossesBuilt=false;
+const masterMapBossGroups=[];
+function buildMasterMapBossDwellings(){
+ if(masterMapBossesBuilt)return;
+ masterMapBossesBuilt=true;
+ const bossDistrictThemes=["red","blue","office","witch","dragon","forest","studio","kitchen","roach","alien","castle"];
+ enemyRoster.forEach((f,i)=>{
+  const district=districts.find(d=>d.theme===bossDistrictThemes[i]);
+  if(!district)return;
+  // Place the boss just outside a faction dwelling/work area, with room to inspect it.
+  const boss=spawnTestEnemy(f[0],f[1],f[2],district.x-94,district.z-26,true);
+  scene.remove(boss);
+  boss.position.set(district.x-94,0,district.z-26);
+  boss.rotation.set(0,0,0);
+  boss.userData.masterMapIdleBoss=true;
+  boss.userData.alive=true;
+  boss.userData.respawnAt=0;
+  boss.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
+  masterMap.add(boss);
+  masterMapBossGroups.push(boss);
+ });
+}
 function teleportToStage(index){
  if(warmupActive)return;
  warmupRoom.visible=false;
  buildEnemyRosterModels();
+ if(index===-2)buildMasterMapBossDwellings();
+ masterMapBossGroups.forEach(b=>b.visible=index===-2);
  activeStage=index;const isSpace=index===-5,isMaster=index===-2,isRange=index===-1,isEnemyTest=index===-4;masterMap.visible=isMaster;arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;spaceRealmGroup.visible=isSpace;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=!isMaster&&index>=0&&i===index);machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(index>=0&&!isEnemyTest&&!isMaster&&i===bossStages[index].roster));if(index>=0&&!isMaster&&!isRange&&!isEnemyTest&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange||isEnemyTest){group.forEach(e=>e.position.copy(e.userData.homePos));}});
