@@ -97,8 +97,10 @@ These regions are planned as one continuous explorable world. Names and sublocat
 - 12D — Throne Room
 - 12E — Black Knight Boss Arena
 
-## Build Status — 2026-12-28
-The Master Map now has an in-game visual world build with a central crossroads, connected road network, and themed landmark layouts for Metro City plus all 11 boss regions. The protected DEV-00 Shooting Test Grounds and the separate boss arenas remain in place. This is the first visual world pass; mission progression, fully walkable building interiors, solid wall/prop collision, and enemy faction AI still require separate implementation and playtesting.
+## Build Status — 2026-12-30 (Metro City feature branch)
+Metro City now has a separate visual city-hub implementation on the `feature/metro-city-build-2026-12-30` branch: a central plaza and fountain, connected street grid, downtown towers, apartment blocks, industrial backstreets, static parked cars, street trees/lighting, and visual storefronts for weapons, gear, upgrades, and supplies. The Loading Room countdown now targets Metro City, and the phone map menu includes a Metro City destination. Metro City is neutral and does not activate faction boss/minion rosters.
+
+This is a visual environment pass, not a completed shop or multiplayer system. Storefronts are scenery only; purchases/upgrades, walkable interiors, solid building/prop collision, networked multiplayer, and full in-game playtesting remain future work. The existing 11 boss arenas and protected DEV-00 Shooting Test Grounds are preserved. This branch has not been merged or deployed.
 
 ## Navigation / Naming Rules
 - Use IDs plus names in development requests, e.g. **02C — Chef's Pantry** or **03B — Moonlit Clearing**.
