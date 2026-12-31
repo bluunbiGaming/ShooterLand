@@ -478,12 +478,12 @@ function buildBossStage(cfg){
   const glass=stageMat(0x173b55,.22,.68),blueGlass=stageMat(0x2a6078,.18,.62),
         concrete=stageMat(0x929da8,.82,.12),marble=stageMat(0xd8dce0,.34,.18),
         gold=stageMat(0xd1ad69,.28,.72),road=stageMat(0x20272e,.92),
-        lawn=stageMat(0x315b3d,.95),treeMat=stageMat(0x28523b,.9);
+        lawn=stageMat(0x315b3d,.95),treeMat=stageMat(0x28523b,.9),roadLine=stageMat(0xe4d9b8,.6),treeBark=stageMat(0x634b35,.9);
   // Broad business-district avenues and a raised pedestrian forecourt.
   prop(new THREE.BoxGeometry(620,.18,44),road,0,.02,0);
   prop(new THREE.BoxGeometry(620,.12,5),marble,0,.14,-25);
   prop(new THREE.BoxGeometry(620,.12,5),marble,0,.14,25);
-  for(let x=-290;x<=290;x+=28)prop(new THREE.BoxGeometry(10,.035,.3),stageMat(0xe4d9b8,.6),x,.13,0);
+  for(let x=-290;x<=290;x+=28)prop(new THREE.BoxGeometry(10,.035,.3),roadLine,x,.13,0);
   prop(new THREE.BoxGeometry(150,.45,110),marble,0,.25,-95);
   prop(new THREE.BoxGeometry(118,.5,78),concrete,0,.5,-95);
   // Main glass headquarters: stepped silhouette, curtain-wall bands and gold corporate crown.
@@ -514,7 +514,7 @@ function buildBossStage(cfg){
   prop(new THREE.SphereGeometry(2.4,16,12),blueGlass,0,9,-48);
   for(const x of [-58,-38,38,58])for(const z of [-72,-32]){
    prop(new THREE.BoxGeometry(16,1.2,10),lawn,x,.7,z);
-   prop(new THREE.CylinderGeometry(1,1.4,7,8),stageMat(0x634b35,.9),x,4,z);
+   prop(new THREE.CylinderGeometry(1,1.4,7,8),treeBark,x,4,z);
    prop(new THREE.SphereGeometry(4.5,10,8),treeMat,x,9,z);
   }
   // Parking garage, loading/service annex and luxury vehicle silhouettes for scale.
@@ -539,7 +539,7 @@ function buildBossStage(cfg){
   }
   for(const x of [-245,-195,195,245])for(const z of [90,150]){
    prop(new THREE.BoxGeometry(28,1,22),lawn,x,.5,z);
-   prop(new THREE.CylinderGeometry(1.1,1.5,8,8),stageMat(0x634b35,.9),x,4,z);
+   prop(new THREE.CylinderGeometry(1.1,1.5,8,8),treeBark,x,4,z);
    prop(new THREE.SphereGeometry(5,10,8),treeMat,x,9,z);
   }
  }else if(cfg.theme==="witch"){
