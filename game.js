@@ -441,7 +441,8 @@ function buildBossStage(cfg){
    settlementFacility(radiusX+45,z,settlementIndex++);
   }
  }
- const cityRoad=stageMat(0x252b31,.86);\n for(const z of [-650,-500,-350,350,500,650])prop(new THREE.BoxGeometry(2200,.12,12),cityRoad,0,.025,z);
+ const cityRoad=stageMat(0x252b31,.86);
+  for(const z of [-650,-500,-350,350,500,650])prop(new THREE.BoxGeometry(2200,.12,12),cityRoad,0,.025,z);
  for(const x of [-950,-700,-450,450,700,950])prop(new THREE.BoxGeometry(12,.12,1500),cityRoad,x,.025,0);
  for(const x of [-1000,-650,650,1000])for(const z of [-650,-400,400,650]){
   prop(new THREE.BoxGeometry(46,1,38),trim,x,.5,z);
