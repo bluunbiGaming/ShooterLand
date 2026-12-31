@@ -71,7 +71,6 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;
  // Additional small crowd pairs make settlement pockets read as lived-in at player scale.
  for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
-}
 
  // Dense settlement pass: triple ambient crowd/activity dressing while keeping boss lanes clear.
  for(let i=0;i<spots.length;i++){
@@ -83,6 +82,8 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
   prop(new THREE.CylinderGeometry(.65,.7,1.8,7),metalMat,x+15,.9,z+1);prop(new THREE.SphereGeometry(.8,7,5),clutterMat,x+18,.65,z+4);
   box(1.2,3.8,.25,x+20,1.9,z-2,accent);
  }
+}
+
 // Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
 // One template per category can be reused across every faction map, rather than hand-editing each prop.
 export function createFantasyGraphicsKit(THREE){
