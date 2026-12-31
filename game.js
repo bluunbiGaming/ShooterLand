@@ -1,4 +1,5 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { buildLivingWorld } from './living-world.js';
 
 const sceneRoot=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x03070c);scene.fog=new THREE.Fog(0x03070c,420,1450);
@@ -896,6 +897,7 @@ function buildBossStage(cfg){
  // Three fortified checkpoints span each faction world; visual gate sets disappear when their tier is cleared.
  const gateMat=stageMat(cfg.accent,.32,.62,cfg.accent),gateWall=stageMat(cfg.wall,.84,.18);group.userData.zoneGateSets=[];
  zoneGateZ.forEach((z,i)=>{const set=[];const wall=new THREE.Mesh(new THREE.BoxGeometry(2200,22,3),gateWall);wall.position.set(0,11,z);group.add(wall);set.push(wall);const portal=new THREE.Mesh(new THREE.BoxGeometry(74,13,4),gateMat);portal.position.set(0,6.5,z-2.2);group.add(portal);set.push(portal);for(const x of [-44,44]){const tower=new THREE.Mesh(new THREE.BoxGeometry(12,30,12),gateWall);tower.position.set(x,15,z);group.add(tower);set.push(tower);const crest=new THREE.Mesh(new THREE.BoxGeometry(14,2,14),gateMat);crest.position.set(x,31,z);group.add(crest);set.push(crest);}const banner=new THREE.Mesh(new THREE.BoxGeometry(26,4,.8),gateMat);banner.position.set(0,19,z-3);group.add(banner);set.push(banner);group.userData.zoneGateSets.push(set);});
+ buildLivingWorld(THREE,group,cfg,mobilePerformanceMode);
  scene.add(group);group.visible=false;return group;
 }
 function ensureBossStage(index){if(index<0||index>=bossStages.length)return null;if(!stageGroups[index])stageGroups[index]=buildBossStage(bossStages[index]);return stageGroups[index];}
