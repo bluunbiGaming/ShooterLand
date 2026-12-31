@@ -723,7 +723,7 @@ const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.que
 function teleportToStage(index){
  if(warmupActive)return;
  warmupRoom.visible=false;
- if(index===-4||index===-5||index<-6||index>=bossStages.length)return;
+ if(index!==-1&&index!==-6&&(index<0||index>=bossStages.length))return;
  const isRange=index===-1,isPersonalHQ=index===-6;
  if(isPersonalHQ)ensurePersonalHQ();
  activeStage=index;
