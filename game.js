@@ -412,7 +412,7 @@ function buildBossStage(cfg){
  // The existing central arena, landmarks, staging grounds and NPC lineups stay put.
  const settlementHouse=(x,z,variant)=>{
   const w=24+(variant%3)*5,d=20+(variant%2)*4,h=12+(variant%4)*2;
-  const homeMat=variant%3===0?steel:stone,roofMat=variant%2===0?districtRoof:dark;
+  const homeMat=variant%3===0?steel:stone,roofMat=variant%2===0?trim:dark;
   districtBuilding(x,z,w,d,h,homeMat,roofMat);
   prop(new THREE.BoxGeometry(5,7,.35),dark,x,3.5,z+d/2+.2);
   for(let k=-1;k<=1;k++)prop(new THREE.BoxGeometry(4,3,.25),glow,x+k*7,h*.62,z+d/2+.2);
@@ -420,7 +420,7 @@ function buildBossStage(cfg){
  };
  const settlementFacility=(x,z,variant)=>{
   const w=34+(variant%4)*7,d=28+(variant%3)*6,h=18+(variant%5)*5;
-  districtBuilding(x,z,w,d,h,variant%2?steel:dark,districtRoof);
+  districtBuilding(x,z,w,d,h,variant%2?steel:dark,trim);
   prop(new THREE.BoxGeometry(w*.7,2,.4),glow,x,h*.58,z+d/2+.25);
   prop(new THREE.BoxGeometry(8,9,.5),dark,x,4.5,z+d/2+.3);
   if(variant%3===0){prop(new THREE.CylinderGeometry(3,4,16,10),dark,x+w*.3,h+8,z-d*.2);prop(new THREE.CylinderGeometry(2,3,12,10),glow,x+w*.3,h+13,z-d*.2);}
