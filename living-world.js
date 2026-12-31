@@ -68,7 +68,9 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  // Sparse atmospheric accents: banners, lanterns and small signposts.
  for(let i=0;i<spots.length;i++){const [x,z]=spots[i];box(.5,7,.5,x-14,3.5,z-8,dark);box(3,.35,.35,x-12,6.5,z-8,accent);}
  // Fewer crowd props on phones; geometry uses shared materials and low segment counts.
- group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;\n // Additional small crowd pairs make settlement pockets read as lived-in at player scale.\n for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
+ group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;
+ // Additional small crowd pairs make settlement pockets read as lived-in at player scale.
+ for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
 }
 
 // Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
