@@ -2,11 +2,11 @@
 // Inspired by high-fantasy, cinematic realism (moody light, rich materials, layered scenery);
 // original assets and silhouettes only. No boss, combat, gate, or weapon logic is changed.
 export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
- const mat=(color,roughness=.82,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.1:0});
+ const kit=createFantasyGraphicsKit(THREE);\n const mat=(color,roughness=.82,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.1:0});
  const stone=mat(cfg.wall,.94), accent=mat(cfg.accent,.45,.22,cfg.accent), dark=mat(0x191b20,.92), ground=mat(cfg.floor,.96);
  const prop=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=false;o.receiveShadow=false;group.add(o);return o;};
  const box=(w,h,d,x,y,z,m)=>prop(new THREE.BoxGeometry(w,h,d),m,x,y,z);
- const tree=(x,z,kind=0)=>{const bark=mat(kind?0x302a24:0x51402d),leaf=mat(kind?0x25342b:0x2b4932);prop(new THREE.CylinderGeometry(.6,1.3,9,7),bark,x,4.5,z);prop(new THREE.ConeGeometry(5.5,9,7),leaf,x,10,z);prop(new THREE.ConeGeometry(4.3,7,7),leaf,x,15,z);};
+ const tree=(x,z,kind=0)=>{const asset=kit.makeTree(themeForTree(kind),kind?1.15:1);asset.position.set(x,0,z);asset.rotation.y=((Math.abs(x+z)%7)/7)*Math.PI*2;group.add(asset);};\n const themeForTree=(kind)=>kind?((cfg.theme==="alien")?"alien":"witch"):"forest";
  const stall=(x,z,clothColor)=>{box(10,.5,7,x,3,z,stone);for(const dx of [-4.5,4.5])for(const dz of [-3,3])box(.45,5,.45,x+dx,2.5,z+dz,dark);box(11,.35,8,x,5,z,mat(clothColor,.75));box(8,.8,6,x,1.4,z,accent);};
  // A small original low-poly-to-mesh NPC crowd: distinct idle, seated, conversation,
  // work and guard poses. These are ambient set dressing, not combat roster actors.
@@ -38,10 +38,10 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
   for(const x of [-470,-235,235,470])for(const z of [-280,280]){tree(x,z);box(12,.4,8,x,1,z+7,stone);}
   for(const x of [-350,350]){stall(x,0,0x526c80);npc(x+3,4,3,0);npc(x-5,5,2,3);}
  }else if(theme==="forest"||theme==="cave"||theme==="castle"||theme==="witch"){
-  const fire=mat(0xff6b25,.32,.1,0xff4510),wood=mat(0x493329,.92),moss=mat(0x2a4734,.98);
+  const fire=mat(0xff6b25,.32,.1,0xff4510),wood=mat(0x493329,.92),moss=mat(0x2a4734,.98);\n  const batchRock=kit.makeRock(theme==="witch"?"forest":"stone",1.25);
   for(const [x,z] of spots){if(theme==="forest"||theme==="witch"){tree(x,z,1);tree(x+13,z-7,1);box(18,.25,12,x,.13,z,moss);}else{prop(new THREE.ConeGeometry(13,18,7),stone,x,9,z);box(18,.25,12,x,.13,z,ground);}
-   bench(x-5,z+8);npc(x+2,z+2,1,1);npc(x+8,z+2,2,3);prop(new THREE.CylinderGeometry(.8,1.2,.7,8),wood,x-8,.35,z-5);prop(new THREE.SphereGeometry(1.1,8,6),fire,x-8,1.1,z-5);
-   if(theme==="castle"){box(12,5,8,x+15,2.5,z+2,stone);box(14,1,10,x+15,5.2,z+2,accent);npc(x+18,z+6,0,4);}
+   bench(x-5,z+8);npc(x+2,z+2,1,1);npc(x+8,z+2,2,3);prop(new THREE.CylinderGeometry(.8,1.2,.7,8),wood,x-8,.35,z-5);prop(new THREE.SphereGeometry(1.1,8,6),fire,x-8,1.1,z-5);const rock=batchRock.clone();rock.position.set(x+22,0,z-5);rock.scale.setScalar(.75+(spots.indexOf([x,z])%3)*.15);group.add(rock);
+   if(theme==="castle"){const pillar=kit.makeRuinedPillar("castle",1.15);pillar.position.set(x+15,0,z+2);group.add(pillar);box(12,5,8,x+15,2.5,z+2,stone);box(14,1,10,x+15,5.2,z+2,accent);npc(x+18,z+6,0,4);}
    if(theme==="witch"){prop(new THREE.OctahedronGeometry(3),accent,x+15,4,z-4);npc(x+18,z+2,2,3);}
    if(theme==="cave"){prop(new THREE.ConeGeometry(3,8,6),accent,x+15,4,z-4);npc(x+18,z+2,0,4);}
   }
@@ -57,7 +57,7 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
   for(const [x,z] of spots){prop(new THREE.ConeGeometry(11,8,8),nest,x,4,z);for(let k=0;k<4;k++)prop(new THREE.SphereGeometry(1.5,8,6),egg,x+(k-1.5)*4,1.5,z+4);prop(new THREE.TorusGeometry(6,.12,5,12),web,x,5,z);npc(x+12,z+2,0,3);}
  }else if(theme==="alien"){
   const crystal=mat(0x2a8185,.22,.62,cfg.accent),flora=mat(0x234d52,.6,.2);
-  for(const [x,z] of spots){prop(new THREE.ConeGeometry(6,20,6),crystal,x,10,z);prop(new THREE.OctahedronGeometry(4),accent,x+9,5,z+4);prop(new THREE.CylinderGeometry(2,3,7,7),flora,x-9,3.5,z-5);npc(x+2,z+3,2,3);npc(x+8,z+4,0,4);bench(x-9,z+8);}
+  for(const [x,z] of spots){const crystalAsset=kit.makeCrystal("alien",1.65);crystalAsset.position.set(x,0,z);group.add(crystalAsset);prop(new THREE.OctahedronGeometry(4),accent,x+9,5,z+4);prop(new THREE.CylinderGeometry(2,3,7,7),flora,x-9,3.5,z-5);npc(x+2,z+3,2,3);npc(x+8,z+4,0,4);bench(x-9,z+8);}
  }else{
   const brick=mat(cfg.wall,.9),roof=mat(cfg.accent,.55);
   for(const [x,z] of spots){box(20,12,16,x,6,z,brick);box(22,1,18,x,12.5,z,roof);box(5,5,.5,x,3,z+8,accent);stall(x+18,z,0x927b52);bench(x-12,z+8);npc(x+2,z+4,1,1);npc(x+8,z+4,2,3);}
