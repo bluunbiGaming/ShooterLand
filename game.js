@@ -1466,8 +1466,7 @@ document.head.appendChild(warmupHudStyle);
 // Prepare the Loading Room only; keep inactive boss arenas out of the initial compile.
 let warmupSceneReady=false;
 warmupStartedAt=performance.now();
-// Build Metro City after the Loading Room has appeared, so its construction happens during the playable warm-up instead of on the transition frame.
-setTimeout(()=>{if(warmupActive&&!metroCityGroup)ensureMetroCity();},2500);
+// Metro City is parked for now; skip its deferred build during startup.
 player.position.set(0,0,0);
 yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
 stageHalfX=58;stageHalfZ=58; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
