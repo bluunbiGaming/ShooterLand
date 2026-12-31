@@ -441,7 +441,7 @@ function buildBossStage(cfg){
    settlementFacility(radiusX+45,z,settlementIndex++);
   }
  }
- for(const z of [-650,-500,-350,350,500,650])prop(new THREE.BoxGeometry(2200,.12,12),cityRoad,0,.025,z);
+ const cityRoad=stageMat(0x252b31,.86);\n for(const z of [-650,-500,-350,350,500,650])prop(new THREE.BoxGeometry(2200,.12,12),cityRoad,0,.025,z);
  for(const x of [-950,-700,-450,450,700,950])prop(new THREE.BoxGeometry(12,.12,1500),cityRoad,x,.025,0);
  for(const x of [-1000,-650,650,1000])for(const z of [-650,-400,400,650]){
   prop(new THREE.BoxGeometry(46,1,38),trim,x,.5,z);
@@ -453,7 +453,7 @@ function buildBossStage(cfg){
  // HUGE WORLD: expand each faction into a multi-neighborhood territory with
  // main avenues, side streets, plazas, residential blocks, workshops, guard
  // posts, market halls, storage buildings, towers and faction-specific detail.
- const cityRoad=stageMat(0x252b31,.86),roadMark=stageMat(0xd6cba0,.5),districtRoof=stageMat(cfg.accent,.4,.25,cfg.accent);
+ const roadMark=stageMat(0xd6cba0,.5),districtRoof=stageMat(cfg.accent,.4,.25,cfg.accent);
  for(const z of [-190,-120,-50,50,120,190]){prop(new THREE.BoxGeometry(720,.12,18),cityRoad,0,.025,z);for(let x=-340;x<=340;x+=34)prop(new THREE.BoxGeometry(8,.035,.22),roadMark,x,.11,z);}
  for(const x of [-270,-180,-90,90,180,270]){prop(new THREE.BoxGeometry(18,.12,480),cityRoad,x,.025,0);for(let z=-220;z<=220;z+=34)prop(new THREE.BoxGeometry(.22,.035,8),roadMark,x,.11,z);}
  const megaBlock=(x,z,kind,index)=>{
