@@ -498,6 +498,61 @@ function buildBossStage(cfg){
  else if(cfg.theme==="office"){prop(new THREE.BoxGeometry(30,42,26),steel,285,21,-25);for(let y=8;y<=34;y+=8)prop(new THREE.BoxGeometry(24,1,.25),glow,285,y,-11.8);}
  else if(cfg.theme==="urbanBlue"||cfg.theme==="urbanRed"){prop(new THREE.BoxGeometry(38,24,28),stone,285,12,-25);prop(new THREE.BoxGeometry(34,3,.25),glow,285,18,-10.8);}
  else {prop(new THREE.BoxGeometry(30,24,26),stone,285,12,-25);prop(new THREE.BoxGeometry(26,3,.25),glow,285,18,-11.8);}
+ // BOSS-MATCHED BIOME PASS: the surrounding land itself becomes a themed explorable realm,
+ // not just a common city shell. These large terrain landmarks stay within this faction's map.
+ const biomeGround=stageMat(cfg.floor,.92,.08),biomeRock=stageMat(cfg.wall,.94),biomeGlow=stageMat(cfg.accent,.28,.5,cfg.accent);
+ if(cfg.theme==="cave"){ // HUGE DRAGON: fire mountain range, volcanic ridges, cave mouths, lava channels and dragon nests.
+  for(let i=0;i<28;i++){const x=-350+(i%14)*52,z=i<14?-225:225,h=26+(i%5)*13;prop(new THREE.ConeGeometry(32+(i%3)*8,h,7),biomeRock,x,h/2,z);prop(new THREE.ConeGeometry(18,h*.72,7),dark,x+4,h*.38,z-2);}
+  for(const z of [-205,-165,165,205]){prop(new THREE.BoxGeometry(700,.35,7),stageMat(0x5b2016,.7),0,.2,z);for(let x=-330;x<=330;x+=44){prop(new THREE.BoxGeometry(24,.5,3),stageMat(0xff4a12,.35,.5,0xff3a00),x,.45,z);}}
+  for(const x of [-285,-190,190,285]){prop(new THREE.BoxGeometry(48,30,34),dark,x,15,-95);prop(new THREE.ConeGeometry(36,22,7),biomeRock,x,38,-95);prop(new THREE.BoxGeometry(20,2,2),biomeGlow,x,8,-77);}
+  for(const x of [-260,-130,130,260]){prop(new THREE.ConeGeometry(24,12,6),stageMat(0x4b241b),x,6,110);prop(new THREE.ConeGeometry(16,8,6),stageMat(0xff5217,.35,.5,0xff3a00),x,10,110);prop(new THREE.ConeGeometry(6,15,6),dark,x,15,110);}
+ }else if(cfg.theme==="kitchen"){ // CHEF: expansive industrial kitchen country with tile lanes, giant ovens, pantry towers and food-market halls.
+  const tile=stageMat(0xc9d0d3,.85),food=stageMat(0x9a5b2a,.75),steelBiome=stageMat(0x7c8992,.35,.7);
+  for(let x=-330;x<=330;x+=22)for(let z=-210;z<=210;z+=22)if(Math.abs(x)>150||Math.abs(z)>105)prop(new THREE.BoxGeometry(21.7,.04,21.7),tile,x,.025,z);
+  for(const x of [-300,-210,-120,120,210,300]){prop(new THREE.BoxGeometry(56,28,42),steelBiome,x,14,-145);prop(new THREE.BoxGeometry(48,4,35),biomeGlow,x,30,-145);for(let k=-2;k<=2;k++)prop(new THREE.BoxGeometry(6,15,2),dark,x+k*10,8,-123);}
+  for(const x of [-300,-180,180,300]){prop(new THREE.BoxGeometry(48,22,38),food,x,11,145);prop(new THREE.BoxGeometry(44,3,34),biomeGlow,x,23,145);for(let k=-2;k<=2;k++)prop(new THREE.BoxGeometry(5,16,4),steelBiome,x+k*8,8,145);}
+  for(let x=-320;x<=320;x+=80){prop(new THREE.CylinderGeometry(4,5,28,10),steelBiome,x,14,0);prop(new THREE.CylinderGeometry(6,6,2,12),biomeGlow,x,29,0);}
+ }else if(cfg.theme==="forest"){ // WEREWOLF: forest biome, towering tree canopy, rocky dens, moonlit clearings and winding trails.
+  const treeBark=stageMat(0x493326),treeLeaf=stageMat(0x244b2c),trail=stageMat(0x55432f);
+  for(let x=-340;x<=340;x+=28)for(const z of [-220,-180,180,220]){prop(new THREE.CylinderGeometry(2,4,28,8),treeBark,x,14,z);for(let k=0;k<3;k++)prop(new THREE.ConeGeometry(15-k*2,20,7),treeLeaf,x,27+k*10,z);}
+  for(let x=-300;x<=300;x+=60){prop(new THREE.BoxGeometry(20,.15,700),trail,x,.06,0);prop(new THREE.ConeGeometry(20,18,7),biomeRock,x+18,9,80+(x%120));}
+  for(const x of [-270,-150,150,270]){prop(new THREE.BoxGeometry(38,18,28),dark,x,9,-110);prop(new THREE.ConeGeometry(30,15,7),treeBark,x,20,-110);prop(new THREE.BoxGeometry(16,2,2),biomeGlow,x,6,-94);}
+ }else if(cfg.theme==="witch"){ // WITCH: cursed bogs, crooked dead trees, giant spell crystals, ruins and glowing ritual circles.
+  const bog=stageMat(0x17251f,.25,.2),dead=stageMat(0x352a35),crystal=stageMat(cfg.accent,.22,.35,cfg.accent);
+  for(const x of [-320,-240,-160,160,240,320])for(const z of [-210,210])prop(new THREE.CylinderGeometry(12,18,1.2,8),bog,x,.1,z);
+  for(let x=-320;x<=320;x+=42){prop(new THREE.CylinderGeometry(1.2,2,22,6),dead,x,11,-190);prop(new THREE.CylinderGeometry(.7,1.3,15,6),dead,x+8,18,-190,0,0,.65);prop(new THREE.ConeGeometry(9,18,5),dead,x,25,-190);}
+  for(const x of [-280,-180,180,280]){prop(new THREE.OctahedronGeometry(18),crystal,x,17,120);prop(new THREE.OctahedronGeometry(9),biomeGlow,x+12,24,120);prop(new THREE.BoxGeometry(38,18,30),dark,x,9,145);prop(new THREE.ConeGeometry(24,14,6),dead,x,24,145);}
+  for(let x=-300;x<=300;x+=100){prop(new THREE.TorusGeometry(18,1,8,24),biomeGlow,x,.3,0);prop(new THREE.ConeGeometry(8,20,6),crystal,x,10,0);}
+ }else if(cfg.theme==="office"){ // TYCOON: vast financial skyline, corporate plazas, glass towers and private executive compounds.
+  const glass=stageMat(0x34495b,.22,.75),gold=stageMat(0xc7a56b,.3,.6,0xc7a56b);
+  for(let x=-320;x<=320;x+=64)for(const z of [-205,205]){const h=42+(Math.abs(x/64)%4)*18;prop(new THREE.BoxGeometry(46,h,38),glass,x,h/2,z);for(let y=8;y<h;y+=8)prop(new THREE.BoxGeometry(42,1,.3),gold,x,y,z+19.3);}
+  for(const x of [-260,-130,130,260]){prop(new THREE.BoxGeometry(58,34,46),steel,x,17,115);prop(new THREE.BoxGeometry(50,3,40),gold,x,35,115);prop(new THREE.BoxGeometry(12,48,12),glass,x+22,24,115);}
+  prop(new THREE.BoxGeometry(170,.3,54),gold,0,.2,-115);for(let x=-70;x<=70;x+=35)prop(new THREE.BoxGeometry(18,12,18),glass,x,6,-115);
+ }else if(cfg.theme==="studio"){ // ENGINEER: huge soundstage campus, recording towers, speaker stacks, control booths and rigging.
+  const soundWall=stageMat(0x222c3c,.7,.25),speaker=stageMat(0x080d15,.45,.35);
+  for(const x of [-300,-220,-140,140,220,300]){prop(new THREE.BoxGeometry(58,34,48),soundWall,x,17,-155);prop(new THREE.BoxGeometry(48,4,38),biomeGlow,x,35,-155);for(let k=-2;k<=2;k++)prop(new THREE.CylinderGeometry(4,4,4,12),speaker,x+k*10,8,-129);}
+  for(const x of [-280,-180,180,280]){prop(new THREE.BoxGeometry(48,26,36),speaker,x,13,145);for(let y=5;y<=22;y+=8)prop(new THREE.BoxGeometry(36,1,2),biomeGlow,x,y,164);}
+  for(let x=-320;x<=320;x+=80){prop(new THREE.CylinderGeometry(2,2,42,8),steel,x,21,0);prop(new THREE.BoxGeometry(65,1,2),biomeGlow,x,42,0);}
+ }else if(cfg.theme==="roach"){ // ROACH: infested underground cavern land with tunnel mouths, nest mounds, egg clusters and webs.
+  const nest=stageMat(0x42351d),egg=stageMat(0x9dbd43,.5),web=stageMat(0x7e8866,.9);
+  for(const x of [-320,-240,-160,160,240,320]){prop(new THREE.ConeGeometry(34,28,8),biomeRock,x,14,-190);prop(new THREE.BoxGeometry(28,18,3),dark,x,9,-170);prop(new THREE.ConeGeometry(30,22,8),nest,x,11,190);for(let k=-2;k<=2;k++)prop(new THREE.SphereGeometry(5,10,8),egg,x+k*8,5,210);}
+  for(const x of [-280,-140,140,280]){prop(new THREE.TorusGeometry(22,3,8,16),web,x,16,0);prop(new THREE.CylinderGeometry(4,8,30,8),dark,x,15,0);for(let k=0;k<6;k++)prop(new THREE.SphereGeometry(3,8,6),egg,x+(k-3)*7,4,30);}
+ }else if(cfg.theme==="alien"){ // ALIEN: offworld terrain, crystal spires, crater basins, reactor pylons and strange flora.
+  const crystal=stageMat(0x2a777c,.22,.65,cfg.accent),soil=stageMat(0x152b32,.9);
+  for(let x=-320;x<=320;x+=48)for(const z of [-210,210]){prop(new THREE.ConeGeometry(18+(x%3)*2,38+(Math.abs(x)%4)*8,6),crystal,x,22,z);prop(new THREE.ConeGeometry(8,24,6),biomeGlow,x+8,14,z+4);}
+  for(const x of [-280,-180,180,280]){prop(new THREE.CylinderGeometry(28,38,4,12),soil,x,2,0);prop(new THREE.CylinderGeometry(8,12,34,8),crystal,x,18,0);prop(new THREE.TorusGeometry(18,1.5,8,24),biomeGlow,x,30,0);}
+  for(let x=-300;x<=300;x+=75){prop(new THREE.CylinderGeometry(3,5,18,8),crystal,x,9,120);prop(new THREE.SphereGeometry(6,12,8),biomeGlow,x,20,120);}
+ }else if(cfg.theme==="castle"){ // BLACK KNIGHT: medieval kingdom, outer battlements, keeps, towers, courtyard and dark fortress walls.
+  for(const z of [-215,215]){prop(new THREE.BoxGeometry(700,24,14),biomeRock,0,12,z);for(let x=-330;x<=330;x+=22)prop(new THREE.BoxGeometry(8,7,8),biomeRock,x,27,z);}
+  for(const x of [-310,-230,-150,150,230,310])for(const z of [-185,185]){prop(new THREE.BoxGeometry(38,48,38),biomeRock,x,24,z);prop(new THREE.ConeGeometry(28,22,6),dark,x,59,z);prop(new THREE.BoxGeometry(22,3,1),biomeGlow,x,34,z+19.5);}
+  for(const x of [-270,-135,135,270]){prop(new THREE.BoxGeometry(48,26,40),dark,x,13,115);prop(new THREE.BoxGeometry(42,3,34),biomeGlow,x,27,115);prop(new THREE.BoxGeometry(14,22,3),biomeRock,x,11,94);}
+ }else if(cfg.theme==="urbanBlue"||cfg.theme==="urbanRed"){ // CREW BOSSES: huge matching street-block lands with row houses, corner shops, alleys and rooftops.
+  const streetBrick=stageMat(cfg.wall,.9),shop=stageMat(cfg.accent,.65,.15);
+  for(let x=-320;x<=320;x+=64)for(const z of [-205,205]){const h=16+(Math.abs(x/64)%3)*7;prop(new THREE.BoxGeometry(48,h,42),streetBrick,x,h/2,z);prop(new THREE.BoxGeometry(44,2,38),shop,x,h+1,z);for(let k=-2;k<=2;k++)prop(new THREE.BoxGeometry(5,4,.3),biomeGlow,x+k*8,5,z+21.3);}
+  for(const x of [-280,-180,180,280]){prop(new THREE.BoxGeometry(42,22,36),shop,x,11,115);prop(new THREE.BoxGeometry(38,3,30),biomeGlow,x,23,115);prop(new THREE.BoxGeometry(10,16,2),dark,x,8,96);}
+ }else{ // General fallback is a bespoke faction fortress/settlement, never a blank common arena.
+  for(const x of [-300,-200,200,300]){prop(new THREE.BoxGeometry(48,24,42),biomeRock,x,12,190);prop(new THREE.BoxGeometry(42,3,36),biomeGlow,x,25,190);prop(new THREE.BoxGeometry(12,18,3),dark,x,9,168);}
+ }
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
