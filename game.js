@@ -341,11 +341,14 @@ const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMat
 function stageBox(group,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
 function buildBossStage(cfg){
  const group=new THREE.Group(),base=stageMat(cfg.floor,.62,.18),stone=stageMat(cfg.wall,.9),trim=stageMat(cfg.accent,.35,.5,cfg.accent),dark=stageMat(0x10151b,.5,.25),steel=stageMat(0x59636c,.35,.7),glow=stageMat(cfg.accent,.3,.25,cfg.accent);
- stageBox(group,new THREE.BoxGeometry(260,.6,160),base,0,-.35,0);
- for(const z of [-80,80])stageBox(group,new THREE.BoxGeometry(260,20,2),stone,0,9,z);
- for(const x of [-130,130])stageBox(group,new THREE.BoxGeometry(2,20,160),stone,x,9,0);
- for(const z of [-76,76])stageBox(group,new THREE.BoxGeometry(254,.22,.5),trim,0,.05,z);
- for(let x=-120;x<=120;x+=20)for(let z=-70;z<=70;z+=20)stageBox(group,new THREE.BoxGeometry(.025,.015,.025),trim,x,.02,z);
+ // HUGE FACTION WORLD EXPANSION: each of the 11 faction stages gets its own
+ // broad, separately bounded world footprint; all existing themed boss-room
+ // features remain centered and intact inside the expanded territory.
+ stageBox(group,new THREE.BoxGeometry(760,.6,520),base,0,-.35,0);
+ for(const z of [-260,260])stageBox(group,new THREE.BoxGeometry(760,24,3),stone,0,11,z);
+ for(const x of [-380,380])stageBox(group,new THREE.BoxGeometry(3,24,520),stone,x,11,0);
+ for(const z of [-254,254])stageBox(group,new THREE.BoxGeometry(748,.22,.6),trim,0,.05,z);
+ for(let x=-360;x<=360;x+=40)for(let z=-240;z<=240;z+=40)stageBox(group,new THREE.BoxGeometry(.025,.015,.025),trim,x,.02,z);
  const prop=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=stageBox(group,geo,mat,x,y,z);m.rotation.set(rx,ry,rz);return m};
  const light=new THREE.PointLight(cfg.accent,3.4,90);light.position.set(0,12,-8);group.add(light);
  if(cfg.theme==="kitchen"){
@@ -404,6 +407,47 @@ function buildBossStage(cfg){
  else if(cfg.theme==="kitchen"){for(const x of [-110,110]){prop(new THREE.BoxGeometry(18,16,18),steel,x,8,0);prop(new THREE.BoxGeometry(14,3,1),glow,x,8,9.2);}}
  else if(cfg.theme==="alien"){for(const x of [-110,110]){prop(new THREE.CylinderGeometry(7,10,22,8),steel,x,11,0);prop(new THREE.TorusGeometry(8,.8,8,18),glow,x,18,0);}}
  else {districtBuilding(-10,-62,34,18,18,stone,trim);districtBuilding(10,62,34,18,18,stone,trim);}
+ // HUGE WORLD: expand each faction into a multi-neighborhood territory with
+ // main avenues, side streets, plazas, residential blocks, workshops, guard
+ // posts, market halls, storage buildings, towers and faction-specific detail.
+ const cityRoad=stageMat(0x252b31,.86),roadMark=stageMat(0xd6cba0,.5),districtRoof=stageMat(cfg.accent,.4,.25,cfg.accent);
+ for(const z of [-190,-120,-50,50,120,190]){prop(new THREE.BoxGeometry(720,.12,18),cityRoad,0,.025,z);for(let x=-340;x<=340;x+=34)prop(new THREE.BoxGeometry(8,.035,.22),roadMark,x,.11,z);}
+ for(const x of [-270,-180,-90,90,180,270]){prop(new THREE.BoxGeometry(18,.12,480),cityRoad,x,.025,0);for(let z=-220;z<=220;z+=34)prop(new THREE.BoxGeometry(.22,.035,8),roadMark,x,.11,z);}
+ const megaBlock=(x,z,kind,index)=>{
+  const w=kind==="hall"?38:kind==="tower"?24:kind==="work"?32:26;
+  const d=kind==="hall"?30:kind==="tower"?24:kind==="work"?26:22;
+  const h=kind==="tower"?32+(index%4)*7:kind==="hall"?18:kind==="work"?16:12+(index%3)*3;
+  const mat=kind==="work"?steel:kind==="tower"?dark:stone;
+  districtBuilding(x,z,w,d,h,mat,districtRoof);
+  prop(new THREE.BoxGeometry(w*.72,1.2,.25),glow,x,h*.58,z+d/2+.2);
+  prop(new THREE.BoxGeometry(3,5,.35),dark,x,h*.22,z+d/2+.25);
+  if(kind==="work"){prop(new THREE.CylinderGeometry(2.2,3.1,14,10),dark,x+w*.28,h+7,z-d*.22);prop(new THREE.CylinderGeometry(1.5,2,10,10),glow,x+w*.28,h+12,z-d*.22);}
+  if(kind==="tower")for(const side of [-1,1])prop(new THREE.BoxGeometry(2,7,2),trim,x+side*w*.35,h+3,z);
+ };
+ let megaIndex=0;
+ for(const x of [-320,-240,-160,-80,80,160,240,320])for(const z of [-220,-150,-80,80,150,220]){
+  if(Math.abs(x)<100&&Math.abs(z)<100)continue; // leave central original arena clear
+  const type=(megaIndex%7===0)?"tower":(megaIndex%5===0)?"hall":(megaIndex%3===0)?"work":"home";
+  megaBlock(x,z,type,megaIndex++);
+ }
+ // Four large faction precincts with plazas, watch posts, garages, market stalls
+ // and decorative perimeter details; themed materials inherit this faction's palette.
+ for(const x of [-290,290])for(const z of [-185,185]){
+  prop(new THREE.BoxGeometry(58,1,46),trim,x,.5,z);
+  for(const dx of [-24,24])for(const dz of [-18,18]){
+   prop(new THREE.BoxGeometry(8,18,8),steel,x+dx,9,z+dz);
+   prop(new THREE.ConeGeometry(6,8,6),districtRoof,x+dx,22,z+dz);
+   const beacon=new THREE.PointLight(cfg.accent,1.35,34);beacon.position.set(x+dx,20,z+dz);group.add(beacon);
+  }
+  for(let k=-2;k<=2;k++){prop(new THREE.BoxGeometry(7,5,6),dark,x+k*10,2.5,z+32);prop(new THREE.BoxGeometry(6,1,.3),glow,x+k*10,4.2,z+35.1);}
+ }
+ // Extra small structures and street furniture add life without moving or deleting
+ // the original boss arena, faction landmarks, houses, workshops or guard lineup.
+ for(let x=-330;x<=330;x+=55)for(const z of [-225,-175,175,225]){
+  prop(new THREE.BoxGeometry(3,.7,3),steel,x,.35,z);
+  prop(new THREE.CylinderGeometry(.28,.42,8,8),dark,x+4,4,z);
+  prop(new THREE.SphereGeometry(.8,8,6),glow,x+4,8.3,z);
+ }
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
