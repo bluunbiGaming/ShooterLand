@@ -27,12 +27,12 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
    const arm=mesh(new THREE.CapsuleGeometry(.08,.52,3,6),clothes,.32,1.25,-.05);arm.rotation.z=-1.15;
   }else{mesh(new THREE.CapsuleGeometry(.08,.48,3,6),clothes,.34,1.15,0);mesh(new THREE.CapsuleGeometry(.08,.48,3,6),clothes,-.34,1.15,0);}
   mesh(new THREE.CapsuleGeometry(.11,.48,3,6),boot,-.14,.43,0);mesh(new THREE.CapsuleGeometry(.11,.48,3,6),boot,.14,.43,0);
-  n.userData.ambientNPC=true;group.add(n);return n;
+  n.userData.ambientNPC=true;n.userData.ambientPatrol=(pose===0||pose===2)?2.8:0;group.add(n);return n;
  };
  const bench=(x,z)=>{box(8,.45,1.5,x,1,z,stone);for(const dx of [-3,3])box(.4,1.1,.4,x+dx,.55,z,dark);};
  // Natural clusters and small activity pockets, distributed in the gaps around the
  // existing large landmarks. Keep the central combat arena and faction gate lanes open.
- const spots=[[-440,-310],[-300,-340],[-160,-320],[160,-320],[300,-340],[440,-310],[-450,300],[-300,340],[-160,320],[160,320],[300,340],[450,300],[-520,-80],[520,80]];
+ const spots=[[-440,-310],[-300,-340],[-160,-320],[160,-320],[300,-340],[440,-310],[-450,300],[-300,340],[-160,320],[160,320],[300,340],[450,300],[-520,-80],[520,80],[-560,-250],[560,-250],[-560,250],[560,250],[-360,-120],[360,120],[-80,-470],[80,470]];
  const theme=cfg.theme;
  if(theme==="office"){
   const glass=mat(0x27485b,.25,.62),paving=mat(0x707982,.84),green=mat(0x34563c,.96);
@@ -69,8 +69,20 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  for(let i=0;i<spots.length;i++){const [x,z]=spots[i];box(.5,7,.5,x-14,3.5,z-8,dark);box(3,.35,.35,x-12,6.5,z-8,accent);}
  // Fewer crowd props on phones; geometry uses shared materials and low segment counts.
  group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;
+ // Additional small crowd pairs make settlement pockets read as lived-in at player scale.
+ for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
 }
 
+ // Dense settlement pass: triple ambient crowd/activity dressing while keeping boss lanes clear.
+ for(let i=0;i<spots.length;i++){
+  const [x,z]=spots[i];
+  npc(x-10,z+11,i%4===0?0:2,(i+1)%5);npc(x+11,z+11,i%5===0?3:0,(i+3)%5);npc(x-1,z+14,i%6===0?1:2,(i+4)%5);
+  // Low-cost clutter clusters: crates, barrels, bundles, signs and stones.
+  const clutterMat=i%2?dark:stone,woodMat=mat(0x594331,.94),metalMat=mat(0x4b555d,.65,.35);
+  box(2.2,1.8,2,x-15,.9,z+2,woodMat);box(1.6,1.4,1.6,x-13,2.5,z+2,woodMat);
+  prop(new THREE.CylinderGeometry(.65,.7,1.8,7),metalMat,x+15,.9,z+1);prop(new THREE.SphereGeometry(.8,7,5),clutterMat,x+18,.65,z+4);
+  box(1.2,3.8,.25,x+20,1.9,z-2,accent);
+ }
 // Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
 // One template per category can be reused across every faction map, rather than hand-editing each prop.
 export function createFantasyGraphicsKit(THREE){
@@ -101,4 +113,15 @@ export function createFantasyGraphicsKit(THREE){
   g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return g;
  };
  return {makeTree,makeRock,makeRuinedPillar,makeCrystal};
+}
+
+// Lightweight ambient animation. NPCs stay decorative and never enter combat systems.
+export function updateLivingWorldNPCs(root, elapsed){
+ if(!root||!root.traverse)return;
+ root.traverse(o=>{if(!o.userData||!o.userData.ambientNPC)return;
+  const d=o.userData;if(d.ambientBaseX===undefined){d.ambientBaseX=o.position.x;d.ambientBaseZ=o.position.z;d.ambientPhase=(Math.abs(o.position.x*7+o.position.z*3)%100)/100*Math.PI*2;}
+  const t=elapsed+d.ambientPhase;
+  if(d.ambientPatrol){o.position.x=d.ambientBaseX+Math.sin(t*.22)*d.ambientPatrol;o.position.z=d.ambientBaseZ+Math.cos(t*.18)*d.ambientPatrol*.45;}
+  o.rotation.y+=(Math.sin(t*.7)*.0009);o.position.y=Math.sin(t*1.4)*.035;
+ });
 }
