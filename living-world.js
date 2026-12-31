@@ -2,11 +2,13 @@
 // Inspired by high-fantasy, cinematic realism (moody light, rich materials, layered scenery);
 // original assets and silhouettes only. No boss, combat, gate, or weapon logic is changed.
 export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
- const kit=createFantasyGraphicsKit(THREE);\n const mat=(color,roughness=.82,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.1:0});
+ const kit=createFantasyGraphicsKit(THREE);
+ const mat=(color,roughness=.82,metalness=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.1:0});
  const stone=mat(cfg.wall,.94), accent=mat(cfg.accent,.45,.22,cfg.accent), dark=mat(0x191b20,.92), ground=mat(cfg.floor,.96);
  const prop=(geo,m,x,y,z,rx=0,ry=0,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx,ry,rz);o.castShadow=false;o.receiveShadow=false;group.add(o);return o;};
  const box=(w,h,d,x,y,z,m)=>prop(new THREE.BoxGeometry(w,h,d),m,x,y,z);
- const tree=(x,z,kind=0)=>{const asset=kit.makeTree(themeForTree(kind),kind?1.15:1);asset.position.set(x,0,z);asset.rotation.y=((Math.abs(x+z)%7)/7)*Math.PI*2;group.add(asset);};\n const themeForTree=(kind)=>kind?((cfg.theme==="alien")?"alien":"witch"):"forest";
+ const tree=(x,z,kind=0)=>{const asset=kit.makeTree(themeForTree(kind),kind?1.15:1);asset.position.set(x,0,z);asset.rotation.y=((Math.abs(x+z)%7)/7)*Math.PI*2;group.add(asset);};
+ const themeForTree=(kind)=>kind?((cfg.theme==="alien")?"alien":"witch"):"forest";
  const stall=(x,z,clothColor)=>{box(10,.5,7,x,3,z,stone);for(const dx of [-4.5,4.5])for(const dz of [-3,3])box(.45,5,.45,x+dx,2.5,z+dz,dark);box(11,.35,8,x,5,z,mat(clothColor,.75));box(8,.8,6,x,1.4,z,accent);};
  // A small original low-poly-to-mesh NPC crowd: distinct idle, seated, conversation,
  // work and guard poses. These are ambient set dressing, not combat roster actors.
@@ -38,7 +40,8 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
   for(const x of [-470,-235,235,470])for(const z of [-280,280]){tree(x,z);box(12,.4,8,x,1,z+7,stone);}
   for(const x of [-350,350]){stall(x,0,0x526c80);npc(x+3,4,3,0);npc(x-5,5,2,3);}
  }else if(theme==="forest"||theme==="cave"||theme==="castle"||theme==="witch"){
-  const fire=mat(0xff6b25,.32,.1,0xff4510),wood=mat(0x493329,.92),moss=mat(0x2a4734,.98);\n  const batchRock=kit.makeRock(theme==="witch"?"forest":"stone",1.25);
+  const fire=mat(0xff6b25,.32,.1,0xff4510),wood=mat(0x493329,.92),moss=mat(0x2a4734,.98);
+  const batchRock=kit.makeRock(theme==="witch"?"forest":"stone",1.25);
   for(const [x,z] of spots){if(theme==="forest"||theme==="witch"){tree(x,z,1);tree(x+13,z-7,1);box(18,.25,12,x,.13,z,moss);}else{prop(new THREE.ConeGeometry(13,18,7),stone,x,9,z);box(18,.25,12,x,.13,z,ground);}
    bench(x-5,z+8);npc(x+2,z+2,1,1);npc(x+8,z+2,2,3);prop(new THREE.CylinderGeometry(.8,1.2,.7,8),wood,x-8,.35,z-5);prop(new THREE.SphereGeometry(1.1,8,6),fire,x-8,1.1,z-5);const rock=batchRock.clone();rock.position.set(x+22,0,z-5);rock.scale.setScalar(.75+(spots.indexOf([x,z])%3)*.15);group.add(rock);
    if(theme==="castle"){const pillar=kit.makeRuinedPillar("castle",1.15);pillar.position.set(x+15,0,z+2);group.add(pillar);box(12,5,8,x+15,2.5,z+2,stone);box(14,1,10,x+15,5.2,z+2,accent);npc(x+18,z+6,0,4);}
