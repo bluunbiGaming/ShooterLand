@@ -396,14 +396,20 @@ function updatePersonalReactor(){
 function buildPersonalHQ(){
  const hq=new THREE.Group();hq.name="Personal Reactor Headquarters";
  const mat=(c,r=.7,m=.15,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?.8:0});
- const floorMat=mat(0x253441,.82,.32),wallMat=mat(0x354653,.78,.42),dark=mat(0x101a24,.6,.48),trim=mat(0x3b8499,.35,.62,0x103b4b),glass=mat(0x37758b,.24,.55,0x123b4c),gold=mat(0xa98543,.36,.62,0x49300e);
+ const floorMat=mat(0x253441,.82,.32),wallMat=mat(0x354653,.78,.42),rockMat=mat(0x343b43,.98,.08),ceilingMat=mat(0x202a34,.92,.18),dark=mat(0x101a24,.6,.48),trim=mat(0x3b8499,.35,.62,0x103b4b),glass=mat(0x37758b,.24,.55,0x123b4c),gold=mat(0xa98543,.36,.62,0x49300e);
  const box=(w,h,d,x,y,z,m,parent=hq)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o;};
  box(220,.8,220,0,-.55,0,floorMat);
  for(let x=-100;x<=100;x+=20)box(.045,.025,210,x,-.12,0,trim);
  for(let z=-100;z<=100;z+=20)box(210,.025,.045,0,-.11,z,trim);
  for(const x of [-108,108]){box(4,22,220,x,11,0,wallMat);for(const z of [-85,-45,0,45,85])box(5,1.2,7,x,2,z,gold);}
  for(const z of [-108,108]){box(220,22,4,0,11,z,wallMat);for(const x of [-85,-45,0,45,85])box(7,1.2,5,x,2,z,gold);}
- for(const x of [-88,88])for(const z of [-88,88]){box(5,28,5,x,14,z,dark);box(6,.8,6,x,27,z,gold);}
+ for(const x of [-88,88])for(const z of [-88,88]){box(5,22,5,x,11,z,rockMat);box(6,.8,6,x,21.5,z,gold);}
+  // Underground roof: a continuous stone ceiling seals the HQ from the sky.
+  box(220,4,220,0,24,0,rockMat);
+  box(212,.45,212,0,21.85,0,ceilingMat);
+  for(const x of [-90,-45,0,45,90])box(2,1.1,212,x,21.1,0,wallMat);
+  for(const z of [-90,-45,0,45,90])box(212,1.1,2,0,21.1,z,wallMat);
+  for(const x of [-72,72])for(const z of [-72,72]){const lamp=new THREE.Mesh(new THREE.BoxGeometry(8,.35,8),mat(0x7bd8ed,.3,.3,0x287b91));lamp.position.set(x,21.45,z);hq.add(lamp);const glow=new THREE.PointLight(0x67c9ed,1.1,34);glow.position.set(x,18.5,z);hq.add(glow);}
  const dais=new THREE.Mesh(new THREE.CylinderGeometry(22,25,2.2,48),dark);dais.position.y=.65;hq.add(dais);
  const daisTrim=new THREE.Mesh(new THREE.TorusGeometry(22,.55,12,72),gold);daisTrim.rotation.x=Math.PI/2;daisTrim.position.y=1.8;hq.add(daisTrim);
  reactorRing=new THREE.Mesh(new THREE.TorusGeometry(13,.42,12,64),mat(reactorColors[0],.24,.6,reactorColors[0]));reactorRing.rotation.x=Math.PI/2;reactorRing.position.y=8;hq.add(reactorRing);
@@ -774,7 +780,7 @@ function teleportToStage(index){
  activeStage=index;
  // Metro City is neutral: never construct faction rosters there.
  if(isRange||isEnemyTest||index>=0)buildEnemyRosterModels();
- arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=i===index);if(metroCityGroup)metroCityGroup.visible=isMetroCity;if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
+ arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest&&!isPersonalHQ;stageGroups.forEach((g,i)=>g.visible=i===index);if(metroCityGroup)metroCityGroup.visible=isMetroCity;if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isEnemyTest&&index>=0&&i===bossStages[index].roster));if(index>=0&&!isRange&&!isEnemyTest&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange||isEnemyTest){group.forEach(e=>e.position.copy(e.userData.homePos));}});
  stageHalfX=isRange||isEnemyTest?145:(isMetroCity?520:isPersonalHQ?110:1140);stageHalfZ=isRange||isEnemyTest?135:(isMetroCity?520:isPersonalHQ?110:780);player.position.set(0,0,isRange||isEnemyTest?0:(isMetroCity?42:isPersonalHQ?70:34));player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isPersonalHQ){hint.textContent="REPOSITORY: ShooterLand · PERSONAL REACTOR HEADQUARTERS";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else if(isMetroCity){hint.textContent="REPOSITORY: ShooterLand · METRO CITY · NEUTRAL COMMERCIAL HUB";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;const hqPanel=document.querySelector('#hqPanel');if(hqPanel)hqPanel.hidden=!isPersonalHQ;updatePersonalReactor();
