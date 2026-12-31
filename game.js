@@ -448,6 +448,56 @@ function buildBossStage(cfg){
   prop(new THREE.CylinderGeometry(.28,.42,8,8),dark,x+4,4,z);
   prop(new THREE.SphereGeometry(.8,8,6),glow,x+4,8.3,z);
  }
+ // FACTION-UNIQUE WORLD PASS: each map gets its own faction-colored hideout compound,
+ // pre-boss staging courtyard, guarded approach corridor and dedicated boss-fight chamber.
+ // These are generated inside this cfg's isolated stage group; no other map is touched.
+ const factionHideoutMat=stageMat(cfg.wall,.82,.2),factionTrim=stageMat(cfg.accent,.34,.55,cfg.accent);
+ const room=(x,z,w,d,h,roofMat=factionHideoutMat)=>{
+  prop(new THREE.BoxGeometry(w,h,.8),factionHideoutMat,x,h/2,z-d/2);
+  prop(new THREE.BoxGeometry(w,h,.8),factionHideoutMat,x,h/2,z+d/2);
+  prop(new THREE.BoxGeometry(.8,h,d),factionHideoutMat,x-w/2,h/2,z);
+  prop(new THREE.BoxGeometry(.8,h,d),factionHideoutMat,x+w/2,h/2,z);
+  prop(new THREE.BoxGeometry(w+1,.8,d+1),roofMat,x,h+.4,z);
+  prop(new THREE.BoxGeometry(w*.28, h*.62,.18),dark,x,h*.31,z+d/2+.12);
+  for(let q=-w/2+5;q<w/2-3;q+=8)prop(new THREE.BoxGeometry(2,2,.2),glow,x+q,h*.65,z+d/2+.15);
+ };
+ // Hideout / command base with barracks, supply rooms, armory, watch towers and courtyard.
+ room(285,-25,76,58,18,factionTrim);room(230,-25,34,42,13);room(340,-25,34,42,13);
+ for(const x of [245,325])for(const z of [-58,8]){
+  prop(new THREE.BoxGeometry(10,24,10),steel,x,12,z);
+  prop(new THREE.ConeGeometry(8,9,6),factionTrim,x,28,z);
+  const guardLight=new THREE.PointLight(cfg.accent,1.4,30);guardLight.position.set(x,22,z);group.add(guardLight);
+ }
+ for(let x=250;x<=320;x+=14){prop(new THREE.BoxGeometry(9,5,7),dark,x,2.5,-25);prop(new THREE.BoxGeometry(8,1,.25),glow,x,4.2,-21.4);}
+ // Pre-boss fight staging ground: broad approach lane, cover barricades and rally platforms.
+ prop(new THREE.BoxGeometry(130,.18,76),cityRoad,0,.04,-155);
+ for(const x of [-52,-26,26,52])for(const z of [-180,-130]){
+  prop(new THREE.BoxGeometry(12,5,5),steel,x,2.5,z);
+  prop(new THREE.BoxGeometry(10,.7,.3),factionTrim,x,4.5,z+2.7);
+ }
+ for(const x of [-60,60]){prop(new THREE.BoxGeometry(18,12,18),stone,x,6,-155);prop(new THREE.BoxGeometry(20,1,20),factionTrim,x,12.5,-155);}
+ // Dedicated boss-fight chamber / arena at the far north, with heavy gate, grand pillars,
+ // raised boss dais, spectator/guard balconies and faction emblem lights.
+ prop(new THREE.BoxGeometry(150,.3,96),base,0,.05,155);
+ room(0,178,118,58,28,factionTrim);
+ prop(new THREE.BoxGeometry(28,2,22),factionTrim,0,1,178);
+ prop(new THREE.CylinderGeometry(12,14,3,16),steel,0,2.5,178);
+ prop(new THREE.CylinderGeometry(9,10,2,16),glow,0,4.5,178);
+ for(const x of [-48,-24,24,48])for(const z of [151,205]){
+  prop(new THREE.BoxGeometry(7,25,7),steel,x,12.5,z);
+  prop(new THREE.BoxGeometry(9,2,9),factionTrim,x,26,z);
+ }
+ for(const x of [-35,35]){prop(new THREE.BoxGeometry(8,18,4),dark,x,9,148);prop(new THREE.BoxGeometry(6,2,.3),glow,x,16,145.8);}
+ // Theme-specific signature hideout landmark, ensuring the compound reads as this faction's own.
+ if(cfg.theme==="castle"){prop(new THREE.BoxGeometry(30,38,24),stone,285,19,-25);prop(new THREE.ConeGeometry(18,18,6),factionTrim,285,47,-25);}
+ else if(cfg.theme==="alien"){prop(new THREE.CylinderGeometry(12,16,34,10),steel,285,17,-25);prop(new THREE.TorusGeometry(14,1.4,8,20),glow,285,28,-25);}
+ else if(cfg.theme==="forest"||cfg.theme==="witch"){prop(new THREE.CylinderGeometry(5,8,28,8),dark,285,14,-25);prop(new THREE.ConeGeometry(18,26,7),factionTrim,285,40,-25);}
+ else if(cfg.theme==="cave"||cfg.theme==="roach"){prop(new THREE.ConeGeometry(20,36,7),stone,285,18,-25);prop(new THREE.ConeGeometry(9,18,7),glow,285,24,-25);}
+ else if(cfg.theme==="kitchen"){prop(new THREE.BoxGeometry(32,20,28),steel,285,10,-25);prop(new THREE.CylinderGeometry(4,5,18,10),dark,297,29,-25);prop(new THREE.CylinderGeometry(3,4,14,10),glow,297,35,-25);}
+ else if(cfg.theme==="studio"){prop(new THREE.BoxGeometry(34,22,28),dark,285,11,-25);prop(new THREE.BoxGeometry(28,2,22),factionTrim,285,23,-25);for(const x of [273,297])prop(new THREE.CylinderGeometry(3,3,16,12),steel,x,31,-25);}
+ else if(cfg.theme==="office"){prop(new THREE.BoxGeometry(30,42,26),steel,285,21,-25);for(let y=8;y<=34;y+=8)prop(new THREE.BoxGeometry(24,1,.25),glow,285,y,-11.8);}
+ else if(cfg.theme==="urbanBlue"||cfg.theme==="urbanRed"){prop(new THREE.BoxGeometry(38,24,28),stone,285,12,-25);prop(new THREE.BoxGeometry(34,3,.25),glow,285,18,-10.8);}
+ else {prop(new THREE.BoxGeometry(30,24,26),stone,285,12,-25);prop(new THREE.BoxGeometry(26,3,.25),glow,285,18,-11.8);}
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
