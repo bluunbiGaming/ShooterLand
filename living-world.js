@@ -32,7 +32,7 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  const bench=(x,z)=>{box(8,.45,1.5,x,1,z,stone);for(const dx of [-3,3])box(.4,1.1,.4,x+dx,.55,z,dark);};
  // Natural clusters and small activity pockets, distributed in the gaps around the
  // existing large landmarks. Keep the central combat arena and faction gate lanes open.
- const spots=[[-440,-310],[-300,-340],[-160,-320],[160,-320],[300,-340],[440,-310],[-450,300],[-300,340],[-160,320],[160,320],[300,340],[450,300],[-520,-80],[520,80]];
+ const spots=[[-440,-310],[-300,-340],[-160,-320],[160,-320],[300,-340],[440,-310],[-450,300],[-300,340],[-160,320],[160,320],[300,340],[450,300],[-520,-80],[520,80],[-560,-250],[560,-250],[-560,250],[560,250],[-360,-120],[360,120],[-80,-470],[80,470]];
  const theme=cfg.theme;
  if(theme==="office"){
   const glass=mat(0x27485b,.25,.62),paving=mat(0x707982,.84),green=mat(0x34563c,.96);
@@ -68,7 +68,7 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  // Sparse atmospheric accents: banners, lanterns and small signposts.
  for(let i=0;i<spots.length;i++){const [x,z]=spots[i];box(.5,7,.5,x-14,3.5,z-8,dark);box(3,.35,.35,x-12,6.5,z-8,accent);}
  // Fewer crowd props on phones; geometry uses shared materials and low segment counts.
- group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;
+ group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;\n // Additional small crowd pairs make settlement pockets read as lived-in at player scale.\n for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
 }
 
 // Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
