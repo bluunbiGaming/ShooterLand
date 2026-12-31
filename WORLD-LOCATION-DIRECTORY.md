@@ -12,7 +12,7 @@ Date: 2026-12-25
 - Future world edits must preserve this zone and its access route. Keep a known-good fallback spawn/access path to it.
 
 ## Connected World Regions
-These regions are planned as one continuous explorable world. Names and sublocation IDs are stable references; terrain/buildings can evolve without renaming IDs.
+These regions are the intended connected-world layout. Current implementation status: Metro City is a separate neutral hub stage, while the 11 boss arenas remain separate destinations. Continuous roads/terrain connections from Metro City into every boss region are future work. Names and sublocation IDs are stable references; terrain/buildings can evolve without renaming IDs.
 
 ### 01 — Metro City (City Biome)
 - 01A — Downtown Streets
