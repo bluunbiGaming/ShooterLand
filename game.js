@@ -336,7 +336,7 @@ enemySpawnerPart(new THREE.BoxGeometry(8,.35,5),enemySpawnerGlow,0,.2,0);enemySp
 // Main Map connected-world and Faction World systems removed; faction test maps remain.
 
 
-const stageGroups=[];
+const stageGroups=Array(bossStages.length).fill(null);
 const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:emissive?0.65:0});
 function stageBox(group,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
 
@@ -736,7 +736,7 @@ function buildBossStage(cfg){
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
-bossStages.forEach(cfg=>stageGroups.push(buildBossStage(cfg)));
+function ensureBossStage(index){if(index<0||index>=bossStages.length)return null;if(!stageGroups[index])stageGroups[index]=buildBossStage(bossStages[index]);return stageGroups[index];}
 let activeStage=-3,stageHalfX=5.5,stageHalfZ=4.5,warmupActive=true,warmupStartedAt=0,groundLockUntil=0;
 const COMPANION_UNLOCK_SAVE="shooterland_boss_companion_unlocks_v1";
 let unlockedBossCompanions=new Set();try{unlockedBossCompanions=new Set(JSON.parse(localStorage.getItem(COMPANION_UNLOCK_SAVE)||"[]"));}catch(e){unlockedBossCompanions=new Set();}
@@ -775,12 +775,12 @@ function teleportToStage(index){
  if(warmupActive)return;
  warmupRoom.visible=false;
  const isRange=index===-1,isEnemyTest=index===-4,isMetroCity=index===-5,isPersonalHQ=index===-6;
- if(isMetroCity)ensureMetroCity();if(isPersonalHQ)ensurePersonalHQ();
+ if(isMetroCity)ensureMetroCity();if(isPersonalHQ)ensurePersonalHQ();if(index>=0)ensureBossStage(index);
 
  activeStage=index;
  // Metro City is neutral: never construct faction rosters there.
  if(isEnemyTest||index>=0)buildEnemyRosterModels();
- arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest&&!isPersonalHQ;stageGroups.forEach((g,i)=>g.visible=i===index);if(metroCityGroup)metroCityGroup.visible=isMetroCity;if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=(isRange&&m.userData.stationId!=="enemySpawner")||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
+ arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest&&!isPersonalHQ;stageGroups.forEach((g,i)=>{if(g)g.visible=i===index;});if(metroCityGroup)metroCityGroup.visible=isMetroCity;if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=(isRange&&m.userData.stationId!=="enemySpawner")||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=index>=0&&e.userData.rosterIndex===factionRoster));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=!isEnemyTest&&index>=0&&i===bossStages[index].roster);if(index>=0&&!isRange&&!isEnemyTest&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange||isEnemyTest){group.forEach(e=>e.position.copy(e.userData.homePos));}});
  stageHalfX=isRange||isEnemyTest?145:(isMetroCity?520:isPersonalHQ?110:1140);stageHalfZ=isRange||isEnemyTest?135:(isMetroCity?520:isPersonalHQ?110:780);player.position.set(0,0,isRange||isEnemyTest?0:(isMetroCity?42:isPersonalHQ?70:34));player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isPersonalHQ){hint.textContent="REPOSITORY: ShooterLand · PERSONAL REACTOR HEADQUARTERS";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else if(isMetroCity){hint.textContent="REPOSITORY: ShooterLand · METRO CITY · NEUTRAL COMMERCIAL HUB";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;const hqPanel=document.querySelector('#hqPanel');if(hqPanel)hqPanel.hidden=!isPersonalHQ;updatePersonalReactor();
@@ -788,7 +788,7 @@ function teleportToStage(index){
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="mapReturn" data-stage="-6">MY PERSONAL REACTOR HQ</button><button class="mapReturn" data-stage="-5">METRO CITY · CITY HUB</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button><button class="bossMapButton" data-stage="-4">ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 /* Lazy Master Map load UI: let Safari paint the loading state before constructing the large world. */
 document.querySelector('#reactorUpgrade')?.addEventListener('click',upgradePersonalReactor);document.querySelector('#hqClose')?.addEventListener('click',()=>{const p=document.querySelector('#hqPanel');if(p)p.hidden=true;});
-phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-6){teleportToStage(-6);return;}if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;arenaBase.visible=false;skyGroup.visible=false;if(metroCityGroup)metroCityGroup.visible=false;if(personalHQGroup)personalHQGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;const hqPanel=document.querySelector("#hqPanel");if(hqPanel)hqPanel.hidden=true;return;}teleportToStage(index);});
+phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-6){teleportToStage(-6);return;}if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;arenaBase.visible=false;skyGroup.visible=false;if(metroCityGroup)metroCityGroup.visible=false;if(personalHQGroup)personalHQGroup.visible=false;stageGroups.forEach(g=>{if(g)g.visible=false;});machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;const hqPanel=document.querySelector("#hqPanel");if(hqPanel)hqPanel.hidden=true;return;}teleportToStage(index);});
 /* Master Map uses the shared grounded controller; temporary creative flight controls removed. */
 
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -1473,7 +1473,7 @@ yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
 stageHalfX=58;stageHalfZ=58; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
 camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);
 arenaBase.visible=false;skyGroup.visible=false;
-stageGroups.forEach(g=>g.visible=false);
+stageGroups.forEach(g=>{if(g)g.visible=false;});
 machineObjects.forEach(m=>m.visible=false);
 rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
 armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
