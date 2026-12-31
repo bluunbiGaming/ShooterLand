@@ -67,3 +67,35 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  // Fewer crowd props on phones; geometry uses shared materials and low segment counts.
  group.userData.livingWorldNPCCount=(group.userData.livingWorldNPCCount||0)+spots.length*2;
 }
+
+// Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
+// One template per category can be reused across every faction map, rather than hand-editing each prop.
+export function createFantasyGraphicsKit(THREE){
+ const materialCache=new Map();
+ const material=(key,color,roughness=.8,metalness=.08)=>{if(!materialCache.has(key))materialCache.set(key,new THREE.MeshStandardMaterial({color,roughness,metalness}));return materialCache.get(key);};
+ const makeTree=(theme="forest",scale=1)=>{
+  const g=new THREE.Group(),bark=material("bark-"+theme,theme==="alien"?0x34464a:0x49382b,.94),leaf=material("leaf-"+theme,theme==="witch"?0x1e3027:theme==="alien"?0x28616a:0x31533a,.9);
+  const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.42*scale,.78*scale,5.8*scale,8),bark);trunk.position.y=2.9*scale;g.add(trunk);
+  for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry((2.5-i*.38)*scale,1),leaf);crown.position.set((i%2-.5)*.45*scale,(5.2+i*1.5)*scale,(i%3-1)*.28*scale);crown.scale.set(1.05,.9,1.05);g.add(crown);}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return g;
+ };
+ const makeRock=(theme="stone",scale=1)=>{
+  const color=theme==="lava"?0x39231e:theme==="alien"?0x2a5964:theme==="forest"?0x4b5144:0x55545a;
+  const g=new THREE.Group(),m=material("rock-"+theme,color,.96,.04);
+  for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.IcosahedronGeometry((1.2+i*.38)*scale,1),m);r.position.set((i-1)*.72*scale,.45*scale+(i%2)*.25*scale,(i%2-.5)*.7*scale);r.rotation.set(i*.3,i*.6,i*.18);r.scale.set(1.15,.78,1);g.add(r);}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return g;
+ };
+ const makeRuinedPillar=(theme="castle",scale=1)=>{
+  const g=new THREE.Group(),m=material("pillar-"+theme,theme==="witch"?0x494451:0x68615a,.95);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.9*scale,1.15*scale,.5*scale,8),m);base.position.y=.25*scale;g.add(base);
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(.55*scale,.75*scale,3.8*scale,7),m);shaft.position.y=2.35*scale;g.add(shaft);
+  const broken=new THREE.Mesh(new THREE.ConeGeometry(.7*scale,1.2*scale,6),m);broken.position.set(.18*scale,4.45*scale,0);broken.rotation.z=.18;g.add(broken);
+  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return g;
+ };
+ const makeCrystal=(theme="alien",scale=1)=>{
+  const g=new THREE.Group(),c=theme==="alien"?0x38a7bd:theme==="witch"?0x7a477e:0x5b7788,m=material("crystal-"+theme,c,.24,.42);
+  for(let i=0;i<3;i++){const crystal=new THREE.Mesh(new THREE.OctahedronGeometry((1.2+i*.38)*scale,1),m);crystal.position.set((i-1)*.72*scale,(1.4+i*.55)*scale,(i%2-.5)*.6*scale);crystal.scale.set(.7,1.65,.7);crystal.rotation.z=(i-1)*.14;g.add(crystal);}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});return g;
+ };
+ return {makeTree,makeRock,makeRuinedPillar,makeCrystal};
+}
