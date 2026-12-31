@@ -1,6 +1,8 @@
-# ShooterLand
+# BLUUNBI
 
-ShooterLand is a browser-based 3D shooter project built around mobile-friendly combat controls, weapon testing, enemy encounters, and a connected game world. The project includes both a protected developer test area and the wider Master Map.
+BLUUNBI is the game brand. This repository remains named `ShooterLand` for repository and deployment continuity; the player-facing game branding is BLUUNBI.
+
+BLUUNBI is a browser-based 3D shooter project built around mobile-friendly combat controls, weapon testing, enemy encounters, and a connected game world. The project includes both a protected developer test area and the wider Master Map.
 
 ## Main game areas
 
