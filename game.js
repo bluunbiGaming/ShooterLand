@@ -596,6 +596,37 @@ function buildBossStage(cfg){
  }else{ // General fallback is a bespoke faction fortress/settlement, never a blank common arena.
   for(const x of [-300,-200,200,300]){prop(new THREE.BoxGeometry(48,24,42),biomeRock,x,12,190);prop(new THREE.BoxGeometry(42,3,36),biomeGlow,x,25,190);prop(new THREE.BoxGeometry(12,18,3),dark,x,9,168);}
  }
+ // FACTION COMBAT PROGRESSION TERRITORIES:
+ // Each district is laid out as a connected route: Minion Land -> General Land
+ // -> Pre-Boss Land -> Boss Land. The faction theme/accent carries through each gate.
+ const territoryRoad=stageMat(0x303944,.8),territoryGate=stageMat(cfg.wall,.65,.25),territoryAccent=stageMat(cfg.accent,.25,.5,cfg.accent);
+ for(const z of [-560,-260,80,390,650])prop(new THREE.BoxGeometry(1900,.22,22),territoryRoad,0,.12,z);
+ const territorySign=(label,z)=>{
+  const cv=document.createElement("canvas");cv.width=1024;cv.height=192;const cx=cv.getContext("2d");
+  cx.fillStyle="#07111ef2";cx.fillRect(0,0,1024,192);cx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");cx.lineWidth=12;cx.strokeRect(8,8,1008,176);
+  cx.fillStyle="#ffffff";cx.font="900 66px Arial";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(label,512,96);
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(78,14),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
+  board.position.set(0,34,z);group.add(board);
+  prop(new THREE.BoxGeometry(5,28,5),territoryGate,-42,14,z);
+  prop(new THREE.BoxGeometry(5,28,5),territoryGate,42,14,z);
+  prop(new THREE.BoxGeometry(92,5,8),territoryAccent,0,29,z);
+  for(const x of [-42,42]){prop(new THREE.BoxGeometry(10,3,10),territoryAccent,x,31,z);prop(new THREE.ConeGeometry(7,10,6),territoryGate,x,37,z);}
+ };
+ territorySign("MINION LANDS • ENEMY SETTLEMENTS",-500);
+ territorySign("GENERAL LANDS • FORTIFIED COMMAND",-190);
+ territorySign("PRE-BOSS LANDS • ELITE GUARD",-20+260);
+ territorySign("BOSS LANDS • FINAL FORTRESS",560);
+ // Side lanes, themed checkpoints, and faction-colored route beacons lead players
+ // deeper through the expanded district rather than dropping them at the boss.
+ for(const z of [-500,-190,240,560])for(const x of [-760,-520,520,760]){
+  prop(new THREE.BoxGeometry(12,34,12),territoryGate,x,17,z);
+  prop(new THREE.SphereGeometry(8,10,8),territoryAccent,x,38,z);
+ }
+ for(const z of [-420,-80,330,650])for(const x of [-900,900]){
+  prop(new THREE.BoxGeometry(24,52,24),biomeRock,x,26,z);
+  prop(new THREE.ConeGeometry(18,22,6),territoryAccent,x,63,z);
+ }
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
