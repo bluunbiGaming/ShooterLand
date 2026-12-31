@@ -1,6 +1,6 @@
 # ShooterLand
 
-ShooterLand is a browser-based 3D shooter project built around mobile-friendly combat controls, weapon testing, enemy encounters, and a connected game world. The project includes both a protected developer test area and the wider Master Map.
+ShooterLand is a browser-based 3D shooter project built around mobile-friendly combat controls, weapon testing, enemy encounters, a neutral city hub, and separate faction boss arenas. The project also includes a protected developer test area.
 
 ## Main game areas
 
