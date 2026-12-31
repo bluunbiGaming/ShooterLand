@@ -7,8 +7,8 @@ ShooterLand is a browser-based 3D shooter project built around mobile-friendly c
 - **DEV-00 — Shooter's Training Grounds:** a separate, protected space for shooting, weapon, movement, and combat testing. Keep this area and its access route available as a reliable developer test and recovery point.
 - **Metro City:** a neutral commercial hub with a central plaza, connected roads, downtown towers, apartment blocks, industrial backstreets, parked cars, and visual storefronts for weapons, gear, upgrades, and supplies. It has no faction boss or guard roster. Shop transaction systems and building-interior gameplay remain future work.
 - **Boss areas and encounters:** 11 separate boss-themed arenas and their distinct enemy groups. Preserve their identities and content.
-- **Boss areas and encounters:** boss arenas and their themed enemy groups are part of the game's encounter structure. Preserve their distinct identities and locations when making world changes.
-- **Phone map travel:** the in-game phone provides access to the connected Master Map and boss arenas while keeping the developer test grounds separate.
+- **Boss areas and encounters:** preserve the 11 distinct boss arenas and their themed enemy groups when making world changes.
+- **Phone map travel:** the in-game phone provides access to Metro City, the protected Shooting Test Grounds, the Enemy Test Room, and the 11 boss arenas.
 
 See [WORLD-LOCATION-DIRECTORY.md](WORLD-LOCATION-DIRECTORY.md) for the location IDs, region names, protected-zone rules, and the distinction between the current visual world pass and work that still needs implementation.
 
