@@ -102,3 +102,14 @@ export function createFantasyGraphicsKit(THREE){
  };
  return {makeTree,makeRock,makeRuinedPillar,makeCrystal};
 }
+
+// Lightweight ambient animation. NPCs stay decorative and never enter combat systems.
+export function updateLivingWorldNPCs(root, elapsed){
+ if(!root||!root.traverse)return;
+ root.traverse(o=>{if(!o.userData||!o.userData.ambientNPC)return;
+  const d=o.userData;if(d.ambientBaseX===undefined){d.ambientBaseX=o.position.x;d.ambientBaseZ=o.position.z;d.ambientPhase=(Math.abs(o.position.x*7+o.position.z*3)%100)/100*Math.PI*2;}
+  const t=elapsed+d.ambientPhase;
+  if(d.ambientPatrol){o.position.x=d.ambientBaseX+Math.sin(t*.22)*d.ambientPatrol;o.position.z=d.ambientBaseZ+Math.cos(t*.18)*d.ambientPatrol*.45;}
+  o.rotation.y+=(Math.sin(t*.7)*.0009);o.position.y=Math.sin(t*1.4)*.035;
+ });
+}
