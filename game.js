@@ -448,7 +448,7 @@ function buildBossStage(cfg){
   prop(new THREE.BoxGeometry(46,1,38),trim,x,.5,z);
   for(const dx of [-18,18])for(const dz of [-14,14]){
    prop(new THREE.BoxGeometry(7,20,7),steel,x+dx,10,z+dz);
-   prop(new THREE.ConeGeometry(5,7,6),districtRoof,x+dx,23,z+dz);
+   prop(new THREE.ConeGeometry(5,7,6),trim,x+dx,23,z+dz);
   }
  }
  // HUGE WORLD: expand each faction into a multi-neighborhood territory with
