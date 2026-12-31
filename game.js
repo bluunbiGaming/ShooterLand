@@ -1152,10 +1152,10 @@ function shoot(){const d=weaponDefs[weaponIndex],now=performance.now();if(reload
 const bluunbiTester1={name:"BLUUNBI TESTER 1",enabled:false,target:null,strafeSign:1,nextStrafeAt:0,lastDecisionAt:0,kills:0};
 const testerPanel=document.createElement("div");
 testerPanel.id="bluunbiTester1Panel";
-testerPanel.innerHTML='<div class="bt1-name">BLUUNBI TESTER 1</div><div class="bt1-state" id="bt1State">PLAYER BOT · OFF</div><button id="bt1Toggle" type="button">START BOT</button><div class="bt1-target" id="bt1Target">Waiting for command</div>';
+testerPanel.innerHTML='<button id="bt1Min" type="button" aria-label="Collapse bot controls">−</button><div class="bt1-name">BLUUNBI TESTER 1</div><div class="bt1-state" id="bt1State">PLAYER BOT · OFF</div><button id="bt1Toggle" type="button">START BOT</button><div class="bt1-target" id="bt1Target">Waiting for command</div>';
 document.body.appendChild(testerPanel);
 const testerStyle=document.createElement("style");
-testerStyle.textContent='#bluunbiTester1Panel{position:fixed;z-index:120;top:12px;right:12px;width:174px;padding:10px;border:1px solid #55d9ff;border-radius:12px;background:rgba(4,16,27,.94);color:#e9f8ff;font:11px Arial,sans-serif;box-shadow:0 5px 22px #0009;pointer-events:auto}#bluunbiTester1Panel .bt1-name{font-weight:900;letter-spacing:1px;color:#79e7ff;font-size:12px}#bluunbiTester1Panel .bt1-state{margin:5px 0;color:#a9c7d8;font-size:10px}#bluunbiTester1Panel button{width:100%;border:1px solid #71e4ff;border-radius:7px;padding:8px;background:#12506a;color:white;font-weight:900;font-size:11px}#bluunbiTester1Panel .bt1-target{margin-top:6px;color:#c4d9e5;font-size:10px;min-height:12px}';
+testerStyle.textContent='#bluunbiTester1Panel{position:fixed;z-index:120;top:12px;right:12px;width:174px;padding:10px;border:1px solid #55d9ff;border-radius:12px;background:rgba(4,16,27,.94);color:#e9f8ff;font:11px Arial,sans-serif;box-shadow:0 5px 22px #0009;pointer-events:auto}#bluunbiTester1Panel .bt1-name{font-weight:900;letter-spacing:1px;color:#79e7ff;font-size:12px}#bluunbiTester1Panel .bt1-state{margin:5px 0;color:#a9c7d8;font-size:10px}#bluunbiTester1Panel button{width:100%;border:1px solid #71e4ff;border-radius:7px;padding:8px;background:#12506a;color:white;font-weight:900;font-size:11px}#bluunbiTester1Panel .bt1-target{margin-top:6px;color:#c4d9e5;font-size:10px;min-height:12px}#bluunbiTester1Panel #bt1Min{position:absolute;right:5px;top:5px;width:24px;height:22px;padding:0;font-size:16px;line-height:16px}#bluunbiTester1Panel.compact{width:38px;height:30px;padding:3px;border-radius:9px}#bluunbiTester1Panel.compact .bt1-name,#bluunbiTester1Panel.compact .bt1-state,#bluunbiTester1Panel.compact #bt1Toggle,#bluunbiTester1Panel.compact .bt1-target{display:none}#bluunbiTester1Panel.compact #bt1Min{position:static;width:30px;height:22px}';
 document.head.appendChild(testerStyle);
 function setBluunbiTester1(active){
  bluunbiTester1.enabled=!!active;
@@ -1165,6 +1165,7 @@ function setBluunbiTester1(active){
  document.querySelector("#bt1Target").textContent=active?"Scanning for enemies…":"Waiting for command";
 }
 document.querySelector("#bt1Toggle").addEventListener("click",()=>setBluunbiTester1(!bluunbiTester1.enabled));
+document.querySelector("#bt1Min").addEventListener("click",()=>{const compact=testerPanel.classList.toggle("compact");document.querySelector("#bt1Min").textContent=compact?"BOT":"−";document.querySelector("#bt1Min").setAttribute("aria-label",compact?"Expand bot controls":"Collapse bot controls");});
 window.bluunbiTester1=bluunbiTester1;
 function updateBluunbiTester1(now,dt){
  if(!bluunbiTester1.enabled)return;
