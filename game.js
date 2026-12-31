@@ -1,8 +1,8 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 
 const sceneRoot=document.querySelector('#scene');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x03070c);scene.fog=new THREE.Fog(0x03070c,105,230);
-const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,300);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x03070c);scene.fog=new THREE.Fog(0x03070c,420,1450);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,1800);
 const mobilePerformanceMode=window.matchMedia('(max-width: 900px)').matches||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
 // Mobile GPU budget: render at native CSS pixel scale, skip costly multisample AA and realtime shadow maps.
 // Desktop keeps the higher-quality profile. This trades a little edge sharpness/shadow detail for smoother touch play.
@@ -12,8 +12,8 @@ scene.add(new THREE.HemisphereLight(0xc8e5f5,0x172638,1.12));scene.add(new THREE
 const keyLight=new THREE.DirectionalLight(0xc8e4ff,1.55);keyLight.position.set(-9,20,8);keyLight.castShadow=!mobilePerformanceMode;keyLight.shadow.mapSize.set(1024,1024);keyLight.shadow.camera.left=-24;keyLight.shadow.camera.right=24;keyLight.shadow.camera.top=22;keyLight.shadow.camera.bottom=-22;keyLight.shadow.bias=-.00035;scene.add(keyLight);const rimLight=new THREE.DirectionalLight(0x28b9e8,.72);rimLight.position.set(8,9,-14);scene.add(rimLight);
 // SKY SYSTEM v1: open overhead range, star field, moon, and sky lighting.
 const skyGroup=new THREE.Group();scene.add(skyGroup);
-const skyDome=new THREE.Mesh(new THREE.SphereGeometry(235,32,20),new THREE.MeshBasicMaterial({color:0x071426,side:THREE.BackSide,fog:false}));skyDome.renderOrder=-2;skyGroup.add(skyDome);
-const starPositions=[];for(let i=0;i<650;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=225,y=u*r,h=Math.sqrt(r*r-y*y);starPositions.push(Math.cos(a)*h,y,Math.sin(a)*h)}
+const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1650,32,20),new THREE.MeshBasicMaterial({color:0x071426,side:THREE.BackSide,fog:false}));skyDome.renderOrder=-2;skyGroup.add(skyDome);
+const starPositions=[];for(let i=0;i<650;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=1580,y=u*r,h=Math.sqrt(r*r-y*y);starPositions.push(Math.cos(a)*h,y,Math.sin(a)*h)}
 const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.Float32BufferAttribute(starPositions,3));const stars=new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xbadfff,size:.85,sizeAttenuation:false,transparent:true,opacity:.78,fog:false}));stars.renderOrder=-1;skyGroup.add(stars);
 const moonGroup=new THREE.Group();moonGroup.position.set(-58,105,-175);skyGroup.add(moonGroup);
 const moon=new THREE.Mesh(new THREE.SphereGeometry(11,32,24),new THREE.MeshBasicMaterial({color:0xe5efff}));moonGroup.add(moon);
@@ -344,11 +344,11 @@ function buildBossStage(cfg){
  // HUGE FACTION WORLD EXPANSION: each of the 11 faction stages gets its own
  // broad, separately bounded world footprint; all existing themed boss-room
  // features remain centered and intact inside the expanded territory.
- stageBox(group,new THREE.BoxGeometry(760,.6,520),base,0,-.35,0);
- for(const z of [-260,260])stageBox(group,new THREE.BoxGeometry(760,24,3),stone,0,11,z);
- for(const x of [-380,380])stageBox(group,new THREE.BoxGeometry(3,24,520),stone,x,11,0);
- for(const z of [-254,254])stageBox(group,new THREE.BoxGeometry(748,.22,.6),trim,0,.05,z);
- for(let x=-360;x<=360;x+=40)for(let z=-240;z<=240;z+=40)stageBox(group,new THREE.BoxGeometry(.025,.015,.025),trim,x,.02,z);
+ stageBox(group,new THREE.BoxGeometry(2280,.6,1560),base,0,-.35,0);
+ for(const z of [-780,780])stageBox(group,new THREE.BoxGeometry(2280,24,3),stone,0,11,z);
+ for(const x of [-1140,1140])stageBox(group,new THREE.BoxGeometry(3,24,1560),stone,x,11,0);
+ for(const z of [-774,774])stageBox(group,new THREE.BoxGeometry(2268,.22,.6),trim,0,.05,z);
+ for(let x=-1080;x<=1080;x+=120)for(let z=-720;z<=720;z+=120)stageBox(group,new THREE.BoxGeometry(.025,.015,.025),trim,x,.02,z);
  const prop=(geo,mat,x,y,z,rx=0,ry=0,rz=0)=>{const m=stageBox(group,geo,mat,x,y,z);m.rotation.set(rx,ry,rz);return m};
  const light=new THREE.PointLight(cfg.accent,3.4,90);light.position.set(0,12,-8);group.add(light);
  if(cfg.theme==="kitchen"){
@@ -407,6 +407,49 @@ function buildBossStage(cfg){
  else if(cfg.theme==="kitchen"){for(const x of [-110,110]){prop(new THREE.BoxGeometry(18,16,18),steel,x,8,0);prop(new THREE.BoxGeometry(14,3,1),glow,x,8,9.2);}}
  else if(cfg.theme==="alien"){for(const x of [-110,110]){prop(new THREE.CylinderGeometry(7,10,22,8),steel,x,11,0);prop(new THREE.TorusGeometry(8,.8,8,18),glow,x,18,0);}}
  else {districtBuilding(-10,-62,34,18,18,stone,trim);districtBuilding(10,62,34,18,18,stone,trim);}
+ // TRIPLE-SCALE TERRITORY PASS (2026-12-30): extend each phone-selectable faction
+ // map to 3x its previous footprint and build three outer settlement bands.
+ // The existing central arena, landmarks, staging grounds and NPC lineups stay put.
+ const settlementHouse=(x,z,variant)=>{
+  const w=24+(variant%3)*5,d=20+(variant%2)*4,h=12+(variant%4)*2;
+  const homeMat=variant%3===0?steel:stone,roofMat=variant%2===0?districtRoof:dark;
+  districtBuilding(x,z,w,d,h,homeMat,roofMat);
+  prop(new THREE.BoxGeometry(5,7,.35),dark,x,3.5,z+d/2+.2);
+  for(let k=-1;k<=1;k++)prop(new THREE.BoxGeometry(4,3,.25),glow,x+k*7,h*.62,z+d/2+.2);
+  prop(new THREE.BoxGeometry(w*.72,1.2,d*.72),trim,x,h+1,z);
+ };
+ const settlementFacility=(x,z,variant)=>{
+  const w=34+(variant%4)*7,d=28+(variant%3)*6,h=18+(variant%5)*5;
+  districtBuilding(x,z,w,d,h,variant%2?steel:dark,districtRoof);
+  prop(new THREE.BoxGeometry(w*.7,2,.4),glow,x,h*.58,z+d/2+.25);
+  prop(new THREE.BoxGeometry(8,9,.5),dark,x,4.5,z+d/2+.3);
+  if(variant%3===0){prop(new THREE.CylinderGeometry(3,4,16,10),dark,x+w*.3,h+8,z-d*.2);prop(new THREE.CylinderGeometry(2,3,12,10),glow,x+w*.3,h+13,z-d*.2);}
+  if(variant%3===1)for(const side of [-1,1]){prop(new THREE.BoxGeometry(7,24,7),steel,x+side*(w/2-5),12,z);prop(new THREE.ConeGeometry(5,7,6),trim,x+side*(w/2-5),26,z);}
+ };
+ let settlementIndex=0;
+ for(const band of [1,2,3]){
+  const radiusX=390+band*190,radiusZ=285+band*135;
+  for(let x=-radiusX;x<=radiusX;x+=95){
+   settlementHouse(x,-radiusZ,settlementIndex++);
+   settlementHouse(x,radiusZ,settlementIndex++);
+   if(Math.abs(x)>350){settlementFacility(x,-radiusZ-42,settlementIndex++);settlementFacility(x,radiusZ+42,settlementIndex++);}
+  }
+  for(let z=-radiusZ+95;z<radiusZ;z+=95){
+   settlementHouse(-radiusX,z,settlementIndex++);
+   settlementHouse(radiusX,z,settlementIndex++);
+   settlementFacility(-radiusX-45,z,settlementIndex++);
+   settlementFacility(radiusX+45,z,settlementIndex++);
+  }
+ }
+ for(const z of [-650,-500,-350,350,500,650])prop(new THREE.BoxGeometry(2200,.12,12),cityRoad,0,.025,z);
+ for(const x of [-950,-700,-450,450,700,950])prop(new THREE.BoxGeometry(12,.12,1500),cityRoad,x,.025,0);
+ for(const x of [-1000,-650,650,1000])for(const z of [-650,-400,400,650]){
+  prop(new THREE.BoxGeometry(46,1,38),trim,x,.5,z);
+  for(const dx of [-18,18])for(const dz of [-14,14]){
+   prop(new THREE.BoxGeometry(7,20,7),steel,x+dx,10,z+dz);
+   prop(new THREE.ConeGeometry(5,7,6),districtRoof,x+dx,23,z+dz);
+  }
+ }
  // HUGE WORLD: expand each faction into a multi-neighborhood territory with
  // main avenues, side streets, plazas, residential blocks, workshops, guard
  // posts, market halls, storage buildings, towers and faction-specific detail.
@@ -602,7 +645,7 @@ function teleportToStage(index){
  arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=i===index);machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isEnemyTest&&index>=0&&i===bossStages[index].roster));if(index>=0&&!isRange&&!isEnemyTest&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange||isEnemyTest){group.forEach(e=>e.position.copy(e.userData.homePos));}});
- stageHalfX=isRange||isEnemyTest?145:130;stageHalfZ=isRange||isEnemyTest?135:80;player.position.set(0,0,isRange||isEnemyTest?0:34);player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
+ stageHalfX=isRange||isEnemyTest?145:1140;stageHalfZ=isRange||isEnemyTest?135:780;player.position.set(0,0,isRange||isEnemyTest?0:34);player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button><button class="bossMapButton" data-stage="-4">ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 /* Lazy Master Map load UI: let Safari paint the loading state before constructing the large world. */
