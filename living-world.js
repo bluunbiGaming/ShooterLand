@@ -27,7 +27,7 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
    const arm=mesh(new THREE.CapsuleGeometry(.08,.52,3,6),clothes,.32,1.25,-.05);arm.rotation.z=-1.15;
   }else{mesh(new THREE.CapsuleGeometry(.08,.48,3,6),clothes,.34,1.15,0);mesh(new THREE.CapsuleGeometry(.08,.48,3,6),clothes,-.34,1.15,0);}
   mesh(new THREE.CapsuleGeometry(.11,.48,3,6),boot,-.14,.43,0);mesh(new THREE.CapsuleGeometry(.11,.48,3,6),boot,.14,.43,0);
-  n.userData.ambientNPC=true;group.add(n);return n;
+  n.userData.ambientNPC=true;n.userData.ambientPatrol=(pose===0||pose===2)?2.8:0;group.add(n);return n;
  };
  const bench=(x,z)=>{box(8,.45,1.5,x,1,z,stone);for(const dx of [-3,3])box(.4,1.1,.4,x+dx,.55,z,dark);};
  // Natural clusters and small activity pockets, distributed in the gaps around the
