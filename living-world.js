@@ -73,6 +73,16 @@ export function buildLivingWorld(THREE, group, cfg, mobilePerformanceMode){
  for(let i=0;i<spots.length;i++){const [x,z]=spots[i];npc(x-4,z+6, i%3===0?3:2, i%5);npc(x+5,z+7, i%4===0?1:0, (i+2)%5);}
 }
 
+ // Dense settlement pass: triple ambient crowd/activity dressing while keeping boss lanes clear.
+ for(let i=0;i<spots.length;i++){
+  const [x,z]=spots[i];
+  npc(x-10,z+11,i%4===0?0:2,(i+1)%5);npc(x+11,z+11,i%5===0?3:0,(i+3)%5);npc(x-1,z+14,i%6===0?1:2,(i+4)%5);
+  // Low-cost clutter clusters: crates, barrels, bundles, signs and stones.
+  const clutterMat=i%2?dark:stone,woodMat=mat(0x594331,.94),metalMat=mat(0x4b555d,.65,.35);
+  box(2.2,1.8,2,x-15,.9,z+2,woodMat);box(1.6,1.4,1.6,x-13,2.5,z+2,woodMat);
+  prop(new THREE.CylinderGeometry(.65,.7,1.8,7),metalMat,x+15,.9,z+1);prop(new THREE.SphereGeometry(.8,7,5),clutterMat,x+18,.65,z+4);
+  box(1.2,3.8,.25,x+20,1.9,z-2,accent);
+ }
 // Shared batch upgrade helpers: reusable higher-detail environment assets with mobile-safe LOD.
 // One template per category can be reused across every faction map, rather than hand-editing each prop.
 export function createFantasyGraphicsKit(THREE){
