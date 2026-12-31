@@ -473,8 +473,75 @@ function buildBossStage(cfg){
   for(let x=-116;x<=116;x+=18)for(const z of [-66,-48,48,66]){prop(new THREE.CylinderGeometry(1.2,2.3,20,8),bark,x,10,z);prop(new THREE.ConeGeometry(10,20,7),leaf,x,23,z);prop(new THREE.ConeGeometry(8,16,7),leaf,x,32,z);}
   for(let i=0;i<14;i++)prop(new THREE.DodecahedronGeometry(3),stone,(i-7)*15,.9,(i%2?38:-38));
  }else if(cfg.theme==="office"){
-  for(let x=-100;x<=100;x+=40){prop(new THREE.BoxGeometry(7,20,7),steel,x,10,-70);prop(new THREE.BoxGeometry(7,20,7),steel,x,10,70);prop(new THREE.BoxGeometry(18,2,8),trim,x,14,-35);prop(new THREE.BoxGeometry(18,2,8),trim,x,14,35);}
-  prop(new THREE.BoxGeometry(42,4,16),dark,0,2,-20);prop(new THREE.BoxGeometry(42,1,16),trim,0,4,-20);for(let x=-100;x<=100;x+=50){prop(new THREE.BoxGeometry(28,3,8),steel,x,1,35);prop(new THREE.BoxGeometry(2,5,2),dark,x-10,2.5,35);prop(new THREE.BoxGeometry(2,5,2),dark,x+10,2.5,35);}
+  // BUSINESS TYCOON — polished corporate campus, glass headquarters, landscaped plaza,
+  // executive entrance, garages, street furniture and a distinct financial-district skyline.
+  const glass=stageMat(0x173b55,.22,.68),blueGlass=stageMat(0x2a6078,.18,.62),
+        concrete=stageMat(0x929da8,.82,.12),marble=stageMat(0xd8dce0,.34,.18),
+        gold=stageMat(0xd1ad69,.28,.72),road=stageMat(0x20272e,.92),
+        lawn=stageMat(0x315b3d,.95),treeMat=stageMat(0x28523b,.9);
+  // Broad business-district avenues and a raised pedestrian forecourt.
+  prop(new THREE.BoxGeometry(620,.18,44),road,0,.02,0);
+  prop(new THREE.BoxGeometry(620,.12,5),marble,0,.14,-25);
+  prop(new THREE.BoxGeometry(620,.12,5),marble,0,.14,25);
+  for(let x=-290;x<=290;x+=28)prop(new THREE.BoxGeometry(10,.035,.3),stageMat(0xe4d9b8,.6),x,.13,0);
+  prop(new THREE.BoxGeometry(150,.45,110),marble,0,.25,-95);
+  prop(new THREE.BoxGeometry(118,.5,78),concrete,0,.5,-95);
+  // Main glass headquarters: stepped silhouette, curtain-wall bands and gold corporate crown.
+  prop(new THREE.BoxGeometry(66,94,54),concrete,0,47,-132);
+  prop(new THREE.BoxGeometry(60,88,49),glass,0,48,-132);
+  for(let y=8;y<=88;y+=8){
+   prop(new THREE.BoxGeometry(62,.65,50),gold,0,y,-132);
+   prop(new THREE.BoxGeometry(60,.35,1),marble,0,y+2,-106.8);
+  }
+  for(let x=-27;x<=27;x+=9){prop(new THREE.BoxGeometry(.5,86,.6),gold,x,48,-106.7);prop(new THREE.BoxGeometry(.5,86,.6),gold,x,48,-157.2);}
+  prop(new THREE.BoxGeometry(42,18,38),blueGlass,0,102,-132);
+  prop(new THREE.BoxGeometry(48,2,42),gold,0,112,-132);
+  prop(new THREE.BoxGeometry(78,3,62),marble,0,3,-132);
+  prop(new THREE.BoxGeometry(24,15,2),glass,0,10,-101);
+  prop(new THREE.BoxGeometry(28,1,3),gold,0,18,-100);
+  // Flanking office towers with different heights and glass finishes.
+  for(const [x,z,h,w,d,mat] of [[-105,-112,58,42,38,blueGlass],[105,-112,72,46,40,glass],[-150,-55,38,34,30,glass],[150,-55,46,36,32,blueGlass]]){
+   prop(new THREE.BoxGeometry(w,h,d),concrete,x,h/2,z);
+   prop(new THREE.BoxGeometry(w-3,h-3,d-3),mat,x,h/2,z);
+   for(let y=6;y<h;y+=7)prop(new THREE.BoxGeometry(w+1,.5,d+1),marble,x,y,z);
+   for(let side=-1;side<=1;side+=2)prop(new THREE.BoxGeometry(1,h-4,.5),gold,x+side*(w/2-3),h/2,z+d/2+.2);
+   prop(new THREE.BoxGeometry(w+5,2,d+5),gold,x,h+1,z);
+  }
+  // Executive plaza, reflecting fountain basin and low planting beds.
+  prop(new THREE.CylinderGeometry(17,17,1.2,32),concrete,0,.8,-48);
+  prop(new THREE.CylinderGeometry(13,13,.45,32),stageMat(0x285d79,.16,.48),0,1.45,-48);
+  prop(new THREE.CylinderGeometry(2,3,8,16),marble,0,5,-48);
+  prop(new THREE.SphereGeometry(2.4,16,12),blueGlass,0,9,-48);
+  for(const x of [-58,-38,38,58])for(const z of [-72,-32]){
+   prop(new THREE.BoxGeometry(16,1.2,10),lawn,x,.7,z);
+   prop(new THREE.CylinderGeometry(1,1.4,7,8),stageMat(0x634b35,.9),x,4,z);
+   prop(new THREE.SphereGeometry(4.5,10,8),treeMat,x,9,z);
+  }
+  // Parking garage, loading/service annex and luxury vehicle silhouettes for scale.
+  prop(new THREE.BoxGeometry(72,18,42),concrete,190,9,-100);
+  for(let y=4;y<=16;y+=6)prop(new THREE.BoxGeometry(74,.8,44),marble,190,y,-100);
+  for(let x=160;x<=220;x+=15)for(let y=5;y<=15;y+=6)prop(new THREE.BoxGeometry(8,2,.4),dark,x,y,-78.7);
+  prop(new THREE.BoxGeometry(48,12,34),steel,-205,6,-92);
+  prop(new THREE.BoxGeometry(42,1,28),gold,-205,12,-92);
+  const tycoonCar=(x,z,color)=>{
+   const car=stageMat(color,.28,.55),wheel=stageMat(0x15191d,.82,.15);
+   prop(new THREE.BoxGeometry(12,3.2,6),car,x,2,z);
+   prop(new THREE.BoxGeometry(6.5,2.3,4.8),glass,x,4.1,z);
+   for(const dx of [-4,4])for(const dz of [-3,3])prop(new THREE.CylinderGeometry(1.1,1.1,.7,12),wheel,x+dx,1.2,z+dz,Math.PI/2);
+  };
+  tycoonCar(-42,18,0xb7c4cf);tycoonCar(-18,18,0x172b43);tycoonCar(18,18,0x9e2633);tycoonCar(42,18,0xe0bd64);
+  // A distant financial skyline and a green public park frame the corporate campus.
+  for(let i=0;i<9;i++){
+   const x=-270+i*67,z=145+(i%3)*28,h=38+(i%5)*15,w=24+(i%3)*8;
+   prop(new THREE.BoxGeometry(w,h,w),concrete,x,h/2,z);
+   prop(new THREE.BoxGeometry(w-2,h-2,w-2),i%2?glass:blueGlass,x,h/2,z);
+   for(let y=7;y<h;y+=8)prop(new THREE.BoxGeometry(w+1,.5,w+1),gold,x,y,z);
+  }
+  for(const x of [-245,-195,195,245])for(const z of [90,150]){
+   prop(new THREE.BoxGeometry(28,1,22),lawn,x,.5,z);
+   prop(new THREE.CylinderGeometry(1.1,1.5,8,8),stageMat(0x634b35,.9),x,4,z);
+   prop(new THREE.SphereGeometry(5,10,8),treeMat,x,9,z);
+  }
  }else if(cfg.theme==="witch"){
   for(let x=-110;x<=110;x+=22){prop(new THREE.ConeGeometry(7,20,6),dark,x,10,-72);prop(new THREE.ConeGeometry(5,16,6),glow,x,8,72);}
   for(let x=-80;x<=80;x+=40){prop(new THREE.OctahedronGeometry(5),glow,x,5,0);prop(new THREE.CylinderGeometry(2,3,5,7),dark,x,2.5,0);const l=new THREE.PointLight(cfg.accent,1.8,25);l.position.set(x,5,0);group.add(l);}
