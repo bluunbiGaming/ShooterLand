@@ -639,6 +639,23 @@ function buildBossStage(cfg){
   for(let x=-90;x<=90;x+=45){prop(new THREE.BoxGeometry(8,22,8),dark,x,11,-30);prop(new THREE.BoxGeometry(8,22,8),dark,x,11,30);}
   prop(new THREE.BoxGeometry(46,12,18),stone,0,6,-62);prop(new THREE.BoxGeometry(38,2,14),trim,0,12,-62);prop(new THREE.BoxGeometry(4,18,4),dark,0,9,-45);
  }
+ // FACTION MAP EXPANSION: add district streets, homes, workshops, guard posts and themed scenery
+ // only to each of the 11 phone-selectable faction maps; the Main Map and all other rooms remain untouched.
+ const districtBuilding=(x,z,w,d,h,material,roof=trim)=>{prop(new THREE.BoxGeometry(w,h,d),material,x,h/2,z);prop(new THREE.BoxGeometry(w+1,.8,d+1),roof,x,h+.4,z);for(let yy=3;yy<h-1;yy+=4)for(let xx=-w/2+3;xx<w/2-2;xx+=6)prop(new THREE.BoxGeometry(2,1.8,.16),glow,x+xx,yy,z+d/2+.1);};
+ const districtHome=d=>{districtBuilding(d,-58,24,18,12,stone,dark);prop(new THREE.ConeGeometry(16,8,4),trim,d,16,-58,0,Math.PI/4);prop(new THREE.BoxGeometry(5,7,.3),dark,d,3.5,-48.8);};
+ const districtWorkshop=d=>{districtBuilding(d,58,30,22,14,steel,dark);prop(new THREE.BoxGeometry(22,3,1),glow,d,8,69.2);prop(new THREE.CylinderGeometry(2,3,12,10),dark,d+10,20,58);prop(new THREE.CylinderGeometry(1.5,2,10,10),glow,d+10,25,58);};
+ for(const x of [-104,-52,52,104]){districtHome(x);districtWorkshop(x);}
+ // Side-street paving, curb lines and faction-color street lamps frame the original arena.
+ prop(new THREE.BoxGeometry(220,.12,14),dark,0,.02,-35);prop(new THREE.BoxGeometry(220,.12,14),dark,0,.02,35);
+ for(const x of [-112,-80,-48,-16,16,48,80,112]){prop(new THREE.BoxGeometry(1,.16,5),trim,x,.12,0);prop(new THREE.CylinderGeometry(.35,.5,9,8),steel,x,4.5,-24);prop(new THREE.SphereGeometry(1.1,10,8),glow,x,9.2,-24);prop(new THREE.CylinderGeometry(.35,.5,9,8),steel,x,4.5,24);prop(new THREE.SphereGeometry(1.1,10,8),glow,x,9.2,24);}
+ // Faction landmarks vary by district theme while staying inside its own map footprint.
+ if(cfg.theme==="forest"||cfg.theme==="witch"){for(const x of [-118,-88,88,118]){prop(new THREE.CylinderGeometry(1,1.8,12,7),dark,x,6,0);prop(new THREE.ConeGeometry(7,15,7),trim,x,15,0);}}
+ else if(cfg.theme==="cave"||cfg.theme==="roach"){for(const x of [-110,-70,70,110]){prop(new THREE.ConeGeometry(8,24,7),stone,x,12,0);prop(new THREE.ConeGeometry(4,12,7),glow,x,18,0);}}
+ else if(cfg.theme==="castle"){for(const x of [-112,112]){prop(new THREE.BoxGeometry(16,30,16),stone,x,15,0);prop(new THREE.ConeGeometry(10,16,6),trim,x,38,0);}}
+ else if(cfg.theme==="office"||cfg.theme==="studio"){districtBuilding(-10,-62,42,18,25,steel,trim);districtBuilding(10,62,42,18,25,stone,trim);}
+ else if(cfg.theme==="kitchen"){for(const x of [-110,110]){prop(new THREE.BoxGeometry(18,16,18),steel,x,8,0);prop(new THREE.BoxGeometry(14,3,1),glow,x,8,9.2);}}
+ else if(cfg.theme==="alien"){for(const x of [-110,110]){prop(new THREE.CylinderGeometry(7,10,22,8),steel,x,11,0);prop(new THREE.TorusGeometry(8,.8,8,18),glow,x,18,0);}}
+ else {districtBuilding(-10,-62,34,18,18,stone,trim);districtBuilding(10,62,34,18,18,stone,trim);}
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
