@@ -549,6 +549,81 @@ function buildBossStage(cfg){
    prop(new THREE.CylinderGeometry(1.1,1.5,8,8),treeBark,x,4,z);
    prop(new THREE.SphereGeometry(5,10,8),treeMat,x,9,z);
   }
+  // BUSINESS TYCOON MEGA-DISTRICT PASS (2027-01-01): add a deeper corporate city,
+  // premium commercial landmarks and a long, visually fortified route to the remote boss chamber.
+  // Decorative map geometry only: no enemy placement, boss stats, controls, collisions or progression changes.
+  const financeGlass=stageMat(0x174b68,.16,.78),nightGlass=stageMat(0x102b40,.2,.7),
+        businessGold=stageMat(0xe2bd70,.24,.78),whiteStone=stageMat(0xe4e8ec,.52,.2),
+        darkStone=stageMat(0x333d48,.78,.22),planting=stageMat(0x315c42,.95),
+        pavement=stageMat(0x7c8791,.86),windowGlow=stageMat(0xffd985,.28,.3,0xffc25b);
+  // Financial Exchange: wide steps, columns, a glass trading hall and a gold clock crest.
+  prop(new THREE.BoxGeometry(112,2,62),whiteStone,-220,1,-20);
+  prop(new THREE.BoxGeometry(92,18,46),darkStone,-220,11,-20);
+  prop(new THREE.BoxGeometry(84,15,40),financeGlass,-220,12,-20);
+  for(let x=-258;x<=-182;x+=19){prop(new THREE.CylinderGeometry(2.2,2.8,18,12),whiteStone,x,10,-43);prop(new THREE.BoxGeometry(12,1.4,4),businessGold,x,19,-43);}
+  prop(new THREE.CylinderGeometry(7,7,1.4,24),businessGold,-220,22,-20);
+  prop(new THREE.TorusGeometry(5,.7,8,24),businessGold,-220,25,-20);
+  // Five distinct finance towers with stepped crowns, visible floor bands and gold corner fins.
+  for(let i=0;i<5;i++){const x=-310+i*46,z=42+(i%2)*18,h=72+(i%4)*19,w=30+(i%2)*7;
+   prop(new THREE.BoxGeometry(w+4,h+3,w+4),darkStone,x,(h+3)/2,z);
+   prop(new THREE.BoxGeometry(w,h,w),i%2?financeGlass:nightGlass,x,h/2,z);
+   for(let y=8;y<h;y+=8){prop(new THREE.BoxGeometry(w+1,.45,w+1),businessGold,x,y,z);prop(new THREE.BoxGeometry(w-4,.22,w-4),windowGlow,x,y+2,z);}
+   for(const side of [-1,1])prop(new THREE.BoxGeometry(.65,h-5,.65),businessGold,x+side*(w/2-2),h/2,z+w/2+.2);
+   prop(new THREE.BoxGeometry(w+8,2,w+8),businessGold,x,h+2,z);
+   prop(new THREE.BoxGeometry(w*.55,8,w*.55),financeGlass,x,h+7,z);
+  }
+  // Luxury hotel and convention center: stepped wings, glass atrium, porte-cochere and pool terrace.
+  prop(new THREE.BoxGeometry(86,34,42),whiteStone,230,17,35);
+  prop(new THREE.BoxGeometry(78,30,36),financeGlass,230,18,35);
+  for(let y=5;y<=30;y+=5)prop(new THREE.BoxGeometry(82,.55,38),businessGold,230,y,35);
+  prop(new THREE.BoxGeometry(42,16,26),whiteStone,230,8,63);
+  prop(new THREE.BoxGeometry(36,12,20),nightGlass,230,9,63);
+  prop(new THREE.BoxGeometry(52,.5,20),financeGlass,230,.35,82);
+  for(const x of [205,220,240,255])prop(new THREE.CylinderGeometry(.8,1,9,8),whiteStone,x,4.5,66);
+  // Elevated glass skybridge linking the financial towers to the executive campus.
+  prop(new THREE.BoxGeometry(185,2.8,8),whiteStone,-8,34,42);
+  prop(new THREE.BoxGeometry(178,2,5),financeGlass,-8,35,42);
+  for(let x=-92;x<=76;x+=14){prop(new THREE.BoxGeometry(.4,3,.35),businessGold,x,36,38.5);prop(new THREE.BoxGeometry(.4,3,.35),businessGold,x,36,45.5);}
+  // Multi-level underground parking entrance and ramp, with repeated deck edges and lit entry.
+  prop(new THREE.BoxGeometry(58,14,34),darkStone,300,7,-85);
+  for(let y=3;y<=12;y+=3)prop(new THREE.BoxGeometry(60,.65,36),whiteStone,300,y,-85);
+  for(let x=278;x<=322;x+=11)for(let y=4;y<=11;y+=3)prop(new THREE.BoxGeometry(6,1.5,.3),windowGlow,x,y,-67.7);
+  prop(new THREE.BoxGeometry(22,1,46),pavement,300,.1,-48);
+  prop(new THREE.BoxGeometry(18,2,18),darkStone,300,1,-25);
+  // Wide executive approach boulevard with landscaped median, street lights, crosswalks and checkpoints.
+  prop(new THREE.BoxGeometry(82,.18,245),road,0,.04,72);
+  prop(new THREE.BoxGeometry(5,.35,240),planting,0,.24,72);
+  for(let z=-35;z<=175;z+=30){prop(new THREE.BoxGeometry(2,.2,4),businessGold,0,.42,z);for(const x of [-34,34]){prop(new THREE.CylinderGeometry(.45,.7,12,8),darkStone,x,6,z);prop(new THREE.BoxGeometry(2.4,.7,2.4),businessGold,x,12,z);const lamp=new THREE.PointLight(0xffd58a,.5,16);lamp.position.set(x,12,z);group.add(lamp);}}
+  for(const z of [48,108]){for(const x of [-36,36]){prop(new THREE.BoxGeometry(12,16,12),darkStone,x,8,z);prop(new THREE.BoxGeometry(14,1.5,14),businessGold,x,16.5,z);prop(new THREE.BoxGeometry(2,9,2),windowGlow,x,9,z+6.2);}
+   prop(new THREE.BoxGeometry(46,1.2,4),whiteStone,0,7,z);prop(new THREE.BoxGeometry(22,5,2),businessGold,0,10,z-3);
+   for(let x=-20;x<=20;x+=8)prop(new THREE.BoxGeometry(3,.15,5),whiteStone,x,.15,z+10);
+  }
+  // Remote Tycoon boss approach: guarded executive campus, layered gates, fortified reception and long final walk.
+  // The existing boss and faction roster remain exactly where they are; these landmarks make the approach read as secure.
+  prop(new THREE.BoxGeometry(190,.3,120),whiteStone,0,.05,215);
+  prop(new THREE.BoxGeometry(178,22,3),darkStone,0,11,160);
+  prop(new THREE.BoxGeometry(178,2,4),businessGold,0,23,160);
+  for(let x=-86;x<=86;x+=22){prop(new THREE.BoxGeometry(5,26,5),whiteStone,x,13,160);prop(new THREE.BoxGeometry(7,2,7),businessGold,x,27,160);}
+  // Gatehouse buildings and a narrow ceremonial entrance axis leading into the boardroom fortress.
+  for(const x of [-68,68]){prop(new THREE.BoxGeometry(34,24,28),darkStone,x,12,178);prop(new THREE.BoxGeometry(28,18,22),financeGlass,x,13,178);prop(new THREE.BoxGeometry(38,2,32),businessGold,x,25,178);prop(new THREE.BoxGeometry(5,20,5),whiteStone,x-13,10,192);prop(new THREE.BoxGeometry(5,20,5),whiteStone,x+13,10,192);}
+  prop(new THREE.BoxGeometry(28,.35,66),pavement,0,.15,195);
+  for(let z=172;z<=220;z+=12){prop(new THREE.BoxGeometry(24,.18,1.2),businessGold,0,.3,z);for(const x of [-18,18])prop(new THREE.BoxGeometry(3,10,3),darkStone,x,5,z);}
+  // Boardroom fortress exterior: glass executive tower, gold crown, terrace wings and rooftop antenna.
+  prop(new THREE.BoxGeometry(88,42,56),darkStone,0,21,238);
+  prop(new THREE.BoxGeometry(80,38,50),financeGlass,0,22,238);
+  for(let y=7;y<=35;y+=7)prop(new THREE.BoxGeometry(82,.7,52),businessGold,0,y,238);
+  prop(new THREE.BoxGeometry(54,18,40),nightGlass,0,51,238);
+  prop(new THREE.BoxGeometry(62,2,46),businessGold,0,61,238);
+  for(const x of [-42,42]){prop(new THREE.BoxGeometry(28,26,42),whiteStone,x,13,238);prop(new THREE.BoxGeometry(30,2,44),businessGold,x,27,238);prop(new THREE.BoxGeometry(5,18,5),darkStone,x,36,238);}
+  prop(new THREE.CylinderGeometry(1.2,1.8,18,10),businessGold,0,70,238);
+  prop(new THREE.SphereGeometry(2.2,12,8),windowGlow,0,80,238);
+  // Corporate security plaza, planters and statues make the boss precinct feel exclusive and imposing.
+  for(const x of [-78,-48,48,78])for(const z of [205,250]){prop(new THREE.BoxGeometry(18,1.5,12),planting,x,.8,z);prop(new THREE.CylinderGeometry(1,1.5,7,8),treeBark,x,4,z);prop(new THREE.SphereGeometry(4,10,8),treeMat,x,8,z);}
+  for(const x of [-34,34]){prop(new THREE.BoxGeometry(5,14,5),businessGold,x,7,216);prop(new THREE.SphereGeometry(3,12,8),whiteStone,x,16,216);}
+  // A compact illuminated financial sign is built from simple meshes, avoiding heavy texture assets.
+  prop(new THREE.BoxGeometry(48,8,1.5),darkStone,0,42,206);
+  prop(new THREE.BoxGeometry(42,1,.25),businessGold,0,45,205.1);
+  for(let x=-18;x<=18;x+=9)prop(new THREE.BoxGeometry(3,3,.3),windowGlow,x,41,205.1);
  }else if(cfg.theme==="witch"){
   for(let x=-110;x<=110;x+=22){prop(new THREE.ConeGeometry(7,20,6),dark,x,10,-72);prop(new THREE.ConeGeometry(5,16,6),glow,x,8,72);}
   for(let x=-80;x<=80;x+=40){prop(new THREE.OctahedronGeometry(5),glow,x,5,0);prop(new THREE.CylinderGeometry(2,3,5,7),dark,x,2.5,0);const l=new THREE.PointLight(cfg.accent,1.8,25);l.position.set(x,5,0);group.add(l);}
