@@ -26,11 +26,25 @@
   </div>
  </div>
  <div id="phonePanel" hidden><strong>SHOOTERLAND PHONE · MAP TRAVEL</strong><p>You start in the Dev Room. Metro City is an optional destination in your phone, alongside the boss arenas.</p><div id="phoneMapList"></div><button id="phoneClose">CLOSE</button></div>
+ <div id="hqPanel" hidden>
+  <strong>PERSONAL REACTOR HEADQUARTERS</strong>
+  <p id="reactorLevelLabel">REACTOR LEVEL 1 / 5</p>
+  <p>Your private reactor and headquarters progression.</p>
+  <button id="reactorUpgrade" type="button">UPGRADE REACTOR</button>
+  <button id="hqClose" type="button">CLOSE</button>
+ </div>
 </div>
 <style>
 #bootError{display:none;position:fixed;inset:0;z-index:99999;background:#07111b;color:#fff;padding:24px 18px;font:14px/1.5 Arial,sans-serif;overflow:auto}
 #bootError h2{color:#35c9e7;margin:0 0 10px;font-size:20px}
 #bootError code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;background:#101f2c;padding:12px;border-radius:8px;margin-top:12px}
+
+#hqPanel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;width:min(360px,88vw);padding:18px;border:1px solid #48c8e8;border-radius:16px;background:rgba(5,16,27,.96);color:#eefaff;box-shadow:0 0 28px #1688aa66;font:14px/1.45 Arial,sans-serif;text-align:center}
+#hqPanel[hidden]{display:none}
+#hqPanel strong{display:block;font-size:16px;letter-spacing:1px;color:#7ceaff}
+#hqPanel p{margin:10px 0;color:#c5dbe6}
+#hqPanel button{display:block;width:100%;margin-top:9px;padding:12px;border:1px solid #398ba4;border-radius:9px;background:#123247;color:#fff;font-weight:700}
+#hqPanel button:disabled{opacity:.55}
 </style>
 <div id="bootError"><h2>SHOOTERLAND — GAME LOAD ERROR</h2><p>The game failed to start. This screen is showing the error instead of leaving a blank white page.</p><code id="bootErrorText">Waiting for error details…</code><p>Try refreshing once. If this message stays, send me the error text above.</p></div>
 <script>
