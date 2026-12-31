@@ -1394,9 +1394,8 @@ document.body.appendChild(warmupHud);
 const warmupHudStyle=document.createElement("style");
 warmupHudStyle.textContent="#warmupLoadingHud{position:fixed;z-index:145;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(155px,36vw);padding:5px 8px 5px;border:1px solid #48d7f0aa;border-radius:12px;background:linear-gradient(145deg,#061522ed,#0a2638e8);box-shadow:0 0 18px #00bce955,inset 0 0 12px #2ac9f322;color:#f2fbff;text-align:center;font-family:Arial,sans-serif;pointer-events:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .35s ease,transform .35s ease}#warmupLoadingHud .warmup-title{font-size:10px;font-weight:900;letter-spacing:2.4px;color:#ffd700;text-shadow:0 0 8px #d99b00}#warmupLoadingHud .warmup-count{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:1px 0 3px}#warmupLoadingHud #warmupPercent{font-size:19px;line-height:1;font-weight:900;text-shadow:0 0 9px #42dfff}#warmupLoadingHud .warmup-count small{font-size:7px;letter-spacing:1.4px;color:#b9d9e5}#warmupLoadingHud .warmup-track{height:3px;border-radius:9px;background:#19384a;overflow:hidden}#warmupLoadingHud .warmup-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#25bfe8,#ffe09a);box-shadow:0 0 8px #25cfff;transition:width .15s linear}#warmupLoadingHud .warmup-status{margin-top:5px;font-size:7px;letter-spacing:1.1px;color:#9ab9c8}#warmupLoadingHud.warmup-done{opacity:0;transform:translate(-50%,-12px)}";
 document.head.appendChild(warmupHudStyle);
-// Compile the complete arena once in the background, then display only the small warm-up room.
-const warmupCompilePromise=typeof renderer.compileAsync==="function"?renderer.compileAsync(scene,camera).then(()=>true).catch(()=>true):Promise.resolve(true);
-let warmupSceneReady=false;warmupCompilePromise.then(()=>{warmupSceneReady=true;});
+// Prepare the Loading Room only; keep inactive boss arenas out of the initial compile.
+let warmupSceneReady=false;
 warmupStartedAt=performance.now();
 player.position.set(0,0,0);
 yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
@@ -1409,6 +1408,8 @@ rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
 armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
 powerPickupObjects.forEach(g=>g.visible=false);
 warmupRoom.visible=true;
+const warmupCompilePromise=typeof renderer.compileAsync==="function"?renderer.compileAsync(scene,camera).then(()=>true).catch(()=>true):Promise.resolve(true);
+warmupCompilePromise.then(()=>{warmupSceneReady=true;});
 function finishWarmupRoom(){
  if(!warmupActive)return;
  warmupActive=false;
