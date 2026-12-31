@@ -339,6 +339,43 @@ enemySpawnerPart(new THREE.BoxGeometry(8,.35,5),enemySpawnerGlow,0,.2,0);enemySp
 const stageGroups=[];
 const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:emissive?0.65:0});
 function stageBox(group,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
+
+let metroCityGroup=null;
+function buildMetroCity(){
+ const city=new THREE.Group();city.name="Metro City — Neutral Commercial Hub";
+ const mat=(c,r=.8,m=.08,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m,emissive:e,emissiveIntensity:e?.3:0});
+ const road=mat(0x202a32,.95),sidewalk=mat(0x92999a),line=mat(0xe8d9aa),glass=mat(0x477789,.25,.5,0x102c39),roof=mat(0x303a42),tree=mat(0x426b4b),bark=mat(0x584637);
+ const box=(w,h,d,x,y,z,m,p=city)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=false;o.receiveShadow=false;p.add(o);return o;};
+ const floor=new THREE.Mesh(new THREE.PlaneGeometry(1100,1100),mat(0x59645f));floor.rotation.x=-Math.PI/2;floor.position.y=-.4;city.add(floor);
+ for(const x of [-300,-120,120,300]){box(28,.08,1060,x,-.24,0,road);for(let z=-510;z<=510;z+=24)box(.4,.025,10,x,-.16,z,line);}
+ for(const z of [-300,-120,120,300]){box(1060,.08,28,0,-.23,z,road);for(let x=-510;x<=510;x+=24)box(10,.025,.4,x,-.15,z,line);}
+ for(const x of [-316,-284,-136,-104,104,136,284,316])box(3,.04,1050,x,-.16,0,sidewalk);
+ for(const z of [-316,-284,-136,-104,104,136,284,316])box(1050,.04,3,0,-.15,z,sidewalk);
+ // Central Plaza and fountain.
+ box(174,.22,174,0,-.2,0,mat(0x9aa3a1));box(34,1,34,0,.35,0,mat(0x687b82,.3,.5));box(26,.25,26,0,1,0,mat(0x2d9fba,.2,.5,0x126078));
+ const fountain=new THREE.Mesh(new THREE.CylinderGeometry(2,3,8,12),mat(0x9eb5ba,.25,.4));fountain.position.y=4.8;city.add(fountain);
+ for(const [x,z] of [[-64,-64],[64,-64],[-64,64],[64,64]]){box(16,.7,4,x,.2,z,roof);box(3,1.2,3,x,.8,z,bark);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(4.5,1),tree);crown.position.set(x,4,z);city.add(crown);}
+ const windowGeo=new THREE.BoxGeometry(5,3,.3);
+ function building(x,z,w,d,h,color){
+  const g=new THREE.Group();g.position.set(x,0,z);city.add(g);const facade=mat(color,.7,.18),trim=mat(0x27343d,.45,.4);
+  box(w,h,d,0,h/2,0,facade,g);box(w+1,.7,d+1,0,.35,0,trim,g);box(w+1,.5,d+1,0,h+.25,0,roof,g);
+  const floors=Math.max(2,Math.floor(h/14)),cols=Math.max(2,Math.floor(w/12)),inst=new THREE.InstancedMesh(windowGeo,glass,floors*cols*4),dummy=new THREE.Object3D();let n=0;
+  for(let a=0;a<floors;a++)for(let b=0;b<cols;b++){const wx=-w/2+7+b*(w-14)/Math.max(1,cols-1),wy=6+a*(h-10)/Math.max(1,floors-1);for(let face=0;face<4;face++){dummy.position.set(face===2?-w/2-.2:face===3?w/2+.2:wx,wy,face===0?-d/2-.2:face===1?d/2+.2:0);dummy.rotation.y=face===2?Math.PI/2:face===3?-Math.PI/2:0;dummy.updateMatrix();inst.setMatrixAt(n++,dummy.matrix);}}
+  inst.count=n;inst.instanceMatrix.needsUpdate=true;g.add(inst);
+ }
+ const blocks=[[-420,-420,92,82,150,0x65727d],[-250,-420,82,78,112,0x78818a],[-420,-220,94,86,188,0x465a68],[-250,-220,78,82,96,0x8a8d89],[250,-420,88,82,92,0x9b9b91],[420,-420,92,82,126,0x7c8b91],[250,-220,84,86,118,0x9a9c91],[420,-220,88,82,82,0x8c9697],[-420,220,94,82,88,0x8e8980],[-250,220,82,86,76,0x777f83],[-420,420,94,82,124,0x566978],[-250,420,82,82,104,0x8c8b83],[250,220,92,86,78,0x626d70],[420,220,94,82,96,0x59666b],[250,420,92,82,72,0x777b77],[420,420,94,82,108,0x525f66]];
+ for(const b of blocks)building(...b);
+ function shop(x,z,label,color){const shell=mat(0x293946,.6,.3);box(38,12,22,x,6,z,shell);box(40,1,24,x,12.5,z,roof);box(34,1,.7,x,14,z-11.5,mat(color,.3,.3,color));const c=document.createElement("canvas");c.width=512;c.height=128;const ctx=c.getContext("2d");ctx.fillStyle="#101a25";ctx.fillRect(0,0,512,128);ctx.fillStyle="#fff";ctx.font="bold 46px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(label,256,64);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sign=new THREE.Mesh(new THREE.PlaneGeometry(30,7),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide}));sign.position.set(x,14,z-11.9);city.add(sign);}
+ shop(-65,-125,"WEAPON STORE",0x397fb2);shop(65,-125,"GEAR & ARMOR",0x789b73);shop(-65,125,"UPGRADE LAB",0xb58a42);shop(65,125,"SUPPLY MARKET",0x8b6bb0);
+ const carMats=[mat(0x9c3034,.35,.55),mat(0x244d78,.35,.55),mat(0xb8bfc2,.3,.65),mat(0x343a40,.35,.6)];
+ for(let i=0;i<12;i++){const x=(i%2?1:-1)*300,z=-440+Math.floor(i/2)*150;box(12,3,6,x,.9,z,carMats[i%4]);box(7,2.3,5,x,3.1,z,glass);}
+ for(let i=0;i<16;i++){const x=(i%4-1.5)*190,z=(Math.floor(i/4)-1.5)*190+25;if(Math.abs(x)<100&&Math.abs(z)<100)continue;const t=new THREE.Mesh(new THREE.CylinderGeometry(.8,1,8,7),bark);t.position.set(x,4,z);city.add(t);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(5,1),tree);crown.position.set(x,10,z);city.add(crown);}
+ const lampMat=mat(0x303b42,.35,.7);for(const x of [-300,-120,120,300])for(const z of [-480,-360,-240,240,360,480]){box(.65,14,.65,x+15,7,z,lampMat);box(5,.35,.5,x+17,13.5,z,lampMat);}
+ box(28,.12,28,0,.04,42,mat(0x2b8eaa,.28,.5,0x15556b));
+ city.userData.bounds={halfX:520,halfZ:520};city.userData.districts=["Downtown","Central Plaza","Apartment Blocks","Industrial Backstreets"];return city;
+}
+function ensureMetroCity(){if(!metroCityGroup){metroCityGroup=buildMetroCity();scene.add(metroCityGroup);metroCityGroup.visible=false;}return metroCityGroup;}
+
 function buildBossStage(cfg){
  const group=new THREE.Group(),base=stageMat(cfg.floor,.62,.18),stone=stageMat(cfg.wall,.9),trim=stageMat(cfg.accent,.35,.5,cfg.accent),dark=stageMat(0x10151b,.5,.25),steel=stageMat(0x59636c,.35,.7),glow=stageMat(cfg.accent,.3,.25,cfg.accent);
  // HUGE FACTION WORLD EXPANSION: each of the 11 faction stages gets its own
@@ -669,17 +706,18 @@ const phonePanel=document.querySelector("#phonePanel"),phoneMapList=document.que
 function teleportToStage(index){
  if(warmupActive)return;
  warmupRoom.visible=false;
- const isRange=index===-1,isEnemyTest=index===-4;
+ const isRange=index===-1,isEnemyTest=index===-4,isMetroCity=index===-5;
+ if(isMetroCity)ensureMetroCity();
 
  activeStage=index;
- // The Master Map has its own faction guards; defer the separate boss/minion/army inspection rosters until a combat test map is entered.
- buildEnemyRosterModels();
- arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=i===index);machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
+ // Metro City is neutral: never construct faction rosters there.
+ if(isRange||isEnemyTest||index>=0)buildEnemyRosterModels();
+ arenaBase.visible=isRange;enemyTestRoom.visible=isEnemyTest;player.visible=true;skyGroup.visible=!isEnemyTest;stageGroups.forEach((g,i)=>g.visible=i===index);if(metroCityGroup)metroCityGroup.visible=isMetroCity;machineObjects.forEach(m=>m.visible=isRange||(isEnemyTest&&m.userData.stationId==="enemySpawner"));
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=isRange||(index>=0&&e.userData.rosterIndex===factionRoster)));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=isRange||(!isEnemyTest&&index>=0&&i===bossStages[index].roster));if(index>=0&&!isRange&&!isEnemyTest&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange||isEnemyTest){group.forEach(e=>e.position.copy(e.userData.homePos));}});
- stageHalfX=isRange||isEnemyTest?145:1140;stageHalfZ=isRange||isEnemyTest?135:780;player.position.set(0,0,isRange||isEnemyTest?0:34);player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
+ stageHalfX=isRange||isEnemyTest?145:(isMetroCity?520:1140);stageHalfZ=isRange||isEnemyTest?135:(isMetroCity?520:780);player.position.set(0,0,isRange||isEnemyTest?0:(isMetroCity?42:34));player.position.y=0;player.visible=true;player.traverse(o=>{o.visible=true;});player.rotation.set(0,0,0);body.rotation.set(0,0,0);leftLeg.rotation.set(0,0,0);rightLeg.rotation.set(0,0,0);leftBoot.rotation.set(0,0,0);rightBoot.rotation.set(0,0,0);leftArm.rotation.set(1,0,0);rightArm.rotation.set(1,0,0);dodgeTime=0;movementBlend=0;walkPhase=0;groundLockUntil=performance.now()+1400;ufoEscapeActive=false;setSkyBeam(false);if(isRange)placePowerLineup();else powerPickupObjects.forEach(g=>g.visible=false);yaw=0;cameraPitch=0;cameraMoveX=cameraMoveY=0;moveX=moveY=0;resetMove();if(isRange){hint.textContent="REPOSITORY: ShooterLand · SHOOTING TEST RANGE";}else if(isEnemyTest){hint.textContent="REPOSITORY: ShooterLand · ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS";}else if(isMetroCity){hint.textContent="REPOSITORY: ShooterLand · METRO CITY · NEUTRAL COMMERCIAL HUB";}else{hint.textContent="REPOSITORY: ShooterLand · "+bossStages[index].name;}phonePanel.hidden=true;
 }
-phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button><button class="bossMapButton" data-stage="-4">ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
+phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="mapReturn" data-stage="-5">METRO CITY · CITY HUB</button><button class="mapReturn" data-stage="-1">RETURN TO SHOOTING TEST MAP / DEV ROOM</button><button class="bossMapButton" data-stage="-4">ENEMY TEST ROOM · 11 BOSSES + 55 MINIONS</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 /* Lazy Master Map load UI: let Safari paint the loading state before constructing the large world. */
 phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;arenaBase.visible=false;skyGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="REPOSITORY: ShooterLand · LOADING ROOM";phonePanel.hidden=true;return;}teleportToStage(index);});
 /* Master Map uses the shared grounded controller; temporary creative flight controls removed. */
@@ -1378,7 +1416,7 @@ function finishWarmupRoom(){
  warmupRoom.visible=false;
  warmupHud.classList.add("warmup-done");
  setTimeout(()=>warmupHud.remove(),420);
- teleportToStage(-1);
+ teleportToStage(-5);
 }
 function updateWarmupRoom(now){
  if(!warmupActive)return;
