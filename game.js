@@ -178,8 +178,9 @@ g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),hea
 }
 // Boss > faction generals (the existing minions) > each general's own named army.
 const generalArmyNames=enemyRoster.map((f,i)=>f[3].map((generalName,j)=>({bossName:f[0],generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
-const rosterGroups=[],armyLineupGroups=[];let enemyModelsBuilt=false;
-function allEnemyGroups(){return rosterGroups.concat(armyLineupGroups);}
+const rosterGroups=[],armyLineupGroups=[];const enemyGroupList=[rosterGroups,armyLineupGroups];let enemyModelsBuilt=false;
+// Reuse the stable group list instead of allocating a fresh concat array during every combat scan.
+function allEnemyGroups(){return enemyGroupList;}
 function triggerEnemyHitReaction(enemy,now=performance.now()){if(enemy?.userData)enemy.userData.hitReactionUntil=now+180;}
 function setEnemyRespawn(enemy,now){if(enemy?.userData)enemy.userData.respawnAt=activeStage===-1?now+5000:0;}
 function enemyFootprintWidth(type,scale){
