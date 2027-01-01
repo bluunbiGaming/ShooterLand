@@ -765,6 +765,10 @@ function teleportToStage(index){
  // TYCOON HEIGHTS FULL FACTION TEST: 15 named army troops, five general/pre-bosses, then the Business Tycoon.
  // Keep all other faction maps on their existing layouts; this dedicated route is only stage 00 / Tycoon.
  if(index===0){
+  // TYCOON BOT SURVIVAL TEST: clear carried-over arcade powers so incoming damage is real.
+  Object.keys(powerState.untils).forEach(id=>{powerState.untils[id]=0;});
+  updatePowerState(performance.now());
+  health=100;updateHud();
   const tycoonGroup=rosterGroups[2];
   if(tycoonGroup){
    tycoonGroup[0].position.set(0,0,178); // BUSINESS TYCOON stays inside the existing executive boss chamber.
@@ -1032,6 +1036,12 @@ function updateTycoonEnemyCombat(now,dt){
     nextPlayerDamageAt=now+520;
     health=Math.max(0,health-shot.damage);
     updateHud(); // Keep the existing health bar and reload-linked visual effects intact.
+    if(health<=0&&bluunbiTester1.enabled){
+     bluunbiTester1.enabled=false;fireHeld=false;moveX=0;moveY=0;
+     const stateLabel=document.querySelector('#bt1State'),targetLabel=document.querySelector('#bt1Target');
+     if(stateLabel)stateLabel.textContent='PLAYER BOT · DOWN';
+     if(targetLabel)targetLabel.textContent='BOT ELIMINATED · '+bluunbiTester1.kills+' KOs';
+    }
    }
   }else if(shot.life<=0){
    scene.remove(shot.mesh);enemyProjectiles.splice(i,1);
