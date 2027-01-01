@@ -787,7 +787,17 @@ function teleportToStage(index){
   }
   for(const army of armyLineupGroups){
    if(army[0]?.userData?.rosterIndex!==2)continue;
-   const generalIndex=army[0].userData.generalIndex??0;
+   const first=army[0].userData;
+   // The 79 security troops are a single large group with no generalIndex.
+   // Keep them in their own 10-column inspection formation instead of stacking them at general 0.
+   if(first.isArmyTroop&&first.generalIndex===undefined){
+    army.forEach((enemy,n)=>{
+     const col=n%10,row=Math.floor(n/10);
+     enemy.position.set(-22.5+col*5,0,245+row*4.8);
+    });
+    continue;
+   }
+   const generalIndex=first.generalIndex??0;
    army.forEach((enemy,roleIndex)=>{
     const laneX=(generalIndex-2)*34+(roleIndex-1)*7;
     const laneZ=roleIndex===0?-500:roleIndex===1?-190:60;
@@ -1269,7 +1279,7 @@ function shootingFootGlow(){if(reloadPowerCount<21)return;for(const boot of [lef
 const shotNormalGeometry=new THREE.CylinderGeometry(.018,.028,.16,6),shotPistolMaterial=new THREE.MeshBasicMaterial({color:0xfff1c7}),shotRifleMaterial=new THREE.MeshBasicMaterial({color:0xffd27b}),shotCasingGeometry=new THREE.CylinderGeometry(.012,.012,.055,6),shotCasingMaterial=new THREE.MeshStandardMaterial({color:0xc6a34d,metalness:.85,roughness:.22}),shotFireOuterGeometry=new THREE.SphereGeometry(.29,12,10),shotFireCoreGeometry=new THREE.SphereGeometry(.17,10,8),shotFlameTailGeometry=new THREE.ConeGeometry(.22,.72,9),shotFireOuterMaterial=new THREE.MeshBasicMaterial({color:0xff4a08,emissive:0xff2600,emissiveIntensity:2.4}),shotFireCoreMaterial=new THREE.MeshBasicMaterial({color:0xffed75,emissive:0xffa800,emissiveIntensity:2.8}),shotFlameTailMaterial=new THREE.MeshBasicMaterial({color:0xff6a12,emissive:0xff3000,emissiveIntensity:1.8});
 function shoot(){const d=weaponDefs[weaponIndex],now=performance.now();if(reloadShootDeadline>0){if(now<=reloadShootDeadline){reloadShootDeadline=now+5000;updateReloadPowerTimer()}else resetReloadPower()}if(reloading||ammo<=0){if(ammo<=0)reload();return}if(now-lastShot<d.rate/powerState.speed)return;lastShot=now;ammo--;pitch=Math.min(.42,pitch+d.recoil);cameraKick=Math.min(.12,cameraKick+(d.type==='bazooka'?.07:d.type==='pistol'?.025:d.type==='machine'?.035:.045));updateHud();sound('shot',d);
  // Match BluunbiRoom home-base firing: bullets travel level in the character's yaw direction, never follow camera pitch vertically.
- const start=gunRoot.localToWorld(new THREE.Vector3(0,.02,-.5));aimDir.set(-Math.sin(yaw),0,-Math.cos(yaw));aimDir.x+=(Math.random()-.5)*d.spread;aimDir.z+=(Math.random()-.5)*d.spread;aimDir.normalize();muzzleFlash(start);shootingFootGlow();if(performance.now()<dualGunActiveUntil){const offhandStart=duplicateGunRoot.localToWorld(new THREE.Vector3(0,.02,-.5));muzzleFlash(offhandStart);}let mesh;if(powerState.fire){mesh=new THREE.Group();const fireOuter=new THREE.Mesh(shotFireOuterGeometry,shotFireOuterMaterial);const fireCore=new THREE.Mesh(shotFireCoreGeometry,shotFireCoreMaterial);const flameTail=new THREE.Mesh(shotFlameTailGeometry,shotFlameTailMaterial);flameTail.position.y=-.38;mesh.add(fireOuter,fireCore,flameTail);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),aimDir);}else{mesh=new THREE.Mesh(shotNormalGeometry,d.id==='pistol'?shotPistolMaterial:shotRifleMaterial);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),aimDir);}mesh.position.copy(start);scene.add(mesh);projectiles.push({mesh,dir:aimDir.clone(),speed:d.speed,life:1.5});if(performance.now()<dualGunActiveUntil){const second=mesh.clone();second.position.copy(duplicateGunRoot.localToWorld(new THREE.Vector3(0,.02,-.5)));scene.add(second);projectiles.push({mesh:second,dir:aimDir.clone(),speed:d.speed,life:1.5});}if(d.type!=='pistol'){const casing=new THREE.Mesh(shotCasingGeometry,shotCasingMaterial);casing.rotation.z=Math.PI/2;casing.position.copy(start).add(new THREE.Vector3(.1,.03,.04));scene.add(casing);fx.push({obj:casing,life:.48,velocity:new THREE.Vector3(.9+Math.random(),1.5+Math.random(),.3+Math.random()),casing:true})}}
+ const start=gunRoot.localToWorld(new THREE.Vector3(0,.02,-.5));aimDir.set(-Math.sin(yaw),0,-Math.cos(yaw));if(!bluunbiTester1.enabled){aimDir.x+=(Math.random()-.5)*d.spread;aimDir.z+=(Math.random()-.5)*d.spread;}aimDir.normalize();muzzleFlash(start);shootingFootGlow();if(performance.now()<dualGunActiveUntil){const offhandStart=duplicateGunRoot.localToWorld(new THREE.Vector3(0,.02,-.5));muzzleFlash(offhandStart);}let mesh;if(powerState.fire){mesh=new THREE.Group();const fireOuter=new THREE.Mesh(shotFireOuterGeometry,shotFireOuterMaterial);const fireCore=new THREE.Mesh(shotFireCoreGeometry,shotFireCoreMaterial);const flameTail=new THREE.Mesh(shotFlameTailGeometry,shotFlameTailMaterial);flameTail.position.y=-.38;mesh.add(fireOuter,fireCore,flameTail);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),aimDir);}else{mesh=new THREE.Mesh(shotNormalGeometry,d.id==='pistol'?shotPistolMaterial:shotRifleMaterial);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),aimDir);}mesh.position.copy(start);scene.add(mesh);projectiles.push({mesh,dir:aimDir.clone(),speed:d.speed,life:1.5});if(performance.now()<dualGunActiveUntil){const second=mesh.clone();second.position.copy(duplicateGunRoot.localToWorld(new THREE.Vector3(0,.02,-.5)));scene.add(second);projectiles.push({mesh:second,dir:aimDir.clone(),speed:d.speed,life:1.5});}if(d.type!=='pistol'){const casing=new THREE.Mesh(shotCasingGeometry,shotCasingMaterial);casing.rotation.z=Math.PI/2;casing.position.copy(start).add(new THREE.Vector3(.1,.03,.04));scene.add(casing);fx.push({obj:casing,life:.48,velocity:new THREE.Vector3(.9+Math.random(),1.5+Math.random(),.3+Math.random()),casing:true})}}
 
 /* BLUUNBI TESTER 1 — player-style gameplay AI.
    Uses the same player movement, camera yaw, weapon selection, reload, dodge and shoot functions as a human player. */
@@ -1312,7 +1322,8 @@ function updateBluunbiTester1(now,dt){
   document.querySelector("#bt1State").textContent="PLAYER BOT · MAP CLEAR";
   return;
  }
- document.querySelector("#bt1State").textContent="PLAYER BOT · ACTIVE · "+remaining+" LEFT";
+ const displayedRemaining=activeStage===0?Math.max(0,bluunbiTester1.total-bluunbiTester1.kills):remaining;
+ document.querySelector("#bt1State").textContent="PLAYER BOT · ACTIVE · "+displayedRemaining+" LEFT";
  const dx=best.position.x-player.position.x,dz=best.position.z-player.position.z;
  const desiredYaw=Math.atan2(-dx,-dz);
  const angleDelta=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
@@ -1347,7 +1358,7 @@ function updateBluunbiTester1(now,dt){
   bluunbiTester1.lastPosition.copy(player.position);bluunbiTester1.lastProgressAt=now;
  }
  const label=best.userData.name||(best.userData.boss?"Boss":"Enemy");
- document.querySelector("#bt1Target").textContent=label+" · "+Math.round(distance)+"m · "+(fireHeld?"FIRING":"AIMING")+" · "+remaining+" LEFT · "+bluunbiTester1.kills+" KOs";
+ document.querySelector("#bt1Target").textContent=label+" · "+Math.round(distance)+"m · "+(fireHeld?"FIRING":"AIMING")+" · "+displayedRemaining+" LEFT · "+bluunbiTester1.kills+" KOs";
 }
 
 function setMovement(e){const r=document.querySelector('#moveBase').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=42,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}document.querySelector('#moveKnob').style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
