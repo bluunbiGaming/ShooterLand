@@ -1149,7 +1149,7 @@ function shoot(){const d=weaponDefs[weaponIndex],now=performance.now();if(reload
 
 /* BLUUNBI TESTER 1 — player-style gameplay AI.
    Uses the same player movement, camera yaw, weapon selection, reload, dodge and shoot functions as a human player. */
-const bluunbiTester1={name:"BLUUNBI TESTER 1",enabled:false,target:null,strafeSign:1,nextStrafeAt:0,lastDecisionAt:0,kills:0};
+const bluunbiTester1={name:"BLUUNBI TESTER 1",enabled:false,target:null,strafeSign:1,nextStrafeAt:0,lastDecisionAt:0,kills:0,total:0,lastPosition:null,lastProgressAt:0};
 const testerPanel=document.createElement("div");
 testerPanel.id="bluunbiTester1Panel";
 testerPanel.innerHTML='<button id="bt1Min" type="button" aria-label="Collapse bot controls">−</button><div class="bt1-name">BLUUNBI TESTER 1</div><div class="bt1-state" id="bt1State">PLAYER BOT · OFF</div><button id="bt1Toggle" type="button">START BOT</button><div class="bt1-target" id="bt1Target">Waiting for command</div>';
@@ -1170,45 +1170,60 @@ window.bluunbiTester1=bluunbiTester1;
 function updateBluunbiTester1(now,dt){
  if(!bluunbiTester1.enabled)return;
  if(warmupActive||activeStage<0){moveX=0;moveY=0;fireHeld=false;document.querySelector("#bt1Target").textContent="Enter a combat map to begin";return;}
- let best=null,bestDistance=Infinity;
+ let best=null,bestDistance=Infinity,remaining=0;
  const candidates=new Set(scene.children.filter(object=>object?.userData?.enemy));
  for(const collection of allEnemyGroups())for(const group of collection)for(const enemy of group)candidates.add(enemy);
  for(const enemy of candidates){
-  if(!enemy||!enemy.visible||!enemy.userData?.enemy||!enemy.userData?.alive)continue;
-  const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z;
-  const distance=Math.hypot(dx,dz);
+  const u=enemy?.userData;
+  if(!enemy||!u?.enemy||!u.alive||!enemy.visible)continue;
+  remaining++;
+  const distance=Math.hypot(enemy.position.x-player.position.x,enemy.position.z-player.position.z);
   if(distance<bestDistance){bestDistance=distance;best=enemy;}
  }
+ bluunbiTester1.total=Math.max(bluunbiTester1.total,bluunbiTester1.kills+remaining);
  bluunbiTester1.target=best;
- if(!best){moveX=0;moveY=0;fireHeld=false;yaw+=dt*.28;document.querySelector("#bt1Target").textContent="No live enemies · scanning";return;}
+ if(!best){
+  moveX=0;moveY=0;fireHeld=false;
+  document.querySelector("#bt1Target").textContent="MAP CLEAR · "+bluunbiTester1.kills+" KOs";
+  document.querySelector("#bt1State").textContent="PLAYER BOT · MAP CLEAR";
+  return;
+ }
+ document.querySelector("#bt1State").textContent="PLAYER BOT · ACTIVE · "+remaining+" LEFT";
  const dx=best.position.x-player.position.x,dz=best.position.z-player.position.z;
  const desiredYaw=Math.atan2(-dx,-dz);
- let angleDelta=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- yaw+=THREE.MathUtils.clamp(angleDelta,-dt*3.8,dt*3.8);
- const aligned=Math.abs(angleDelta)<.19;
+ const angleDelta=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+ yaw+=THREE.MathUtils.clamp(angleDelta,-dt*4.8,dt*4.8);
+ const aimError=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
+ const aligned=Math.abs(aimError)<.13;
  const distance=bestDistance;
- // Pick a sensible weapon for the engagement distance without resetting ammo every frame.
  const wantedType=distance<7?"pistol":distance<15?"machine":"automatic";
  const slot=activeTestWeapons.findIndex(i=>weaponDefs[i]?.type===wantedType);
- if(slot>=0&&weaponDefs[weaponIndex]?.type!==wantedType&&now-(bluunbiTester1.lastWeaponChange||0)>2200){
+ if(slot>=0&&weaponDefs[weaponIndex]?.type!==wantedType&&now-(bluunbiTester1.lastWeaponChange||0)>1400){
   selectWeapon(slot);bluunbiTester1.lastWeaponChange=now;
  }
- if(reloading){moveY=distance>9?-0.75:0;moveX=bluunbiTester1.strafeSign*.85;fireHeld=false;return;}
- if(ammo<=0){reload();moveY=distance>8?-0.7:0;moveX=bluunbiTester1.strafeSign;fireHeld=false;return;}
+ if(reloading){moveY=distance>10?-.8:0;moveX=bluunbiTester1.strafeSign*.75;fireHeld=false;return;}
+ if(ammo<=0){reload();moveY=distance>9?-.75:0;moveX=bluunbiTester1.strafeSign*.8;fireHeld=false;return;}
  if(now>=bluunbiTester1.nextStrafeAt){
   bluunbiTester1.strafeSign=Math.random()<.5?-1:1;
-  bluunbiTester1.nextStrafeAt=now+850+Math.random()*1250;
+  bluunbiTester1.nextStrafeAt=now+700+Math.random()*900;
  }
- // Maintain a combat distance, strafe while aiming, and retreat/dodge if an enemy closes in.
- moveY=distance>18?-0.82:distance<7?.42:0;
- moveX=bluunbiTester1.strafeSign*(distance<5?.7:.92);
- if(distance<4.8&&dodgeCooldown<=0&&now-(bluunbiTester1.lastDodge||0)>1250){
+ // Close the gap decisively, then keep moving laterally while maintaining a clear firing lane.
+ moveY=distance>11?-.9:distance<5?.38:-.16;
+ moveX=bluunbiTester1.strafeSign*(distance<5?.55:.72);
+ if(distance<4.8&&dodgeCooldown<=0&&now-(bluunbiTester1.lastDodge||0)>1100){
   if(dodge(bluunbiTester1.strafeSign)){bluunbiTester1.lastDodge=now;bluunbiTester1.strafeSign*=-1;}
  }
- fireHeld=aligned&&distance<42;
- if(!fireHeld&&distance<12)moveY=-.45;
- const label=best.userData.name|| (best.userData.boss?"Boss":"Enemy");
- document.querySelector("#bt1Target").textContent=label+" · "+Math.round(distance)+"m · "+(fireHeld?"FIRING":"AIMING");
+ fireHeld=aligned&&distance<48;
+ if(!aligned&&distance<10)moveY=-.55;
+ // If movement has stalled against geometry, reverse and switch strafe direction before reacquiring.
+ if(!bluunbiTester1.lastPosition){bluunbiTester1.lastPosition=player.position.clone();bluunbiTester1.lastProgressAt=now;}
+ if(now-bluunbiTester1.lastProgressAt>2200){
+  const travelled=player.position.distanceTo(bluunbiTester1.lastPosition);
+  if(travelled<.8){moveY=.72;bluunbiTester1.strafeSign*=-1;fireHeld=false;}
+  bluunbiTester1.lastPosition.copy(player.position);bluunbiTester1.lastProgressAt=now;
+ }
+ const label=best.userData.name||(best.userData.boss?"Boss":"Enemy");
+ document.querySelector("#bt1Target").textContent=label+" · "+Math.round(distance)+"m · "+(fireHeld?"FIRING":"AIMING")+" · "+remaining+" LEFT · "+bluunbiTester1.kills+" KOs";
 }
 
 function setMovement(e){const r=document.querySelector('#moveBase').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy;const max=42,len=Math.hypot(dx,dy)||1;if(len>max){dx=dx/len*max;dy=dy/len*max}document.querySelector('#moveKnob').style.transform='translate('+dx+'px,'+dy+'px)';moveX=dx/max;moveY=dy/max}
@@ -1557,7 +1572,7 @@ if(dodgeTime>0){
  if(moving){leftLeg.rotation.x=stride;rightLeg.rotation.x=-stride;leftBoot.rotation.x=leftToeLift;rightBoot.rotation.x=rightToeLift;leftBoot.rotation.z=-move.x*.045*movementBlend;rightBoot.rotation.z=-move.x*.045*movementBlend;leftArm.rotation.x=1.0-stride*.4;rightArm.rotation.x=1.0+stride*.4;const leanSide=-move.x*.11*movementBlend,leanForward=move.y*.055*movementBlend;player.rotation.z=THREE.MathUtils.damp(player.rotation.z,leanSide,10,dt);player.rotation.x=THREE.MathUtils.damp(player.rotation.x,leanForward,9,dt);body.rotation.z=THREE.MathUtils.damp(body.rotation.z,-move.x*.03*movementBlend,11,dt);body.rotation.x=THREE.MathUtils.damp(body.rotation.x,move.y*.022*movementBlend,11,dt);leftLeg.rotation.z=THREE.MathUtils.damp(leftLeg.rotation.z,-move.x*.03,10,dt);rightLeg.rotation.z=THREE.MathUtils.damp(rightLeg.rotation.z,-move.x*.03,10,dt);}
  else{player.rotation.z=THREE.MathUtils.damp(player.rotation.z,0,8,dt);player.rotation.x=THREE.MathUtils.damp(player.rotation.x,0,8,dt);body.rotation.z=THREE.MathUtils.damp(body.rotation.z,0,9,dt);body.rotation.x=THREE.MathUtils.damp(body.rotation.x,0,9,dt);leftLeg.rotation.x=THREE.MathUtils.damp(leftLeg.rotation.x,0,8,dt);rightLeg.rotation.x=THREE.MathUtils.damp(rightLeg.rotation.x,0,8,dt);leftLeg.rotation.z=THREE.MathUtils.damp(leftLeg.rotation.z,0,8,dt);rightLeg.rotation.z=THREE.MathUtils.damp(rightLeg.rotation.z,0,8,dt);leftBoot.rotation.x=THREE.MathUtils.damp(leftBoot.rotation.x,0,9,dt);rightBoot.rotation.x=THREE.MathUtils.damp(rightBoot.rotation.x,0,9,dt);leftBoot.rotation.z=THREE.MathUtils.damp(leftBoot.rotation.z,0,9,dt);rightBoot.rotation.z=THREE.MathUtils.damp(rightBoot.rotation.z,0,9,dt);}
 }if(weaponIndex>=0){if(weaponDefs[weaponIndex].type==='pistol'&&fireHeld){/* Pistol shell-guard stance: right arm aims one-handed; left arm rises across the brow, elbows flared outward. */leftArm.rotation.x=1.34;leftArm.rotation.z=.92;rightArm.rotation.x=1.18;rightArm.rotation.z=-.48;}else{leftArm.rotation.x=1.08;leftArm.rotation.z=.52;rightArm.rotation.x=1.08;rightArm.rotation.z=-.18;}}gunRoot.rotation.x=-pitch*.4;if(now>=dualGunActiveUntil&&dualGunActiveUntil>0){dualGunActiveUntil=0;duplicateGunRoot.clear();updateDualGunButton(now)}else updateDualGunButton(now);if(fireHeld)shoot();cameraKick=THREE.MathUtils.damp(cameraKick,0,6.8,dt);cameraOffset.set(Math.sin(yaw)*5,3.2+cameraPitch*2+cameraKick*.045,Math.cos(yaw)*5.5);const desired=player.position.clone().add(cameraOffset);camera.position.lerp(desired,1-Math.exp(-dt*8.5));lookTarget.copy(player.position).add(new THREE.Vector3(-Math.sin(yaw)*2,1.35+cameraPitch*2.2+cameraKick*.28,-Math.cos(yaw)*2));camera.lookAt(lookTarget);
-for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.dir,p.speed*dt);p.life-=dt;let enemyHit=null;if(!warmupActive&&activeStage>=0){for(const collection of allEnemyGroups()){for(const group of collection){for(const enemy of group){if(!enemy?.userData)continue;const u=enemy.userData;if(!u.alive||!enemy.visible)continue;const dx=p.mesh.position.x-enemy.position.x,dy=p.mesh.position.y-(enemy.position.y+(u.boss?6.2:1.15)),dz=p.mesh.position.z-enemy.position.z,hitRadius=u.boss?5.0:1.0;if(dx*dx+dy*dy+dz*dz<hitRadius*hitRadius){enemyHit=enemy;break}}if(enemyHit)break}if(enemyHit)break}}if(enemyHit){const u=enemyHit.userData,hit=p.mesh.position.clone(),bloodColor=({human:0xd9233d,witch:0x49d65a,dragon:0xff742b,wolf:0x9a4d3d,engineer:0xff8b3d,chef:0xe65d32,roach:0x8acb35,alien:0x28d9c5,knight:0xff9c37})[u.type]||0xd9233d;scene.remove(p.mesh);projectiles.splice(i,1);sound('enemyHit',weaponDefs[weaponIndex]);triggerEnemyHitReaction(enemyHit,performance.now());u.health=Math.max(0,u.health-(u.boss?24:35)*powerState.damage);if(powerState.insta)u.health=0;if(powerState.fire){const flame=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xff5a16,emissive:0xff2600}));flame.position.copy(hit);scene.add(flame);fx.push({obj:flame,life:.22,velocity:new THREE.Vector3(0,.8,0)});}const fill=u.healthBar;fill.scale.x=Math.max(.001,u.health/u.maxHealth);fill.position.x=-(1-u.health/u.maxHealth)*(u.boss?.75:.45);fill.material.color.set(u.health/u.maxHealth>.5?0x53e38a:u.health/u.maxHealth>.25?0xffc34d:0xff4b59);for(let n=0;n<3;n++){const drop=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.025,5,4),new THREE.MeshBasicMaterial({color:bloodColor}));drop.position.copy(hit);scene.add(drop);fx.push({obj:drop,life:.3+Math.random()*.35,velocity:new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.3,(Math.random()-.5)*3),blood:true})}if(u.health<=0){showEnemyKillPoints(enemyHit);showMiddleMinionExplosion(enemyHit);registerBossCompanionUnlock(enemyHit);registerEnemyComboKill(performance.now());sound('enemyKill',weaponDefs[weaponIndex]);u.alive=false;u.deathStartedAt=performance.now();u.disappearAt=u.deathStartedAt+1350;u.respawnAt=0;u.deathTiltX=(p.dir.z>=0?1:-1)*Math.PI/2;u.deathTiltZ=(p.dir.x>=0?-1:1)*.08;u.healthBarGroup.visible=false;const nameTag=enemyHit.getObjectByName("enemyNameLabel");if(nameTag)nameTag.visible=false;const bossBadge=enemyHit.getObjectByName("bossIdentificationBadge");if(bossBadge)bossBadge.visible=false;}}else if(p.life<=0||(activeStage===-1&&(Math.abs(p.mesh.position.x)>165||Math.abs(p.mesh.position.z)>155))||(activeStage!==-1&&(Math.abs(p.mesh.position.x)>115||Math.abs(p.mesh.position.z)>65))){const hit=p.mesh.position.clone();scene.remove(p.mesh);for(let n=0;n<1;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.02,4,3),new THREE.MeshBasicMaterial({color:0xffc76b}));spark.position.copy(hit);scene.add(spark);fx.push({obj:spark,life:.12+Math.random()*.1,velocity:new THREE.Vector3((Math.random()-.5)*2,Math.random()*1.5,(Math.random()-.5)*2)})}projectiles.splice(i,1)}}
+for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.mesh.position.addScaledVector(p.dir,p.speed*dt);p.life-=dt;let enemyHit=null;if(!warmupActive&&activeStage>=0){for(const collection of allEnemyGroups()){for(const group of collection){for(const enemy of group){if(!enemy?.userData)continue;const u=enemy.userData;if(!u.alive||!enemy.visible)continue;const dx=p.mesh.position.x-enemy.position.x,dy=p.mesh.position.y-(enemy.position.y+(u.boss?6.2:1.15)),dz=p.mesh.position.z-enemy.position.z,hitRadius=u.boss?5.0:1.0;if(dx*dx+dy*dy+dz*dz<hitRadius*hitRadius){enemyHit=enemy;break}}if(enemyHit)break}if(enemyHit)break}}if(enemyHit){const u=enemyHit.userData,hit=p.mesh.position.clone(),bloodColor=({human:0xd9233d,witch:0x49d65a,dragon:0xff742b,wolf:0x9a4d3d,engineer:0xff8b3d,chef:0xe65d32,roach:0x8acb35,alien:0x28d9c5,knight:0xff9c37})[u.type]||0xd9233d;scene.remove(p.mesh);projectiles.splice(i,1);sound('enemyHit',weaponDefs[weaponIndex]);triggerEnemyHitReaction(enemyHit,performance.now());u.health=Math.max(0,u.health-(u.boss?24:35)*powerState.damage);if(powerState.insta)u.health=0;if(powerState.fire){const flame=new THREE.Mesh(new THREE.SphereGeometry(.16,8,6),new THREE.MeshBasicMaterial({color:0xff5a16,emissive:0xff2600}));flame.position.copy(hit);scene.add(flame);fx.push({obj:flame,life:.22,velocity:new THREE.Vector3(0,.8,0)});}const fill=u.healthBar;fill.scale.x=Math.max(.001,u.health/u.maxHealth);fill.position.x=-(1-u.health/u.maxHealth)*(u.boss?.75:.45);fill.material.color.set(u.health/u.maxHealth>.5?0x53e38a:u.health/u.maxHealth>.25?0xffc34d:0xff4b59);for(let n=0;n<3;n++){const drop=new THREE.Mesh(new THREE.SphereGeometry(.045+Math.random()*.025,5,4),new THREE.MeshBasicMaterial({color:bloodColor}));drop.position.copy(hit);scene.add(drop);fx.push({obj:drop,life:.3+Math.random()*.35,velocity:new THREE.Vector3((Math.random()-.5)*3,Math.random()*2.3,(Math.random()-.5)*3),blood:true})}if(u.health<=0){bluunbiTester1.kills++;showEnemyKillPoints(enemyHit);showMiddleMinionExplosion(enemyHit);registerBossCompanionUnlock(enemyHit);registerEnemyComboKill(performance.now());sound('enemyKill',weaponDefs[weaponIndex]);u.alive=false;u.deathStartedAt=performance.now();u.disappearAt=u.deathStartedAt+1350;u.respawnAt=0;u.deathTiltX=(p.dir.z>=0?1:-1)*Math.PI/2;u.deathTiltZ=(p.dir.x>=0?-1:1)*.08;u.healthBarGroup.visible=false;const nameTag=enemyHit.getObjectByName("enemyNameLabel");if(nameTag)nameTag.visible=false;const bossBadge=enemyHit.getObjectByName("bossIdentificationBadge");if(bossBadge)bossBadge.visible=false;}}else if(p.life<=0||(activeStage===-1&&(Math.abs(p.mesh.position.x)>165||Math.abs(p.mesh.position.z)>155))||(activeStage!==-1&&(Math.abs(p.mesh.position.x)>115||Math.abs(p.mesh.position.z)>65))){const hit=p.mesh.position.clone();scene.remove(p.mesh);for(let n=0;n<1;n++){const spark=new THREE.Mesh(new THREE.SphereGeometry(.02,4,3),new THREE.MeshBasicMaterial({color:0xffc76b}));spark.position.copy(hit);scene.add(spark);fx.push({obj:spark,life:.12+Math.random()*.1,velocity:new THREE.Vector3((Math.random()-.5)*2,Math.random()*1.5,(Math.random()-.5)*2)})}projectiles.splice(i,1)}}
 for(let i=fx.length-1;i>=0;i--){const effect=fx[i];effect.life-=dt;if(effect.explosionRing){const progress=1-effect.life/.72;effect.obj.scale.setScalar(1+progress*effect.maxScale);effect.obj.material.opacity=Math.max(0,effect.life/.72);effect.obj.position.y=.12+progress*.15;}if(effect.explosionCore){effect.obj.scale.setScalar(1+(.42-effect.life)/.42*4);effect.obj.material.opacity=Math.max(0,effect.life/.42);}if(effect.wind){if(effect.forward)effect.obj.position.addScaledVector(forward,dt*4.2);else effect.obj.position.addScaledVector(right,-effect.side*dt*4.2);effect.obj.children.forEach(line=>{line.material.opacity=Math.max(0,effect.life/.32)})}if(effect.velocity){effect.obj.position.addScaledVector(effect.velocity,dt);if(!effect.pointMarker)effect.velocity.y-=effect.casing?4.2:2.6;if(effect.obj.material&&effect.obj.material.transparent)effect.obj.material.opacity=Math.max(0,effect.life/(effect.pointMarker?.25:.22))}if(effect.life<=0){scene.remove(effect.obj);if(effect.wind)effect.obj.children.forEach(line=>{line.geometry.dispose();line.material.dispose()});if(effect.obj.geometry&&!effect.sharedGeometry)effect.obj.geometry.dispose();if(effect.obj.material)effect.obj.material.dispose();fx.splice(i,1)}}
 if(ufoEscapeActive){const escapeElapsed=enemyNow-ufoEscapeStartedAt;if(escapeElapsed>=7000){ufoEscapeActive=false;setSkyBeam(false);player.position.set(96,0,48);player.position.y=0;player.rotation.x=0;player.rotation.z=0;body.rotation.x=0;body.rotation.z=0;rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();hint.textContent="GAME: BLUUNBI · UFO SAFE ZONE · ENEMIES CLEAR";}}playerSpotBeam.position.x=player.position.x;playerSpotBeam.position.z=player.position.z;playerSpotCore.position.x=player.position.x;playerSpotCore.position.z=player.position.z;playerSpotPool.position.x=player.position.x;playerSpotPool.position.z=player.position.z;playerSpotLight.position.set(player.position.x,40,player.position.z);playerSpotLight.target.position.set(player.position.x,player.position.y+.05,player.position.z);renderer.render(scene,camera)}
 function resizeGame(){const w=Math.max(1,document.documentElement.clientWidth||innerWidth),h=Math.max(1,window.visualViewport?.height||document.documentElement.clientHeight||innerHeight);camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,mobilePerformanceMode?.9:1.25));}window.addEventListener('resize',resizeGame);window.visualViewport?.addEventListener('resize',resizeGame);window.addEventListener('orientationchange',()=>setTimeout(resizeGame,150));resizeGame();animate();
