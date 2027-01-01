@@ -270,7 +270,6 @@ function buildEnemyRosterModels(){
   }
   armyLineupGroups.push(tycoonTestTroops);
 }
-}
 // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
 const machineStations=[
  {id:"weapon",name:"WEAPON FORGE",desc:"Weapon blueprints and damage upgrades",color:0x57d9f5},
