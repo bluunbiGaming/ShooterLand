@@ -178,7 +178,7 @@ g.userData={enemy:true,name,type,boss,frozen:true,homePos:g.position.clone(),hea
 }
 // Boss > faction generals (the existing minions) > each general's own named army.
 const generalArmyNames=enemyRoster.map((f,i)=>f[3].map((generalName,j)=>({bossName:f[0],generalName,armyName:generalName+" ARMY",troops:[generalName+" REGULAR TROOP",generalName+" SPECIALIST",generalName+" HEAVY TROOP"],factionIndex:i,generalIndex:j})));
-const rosterGroups=[],armyLineupGroups=[];const enemyGroupList=[rosterGroups,armyLineupGroups];let enemyModelsBuilt=false;
+const rosterGroups=Array.from({length:enemyRoster.length},()=>[]),armyLineupGroups=[];const enemyGroupList=[rosterGroups,armyLineupGroups];const enemyModelsBuilt=new Set();
 // Reuse the stable group list instead of allocating a fresh concat array during every combat scan.
 function allEnemyGroups(){return enemyGroupList;}
 function triggerEnemyHitReaction(enemy,now=performance.now()){if(enemy?.userData)enemy.userData.hitReactionUntil=now+180;}
@@ -194,12 +194,13 @@ function enemyFootprintDepth(type,scale){
  if(type==="roach")return 2.6*scale;
  return 1.3*scale;
 }
-function buildEnemyRosterModels(){
- if(enemyModelsBuilt)return;
- enemyModelsBuilt=true;
- // Build only on entry to a combat map; calculate safe footprints for every scaled model before placing a faction.
+function buildEnemyRosterModels(rosterIndex){
+ if(enemyModelsBuilt.has(rosterIndex))return;
+ const f=enemyRoster[rosterIndex];if(!f)return;
+ enemyModelsBuilt.add(rosterIndex);
+ // Build only the faction requested by the selected boss arena, not all 11 worlds at once.
  let factionCursor=-80;
- enemyRoster.forEach((f,i)=>{
+ {const i=rosterIndex;
   const bossDepth=enemyFootprintDepth(f[1],4.5);
   const minionScales=f[3].map((_,j)=>1+j*.65);
   const minionWidths=minionScales.map(scale=>enemyFootprintWidth(f[1],scale));
@@ -241,9 +242,10 @@ function buildEnemyRosterModels(){
     return troop;
    });armyLineupGroups.push(army);
   });
-  rosterGroups.push(group);
- });
+  rosterGroups[rosterIndex]=group;
+ }
   // Tycoon test roster: 1 boss + 5 generals + 15 general troops + 79 security troops = 100 enemies.
+  if(rosterIndex===2){
   const tycoonTestTroops=[];
   for(let n=0;n<79;n++){
    const col=n%10,row=Math.floor(n/10);
@@ -258,7 +260,7 @@ function buildEnemyRosterModels(){
    tycoonTestTroops.push(troop);
   }
   armyLineupGroups.push(tycoonTestTroops);
- 
+  }
 }
 // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
 const machineStations=[
@@ -742,7 +744,7 @@ function teleportToStage(index){
  const isRange=index===-1,isPersonalHQ=index===-6;
  if(isPersonalHQ)ensurePersonalHQ();
  activeStage=index;
- if(index>=0)buildEnemyRosterModels();
+ if(index>=0)buildEnemyRosterModels(bossStages[index].roster);
  arenaBase.visible=isRange;player.visible=true;skyGroup.visible=!isPersonalHQ;stageGroups.forEach((g,i)=>g.visible=i===index);if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=isRange);
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=index>=0&&e.userData.rosterIndex===factionRoster));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=index>=0&&i===bossStages[index].roster);if(index>=0&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
