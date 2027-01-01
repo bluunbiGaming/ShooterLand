@@ -1602,7 +1602,7 @@ yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;
 stageHalfX=58;stageHalfZ=58; // Huge loading-room shooting range: generous movement, firing lanes, and dodge space.
 camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);
 arenaBase.visible=false;skyGroup.visible=false;
-stageGroups.forEach(g=>g.visible=false);
+stageGroups.forEach(g=>{if(g)g.visible=false;});
 machineObjects.forEach(m=>m.visible=false);
 rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
 armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));
