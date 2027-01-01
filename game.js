@@ -736,15 +736,15 @@ function teleportToStage(index){
  if(index===0){
   const tycoonGroup=rosterGroups[2];
   if(tycoonGroup){
-   tycoonGroup[0].position.set(0,0,560); // BUSINESS TYCOON stays at the executive boss suite.
-   tycoonGroup.slice(1).forEach((enemy,j)=>enemy.position.set((j-2)*38,0,240)); // Five named generals guard the pre-boss approach.
+   tycoonGroup[0].position.set(0,0,178); // BUSINESS TYCOON stays inside the existing executive boss chamber.
+   tycoonGroup.slice(1).forEach((enemy,j)=>enemy.position.set((j-2)*22,0,120)); // Five named generals hold the final pre-boss checkpoint.
   }
   for(const army of armyLineupGroups){
    if(army[0]?.userData?.rosterIndex!==2)continue;
    const generalIndex=army[0].userData.generalIndex??0;
    army.forEach((enemy,roleIndex)=>{
     const laneX=(generalIndex-2)*34+(roleIndex-1)*7;
-    const laneZ=roleIndex===0?-500:roleIndex===1?-190:80;
+    const laneZ=roleIndex===0?-500:roleIndex===1?-190:60;
     enemy.position.set(laneX,0,laneZ);
    });
   }
