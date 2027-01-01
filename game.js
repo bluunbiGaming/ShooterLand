@@ -1316,9 +1316,9 @@ function updateBluunbiTester1(now,dt){
  const dx=best.position.x-player.position.x,dz=best.position.z-player.position.z;
  const desiredYaw=Math.atan2(-dx,-dz);
  const angleDelta=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- yaw+=THREE.MathUtils.clamp(angleDelta,-dt*4.8,dt*4.8);
- const aimError=((desiredYaw-yaw+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;
- const aligned=Math.abs(aimError)<.13;
+ // Turn to acquire the target, but never fire while rotating. This prevents a stream of individually straight shots from drawing a curved path as the bot swings its aim.
+ const aligned=Math.abs(angleDelta)<.10;
+ if(!aligned)yaw+=THREE.MathUtils.clamp(angleDelta,-dt*4.8,dt*4.8);
  const distance=bestDistance;
  const wantedType=distance<7?"pistol":distance<15?"machine":"automatic";
  const slot=activeTestWeapons.findIndex(i=>weaponDefs[i]?.type===wantedType);
