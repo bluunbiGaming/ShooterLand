@@ -337,7 +337,21 @@ const bossStages=[
 // Main Map connected-world and Faction World systems removed; faction test maps remain.
 
 
-const stageGroups=[];
+const stageGroups=Array(bossStages.length).fill(null);
+let streamedStageIndex=-1;
+function disposeStreamedStage(index){
+ const group=stageGroups[index];if(!group)return;
+ scene.remove(group);
+ group.traverse(obj=>{if(obj.geometry)obj.geometry.dispose();if(obj.material){const mats=Array.isArray(obj.material)?obj.material:[obj.material];mats.forEach(mat=>{if(mat.map)mat.map.dispose();mat.dispose();});}});
+ stageGroups[index]=null;
+}
+function streamWorldStage(index){
+ // Keep only the currently entered themed world resident; retain boss/enemy state separately.
+ if(index<0||index>=bossStages.length){if(streamedStageIndex>=0)disposeStreamedStage(streamedStageIndex);streamedStageIndex=-1;return;}
+ if(streamedStageIndex!==index&&streamedStageIndex>=0)disposeStreamedStage(streamedStageIndex);
+ if(!stageGroups[index])stageGroups[index]=buildBossStage(bossStages[index]);
+ stageGroups[index].visible=true;streamedStageIndex=index;
+}
 const stageMat=(color,rough=.78,metal=.08,emissive=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:emissive?0.65:0});
 function stageBox(group,geo,material,x,y,z){const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;group.add(m);return m}
 
@@ -702,7 +716,7 @@ function buildBossStage(cfg){
  const titleCanvas=document.createElement("canvas");titleCanvas.width=1024;titleCanvas.height=128;const ctx=titleCanvas.getContext("2d");ctx.fillStyle="#07111ee8";ctx.fillRect(0,0,1024,128);ctx.strokeStyle="#"+cfg.accent.toString(16).padStart(6,"0");ctx.lineWidth=8;ctx.strokeRect(5,5,1014,118);ctx.fillStyle="#fff";ctx.font="bold 36px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(cfg.name,512,64);const texture=new THREE.CanvasTexture(titleCanvas);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(34,4.2),new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide}));label.position.set(0,17,-55);group.add(label);
  scene.add(group);group.visible=false;return group;
 }
-bossStages.forEach(cfg=>stageGroups.push(buildBossStage(cfg)));
+// Boss world geometry is streamed on entry instead of constructing all 11 maps at startup.
 let activeStage=-3,stageHalfX=5.5,stageHalfZ=4.5,warmupActive=true,warmupStartedAt=0,groundLockUntil=0;
 const COMPANION_UNLOCK_SAVE="shooterland_boss_companion_unlocks_v1";
 let unlockedBossCompanions=new Set();try{unlockedBossCompanions=new Set(JSON.parse(localStorage.getItem(COMPANION_UNLOCK_SAVE)||"[]"));}catch(e){unlockedBossCompanions=new Set();}
@@ -744,8 +758,8 @@ function teleportToStage(index){
  const isRange=index===-1,isPersonalHQ=index===-6;
  if(isPersonalHQ)ensurePersonalHQ();
  activeStage=index;
- if(index>=0)buildEnemyRosterModels(bossStages[index].roster);
- arenaBase.visible=isRange;player.visible=true;skyGroup.visible=!isPersonalHQ;stageGroups.forEach((g,i)=>g.visible=i===index);if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=isRange);
+ if(index>=0){streamWorldStage(index);buildEnemyRosterModels(bossStages[index].roster);}else streamWorldStage(-1);
+ arenaBase.visible=isRange;player.visible=true;skyGroup.visible=!isPersonalHQ;stageGroups.forEach((g,i)=>{if(g)g.visible=i===index;});if(personalHQGroup)personalHQGroup.visible=isPersonalHQ;machineObjects.forEach(m=>m.visible=isRange);
  const factionRoster=index>=0?bossStages[index].roster:-1;armyLineupGroups.forEach(group=>group.forEach(e=>e.visible=index>=0&&e.userData.rosterIndex===factionRoster));
  rosterGroups.forEach((group,i)=>{group.forEach(e=>e.visible=index>=0&&i===bossStages[index].roster);if(index>=0&&i===bossStages[index].roster){group[0].position.set(0,0,-28);group.slice(1).forEach((e,j)=>e.position.set((j-2)*22,0,-10+(j%2)*12));}else if(isRange){group.forEach(e=>e.position.copy(e.userData.homePos));}});
  // TYCOON HEIGHTS FULL FACTION TEST: 15 named army troops, five general/pre-bosses, then the Business Tycoon.
@@ -775,7 +789,7 @@ function teleportToStage(index){
 phoneMapList.innerHTML='<button class="mapReturn" data-stage="-3">LOADING ROOM</button><button class="mapReturn" data-stage="-6">MY PERSONAL REACTOR HQ</button><button class="mapReturn" data-stage="-1">SHOOTING TEST MAP</button>'+bossStages.map((s,i)=>'<button class="bossMapButton" data-stage="'+i+'">'+String(i+1).padStart(2,"0")+' · '+s.boss+'</button>').join("");
 /* Lazy Master Map load UI: let Safari paint the loading state before constructing the large world. */
 document.querySelector('#reactorUpgrade')?.addEventListener('click',upgradePersonalReactor);document.querySelector('#hqClose')?.addEventListener('click',()=>{const p=document.querySelector('#hqPanel');if(p)p.hidden=true;});
-phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-6){teleportToStage(-6);return;}if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;arenaBase.visible=false;skyGroup.visible=false;if(personalHQGroup)personalHQGroup.visible=false;stageGroups.forEach(g=>g.visible=false);machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="GAME: BLUUNBI · LOADING ROOM";phonePanel.hidden=true;const hqPanel=document.querySelector("#hqPanel");if(hqPanel)hqPanel.hidden=true;return;}teleportToStage(index);});
+phoneMapList.addEventListener("click",e=>{const b=e.target.closest("button[data-stage]");if(!b)return;const index=Number(b.dataset.stage);if(index===-6){teleportToStage(-6);return;}if(index===-3){warmupActive=false;gunFlashlight.visible=false;renderer.shadowMap.enabled=!mobilePerformanceMode;setSkyBeam(false);player.position.y=0;warmupHud.classList.add("warmup-done");setTimeout(()=>warmupHud.remove(),420);warmupRoom.visible=true;arenaBase.visible=false;skyGroup.visible=false;if(personalHQGroup)personalHQGroup.visible=false;stageGroups.forEach(g=>{if(g)g.visible=false;});machineObjects.forEach(m=>m.visible=false);rosterGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));armyLineupGroups.forEach(group=>group.forEach(enemy=>enemy.visible=false));powerPickupObjects.forEach(g=>g.visible=false);activeStage=-3;stageHalfX=58;stageHalfZ=58;player.position.set(0,0,0);yaw=0;cameraPitch=0;moveX=moveY=0;cameraMoveX=cameraMoveY=0;resetMove();camera.position.set(0,4.6,8.2);camera.lookAt(0,1.5,0);hint.textContent="GAME: BLUUNBI · LOADING ROOM";phonePanel.hidden=true;const hqPanel=document.querySelector("#hqPanel");if(hqPanel)hqPanel.hidden=true;return;}teleportToStage(index);});
 /* Master Map uses the shared grounded controller; temporary creative flight controls removed. */
 
 const mat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
