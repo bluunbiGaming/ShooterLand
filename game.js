@@ -1497,7 +1497,7 @@ function finishWarmupRoom(){
  warmupRoom.visible=false;
  warmupHud.classList.add("warmup-done");
  setTimeout(()=>warmupHud.remove(),420);
- teleportToStage(-1);
+ teleportToStage(0);
 }
 function updateWarmupRoom(now){
  if(!warmupActive)return;
