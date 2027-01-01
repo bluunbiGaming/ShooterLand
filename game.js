@@ -241,6 +241,8 @@ function buildEnemyRosterModels(){
     return troop;
    });armyLineupGroups.push(army);
   });
+  rosterGroups.push(group);
+ });
   // Tycoon test roster: 1 boss + 5 generals + 15 general troops + 79 security troops = 100 enemies.
   const tycoonTestTroops=[];
   for(let n=0;n<79;n++){
@@ -256,8 +258,6 @@ function buildEnemyRosterModels(){
    tycoonTestTroops.push(troop);
   }
   armyLineupGroups.push(tycoonTestTroops);
-  rosterGroups.push(group);
- });
  
 }
 // BluunbiRoom Boss Testing machine lineup — 9 physical inspection stations in ShooterLand.
