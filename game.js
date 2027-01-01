@@ -982,9 +982,10 @@ function updateTycoonEnemyCombat(now,dt){
   while(enemyProjectiles.length){const shot=enemyProjectiles.pop();scene.remove(shot.mesh);}
   return;
  }
- for(const group of allEnemyGroups()){
-  for(const enemy of group){
-   if(!enemy?.visible||!enemy.userData?.alive)continue;
+ for(const collection of allEnemyGroups()){
+  for(const group of collection){
+   for(const enemy of group){
+    if(!enemy?.visible||!enemy.userData?.alive)continue;
    const u=enemy.userData;
    const dx=player.position.x-enemy.position.x,dz=player.position.z-enemy.position.z;
    const distanceSq=dx*dx+dz*dz;
@@ -998,7 +999,8 @@ function updateTycoonEnemyCombat(now,dt){
    const mesh=new THREE.Mesh(enemyProjectileGeometry,enemyProjectileMaterial);
    mesh.position.copy(origin);scene.add(mesh);
    const damage=u.boss?16:u.isArmyTroop&&u.armyRole==="HEAVY TROOP"?12:u.isArmyTroop&&u.armyRole==="SPECIALIST"?9:6;
-   enemyProjectiles.push({mesh,dir:direction,speed:u.boss?19:16,damage,life:3.4});
+    enemyProjectiles.push({mesh,dir:direction,speed:u.boss?19:16,damage,life:3.4});
+   }
   }
  }
  for(let i=enemyProjectiles.length-1;i>=0;i--){
