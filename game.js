@@ -2,6 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { SSRPass } from 'three/examples/jsm/postprocessing/SSRPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 const sceneRoot=document.querySelector('#scene');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x03070c);scene.fog=new THREE.Fog(0x03070c,420,1450);
@@ -19,7 +20,7 @@ const warmBounceLight=new THREE.DirectionalLight(0xffc18a,.2);warmBounceLight.po
 const rimLight=new THREE.DirectionalLight(0x28b9e8,.72);rimLight.position.set(8,9,-14);scene.add(rimLight);
 // Screen-space reflections run on desktop/high-GPU devices. Mobile keeps the GI/metallic-material fallback.
 let reflectionComposer=null;
-if(!mobilePerformanceMode){reflectionComposer=new EffectComposer(renderer);reflectionComposer.addPass(new RenderPass(scene,camera));const ssrPass=new SSRPass({renderer,scene,camera,width:innerWidth,height:innerHeight,selects:null});ssrPass.maxDistance=90;ssrPass.thickness=.018;ssrPass.opacity=.62;ssrPass.distanceAttenuation=true;ssrPass.fresnel=true;ssrPass.blur=true;reflectionComposer.addPass(ssrPass);}
+if(!mobilePerformanceMode){reflectionComposer=new EffectComposer(renderer);reflectionComposer.addPass(new RenderPass(scene,camera));const ssrPass=new SSRPass({renderer,scene,camera,width:innerWidth,height:innerHeight,selects:null});ssrPass.maxDistance=90;ssrPass.thickness=.018;ssrPass.opacity=.62;ssrPass.distanceAttenuation=true;ssrPass.fresnel=true;ssrPass.blur=true;reflectionComposer.addPass(ssrPass);reflectionComposer.addPass(new OutputPass());}
 // SKY SYSTEM v1: open overhead range, star field, moon, and sky lighting.
 const skyGroup=new THREE.Group();scene.add(skyGroup);
 const skyDome=new THREE.Mesh(new THREE.SphereGeometry(1650,32,20),new THREE.MeshBasicMaterial({color:0x071426,side:THREE.BackSide,fog:false}));skyDome.renderOrder=-2;skyGroup.add(skyDome);
