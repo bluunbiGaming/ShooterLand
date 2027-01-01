@@ -1171,7 +1171,7 @@ function updateBluunbiTester1(now,dt){
  if(!bluunbiTester1.enabled)return;
  if(warmupActive||activeStage<0){moveX=0;moveY=0;fireHeld=false;document.querySelector("#bt1Target").textContent="Enter a combat map to begin";return;}
  let best=null,bestDistance=Infinity;
- for(const group of allEnemyGroups())for(const enemy of group){
+ for(const collection of allEnemyGroups())for(const group of collection)for(const enemy of group){
   if(!enemy||!enemy.visible||!enemy.userData?.alive)continue;
   const dx=enemy.position.x-player.position.x,dz=enemy.position.z-player.position.z;
   const distance=Math.hypot(dx,dz);
